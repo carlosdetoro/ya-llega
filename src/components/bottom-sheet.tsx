@@ -7,7 +7,9 @@ const ORDER: Snap[] = ["peek", "half", "full"];
 /** Space kept clear above a full sheet for the floating search (top inset + 50 px field + gap). */
 const TOP_RESERVE = 12 + 50 + 10;
 /** Gap between the floating sheet and the tab bar under it. */
-const ABOVE_TABS = 12;
+const ABOVE_TABS = 14;
+/** Same position in CSS, so the gap holds even before measuring or when Safari's bars move. */
+const SHEET_BOTTOM = `calc(var(--tab-total) + ${ABOVE_TABS}px)`;
 const PEEK = 148;
 
 function heights(viewport: number, nav: number, safeTop: number) {
@@ -50,12 +52,10 @@ export function BottomSheet({
   const drag = useRef<{ y: number; h: number; t: number; moved: boolean } | null>(null);
   const navH = useRef(64);
 
-  const [bottom, setBottom] = useState(104);
   const measure = useCallback(() => {
     // Everything from the top of the floating tab bar down belongs to it.
     const top = navRef.current?.getBoundingClientRect().top;
     navH.current = top !== undefined ? Math.round(window.innerHeight - top + ABOVE_TABS) : 104;
-    setBottom(navH.current);
     setSizes(heights(window.innerHeight, navH.current, safeTopPx()));
   }, [navRef]);
 
@@ -137,7 +137,7 @@ export function BottomSheet({
         type="button"
         onClick={() => go("half")}
         className="glass absolute left-1/2 z-10 flex h-11 -translate-x-1/2 items-center gap-1.5 rounded-full px-4 text-[14px] font-semibold text-ink md:hidden"
-        style={{ bottom }}
+        style={{ bottom: SHEET_BOTTOM }}
       >
         <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden>
           <path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
@@ -152,7 +152,7 @@ export function BottomSheet({
       inert={hidden || undefined}
       className="sheet glass-strong absolute inset-x-[10px] z-10 flex flex-col overflow-hidden rounded-[34px] md:hidden"
       style={{
-        bottom,
+        bottom: SHEET_BOTTOM,
         height,
         opacity: hidden ? 0 : 1,
         pointerEvents: hidden ? "none" : undefined,

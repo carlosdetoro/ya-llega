@@ -35,7 +35,7 @@ const NAV = [
   { href: "/", label: "Mapa", icon: ICONS.map },
   { href: "/lineas", label: "Líneas", icon: ICONS.lines },
   { href: "/paradas", label: "Paradas", icon: ICONS.stops },
-  // Until route planning exists, the separate circle holds favourites (usability report, U2).
+  // Until route planning exists, this place holds favourites (usability report, U2).
   { href: "/favoritas", label: "Favoritas", icon: ICONS.star },
 ] as const;
 
@@ -211,18 +211,18 @@ function TopBar() {
 /** iOS 26 tab bar: a glass capsule for the three places, route planning split out as a circle. */
 function TabBar({ innerRef }: { innerRef: React.RefObject<HTMLElement | null> }) {
   const pathname = usePathname();
-  const [fav, ...places] = [NAV[3], NAV[0], NAV[1], NAV[2]];
-  const favActive = isActive(pathname, fav.href);
   return (
     <nav
       ref={innerRef}
       aria-label="Principal"
-      className="absolute inset-x-4 z-20 flex items-center gap-2.5 md:hidden"
+      className="absolute inset-x-[10px] z-20 md:hidden"
       style={{ bottom: "max(var(--tab-gap), calc(env(safe-area-inset-bottom) + 8px))" }}
     >
-      <ul className="glass grid h-[var(--tab-h)] flex-1 grid-cols-3 gap-1 rounded-full p-1">
-        {places.map((item) => {
+      {/* One capsule for the four places, Favoritas included. */}
+      <ul className="glass grid h-[var(--tab-h)] grid-cols-4 gap-1 rounded-full p-1">
+        {NAV.map((item) => {
           const active = isActive(pathname, item.href);
+          const star = item.href === "/favoritas";
           return (
             <li key={item.href}>
               <Link
@@ -235,32 +235,25 @@ function TabBar({ innerRef }: { innerRef: React.RefObject<HTMLElement | null> })
                     : "font-medium text-ink active:bg-white/40"
                 }`}
               >
-                <Icon d={item.icon} />
+                {star ? (
+                  <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden>
+                    <path
+                      d={item.icon}
+                      fill={active ? "currentColor" : "none"}
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                ) : (
+                  <Icon d={item.icon} />
+                )}
                 {item.label}
               </Link>
             </li>
           );
         })}
       </ul>
-      <Link
-        href={fav.href}
-        onClick={() => sheet.snap === "hidden" && sheet.request("half")}
-        aria-current={favActive ? "page" : undefined}
-        className={`glass flex h-[var(--tab-h)] w-[78px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] ${
-          favActive ? "font-semibold text-accent" : "font-medium text-ink"
-        }`}
-      >
-        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden>
-          <path
-            d={fav.icon}
-            fill={favActive ? "currentColor" : "none"}
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinejoin="round"
-          />
-        </svg>
-        {fav.label}
-      </Link>
     </nav>
   );
 }

@@ -120,7 +120,7 @@ El mapa base se calma para que las líneas manden (`refineBaseMap` en `map-view.
 | Barra superior | `app-shell.tsx` · `TopBar` | Explorar: Trazo, buscador, ubicación. Ficha: solo favorito (se sale con la X de la hoja) |
 | Estado en directo | `app-shell.tsx` · `LiveChip` | Punto lima con borde; late una vez por actualización |
 | Hoja | `bottom-sheet.tsx` | 3 alturas: 148 px, media, completa. Con `onClose`: X y cerrar deslizando |
-| Pestañas | `app-shell.tsx` · `TabBar` | Cápsula Mapa / Líneas / Paradas + «Favoritas» (estrella y texto) aparte, en cápsula de 78 px. Activa: blanco y azul ruta; la estrella se rellena |
+| Pestañas | `app-shell.tsx` · `TabBar` | Una sola cápsula: Mapa, Líneas, Paradas, Favoritas, alineada con los bordes de la hoja (10 px). Activa: blanco y azul ruta; la estrella se rellena |
 | Llegadas | `arrivals.tsx` | Primera de cada línea grande: directo en chip lima (`live-chip`), horario en gris. Destino hasta en dos líneas. Sin «≈» (la API lo marca en todo); leyenda solo en la ficha de parada. Con ubicación: tiempo andando arriba y consejo por línea («Sal ya» en azul, «Vas justo» en ámbar). Último autobús en ámbar seminegrita («Último: 22:53»), antes que el consejo; «Ya no pasan hoy» con insignias debajo |
 | Insignia de línea | `ui.tsx` · `LineBadge` | Radio 0,5 em; búho en cápsula con anillo |
 | Estados | `ui.tsx` · `StatusPill` | Directo, programado, sin actualizar, no disponible |
@@ -143,7 +143,7 @@ El mapa base se calma para que las líneas manden (`refineBaseMap` en `map-view.
 
 | Elemento | Radio |
 | --- | --- |
-| Hoja | 34 px, a 10 px de los bordes |
+| Hoja | 34 px, a 10 px de los bordes y 14 px por encima de las pestañas |
 | Tarjetas (`.list-card`) | 22 px |
 | Avisos (`--radius-m`) | 16 px |
 | Insignia de línea | 0,5 em |
@@ -166,6 +166,7 @@ Objetivos táctiles de 44 px o más. Márgenes seguros con `env(safe-area-inset-
 
 | Fecha | Cambio |
 | --- | --- |
+| 12 nov 2026 | Barra de pestañas unificada en una cápsula. Hueco fijo de 14 px entre hoja y pestañas (en CSS, no medido). |
 | 12 nov 2026 | Fichas sin flecha «‹» en el móvil: una sola salida, la X. |
 | 12 nov 2026 | Todas las hojas se cierran (explorar se oculta, con «Mostrar panel»). Llegadas sin «≈», destino en dos líneas, leyenda solo en la parada. |
 | 12 nov 2026 | «Favoritas» con texto bajo la estrella, como el resto de pestañas. Controles del mapa en español. |
