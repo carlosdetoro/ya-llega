@@ -26,7 +26,7 @@ const ICONS = {
   map: "M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14",
   lines: "M5 7h14M5 12h14M5 17h9",
   stops: "M12 21s-6-5.5-6-11a6 6 0 1112 0c0 5.5-6 11-6 11zm0-8.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z",
-  route: "M6 19a2 2 0 100-4 2 2 0 000 4zM18 9a2 2 0 100-4 2 2 0 000 4zM6 15V9a3 3 0 013-3h7M18 9v6a3 3 0 01-3 3H8",
+  star: "M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z",
 };
 
 const GLASS_STYLES = ["cristal", "transparente", "lente", "iris"];
@@ -35,7 +35,8 @@ const NAV = [
   { href: "/", label: "Mapa", icon: ICONS.map },
   { href: "/lineas", label: "Líneas", icon: ICONS.lines },
   { href: "/paradas", label: "Paradas", icon: ICONS.stops },
-  { href: "/planificar", label: "Ruta", icon: ICONS.route },
+  // Until route planning exists, the separate circle holds favourites (usability report, U2).
+  { href: "/favoritas", label: "Favoritas", icon: ICONS.star },
 ] as const;
 
 function isActive(pathname: string, href: string) {
@@ -210,8 +211,8 @@ function TopBar() {
 /** iOS 26 tab bar: a glass capsule for the three places, route planning split out as a circle. */
 function TabBar({ innerRef }: { innerRef: React.RefObject<HTMLElement | null> }) {
   const pathname = usePathname();
-  const [route, ...places] = [NAV[3], NAV[0], NAV[1], NAV[2]];
-  const routeActive = isActive(pathname, route.href);
+  const [fav, ...places] = [NAV[3], NAV[0], NAV[1], NAV[2]];
+  const favActive = isActive(pathname, fav.href);
   return (
     <nav
       ref={innerRef}
@@ -241,14 +242,22 @@ function TabBar({ innerRef }: { innerRef: React.RefObject<HTMLElement | null> })
         })}
       </ul>
       <Link
-        href={route.href}
-        aria-label="Planificar ruta"
-        aria-current={routeActive ? "page" : undefined}
+        href={fav.href}
+        aria-label="Favoritas"
+        aria-current={favActive ? "page" : undefined}
         className={`glass grid h-[var(--tab-h)] w-[var(--tab-h)] shrink-0 place-items-center rounded-full ${
-          routeActive ? "text-accent" : "text-ink"
+          favActive ? "text-accent" : "text-ink"
         }`}
       >
-        <Icon d={route.icon} size={24} />
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden>
+          <path
+            d={fav.icon}
+            fill={favActive ? "currentColor" : "none"}
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+          />
+        </svg>
       </Link>
     </nav>
   );

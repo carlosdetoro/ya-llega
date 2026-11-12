@@ -2,21 +2,10 @@
 
 import Link from "next/link";
 import { useTransit } from "@/components/transit-context";
-import { useApi } from "@/components/use-api";
 import { ErrorNote, LineBadge, Skeleton } from "@/components/ui";
-import type { BusLine, LineTimetable } from "@/lib/domain";
-import { serviceStatus, statusCopy } from "@/lib/service";
-import { nowMinutesLocal } from "@/lib/time";
+import type { BusLine } from "@/lib/domain";
+import { LineStatus } from "@/components/line-status";
 import { lineHref } from "@/lib/routes";
-
-function LineStatus({ line }: { line: BusLine }) {
-  const { now } = useTransit();
-  const t = useApi<LineTimetable>(`timetable:${line.id}`);
-  if (t.loading) return <span className="text-ink-3">Consultando horario…</span>;
-  if (!t.data) return <span className="text-ink-3">Horario no disponible</span>;
-  const s = serviceStatus(t.data, nowMinutesLocal(new Date(now)));
-  return <span className={s.kind === "running" ? "text-ink-2" : "text-ink-3"}>{statusCopy(s)}</span>;
-}
 
 export default function LinesPage() {
   const { network, networkError, vehicles, favourites } = useTransit();

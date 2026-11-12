@@ -146,7 +146,7 @@ Del [informe de usabilidad](USABILITY.md) (los arreglos rápidos, U1, U3, U4, U7
 
 | # | Mejora | Hallazgo | Estado |
 | --- | --- | --- | --- |
-| 7 | Sustituir la pestaña «Ruta» por algo útil hasta que exista el planificador | [U2](USABILITY.md#u2) | ⬜ |
+| 7 | Sustituir la pestaña «Ruta» por «Favoritas» (paradas con llegadas, más cercana primero, y líneas con su estado) | [U2](USABILITY.md#u2) | ✅ |
 | 8 | Agrupar autobuses solapados en el mapa | [U5](USABILITY.md#u5) | ⬜ |
 | 9 | Una sola forma de cerrar las fichas | [U6](USABILITY.md#u6) | ⬜ |
 | 10 | Llegadas más legibles: destino completo, «≈» solo cuando importa, leyenda una vez | [U9](USABILITY.md#u9), [U13](USABILITY.md#u13), [U14](USABILITY.md#u14) | ⬜ |

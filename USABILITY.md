@@ -35,7 +35,7 @@ Gravedad: **Alta** impide o confunde una tarea principal · **Media** la entorpe
 | ID | Gravedad | Dónde | Problema | Qué se hace | Estado |
 | --- | --- | --- | --- | --- | --- |
 | <a id="u1"></a>U1 | Alta | Mapa | Las paradas eran puntos de 4–9 px: había que hacer mucho zoom o acertar al píxel | El toque busca la parada más cercana en un radio de 22 px (un dedo). Las paradas aparecen desde el zoom 13. Prueba: 9 de 9 toques fallados por hasta 20 px abren la parada | ✅ Arreglado |
-| <a id="u2"></a>U2 | Alta | Pestaña Ruta | La pestaña más destacada (círculo aparte) lleva a «Todavía no disponible». Promete algo que no hay | Sustituirla por algo útil hoy (Favoritas o Cerca) hasta que exista el planificador | [Hoja de ruta 7](README.md#hoja-de-ruta) |
+| <a id="u2"></a>U2 | Alta | Pestaña Ruta | La pestaña más destacada (círculo aparte) lleva a «Todavía no disponible». Promete algo que no hay | Sustituida por «Favoritas»: paradas guardadas con sus llegadas (la más cercana primero) y líneas con su estado | ✅ Arreglado |
 | <a id="u3"></a>U3 | Alta | Inicio, primera vez | Sin favoritas, el inicio solo ofrecía un botón y la leyenda de líneas | La app abre con las llegadas de la parada más cercana (hoja de ruta 2) | ✅ Arreglado |
 | <a id="u4"></a>U4 | Media | Mapa | Los autobuses eran objetivos de 27 × 24 px | Zona táctil invisible de 44 × 44 px alrededor de cada cápsula | ✅ Arreglado |
 | <a id="u5"></a>U5 | Media | Mapa | En cabeceras y paradas concurridas los autobuses se solapan y no se puede elegir uno | Agrupar los solapados en un contador que se abre al tocarlo | [Hoja de ruta 8](README.md#hoja-de-ruta) |
@@ -78,3 +78,4 @@ El mapa no es navegable con lector de pantalla, pero todo lo que muestra está t
 | Fecha | Cambio |
 | --- | --- |
 | 12 nov 2026 | Primera evaluación. Arreglados U1, U3, U4, U7, U8 y U15. |
+| 12 nov 2026 | Arreglado U2: la pestaña «Ruta» pasa a ser «Favoritas». |
