@@ -70,7 +70,7 @@ Los colores de línea vienen del operador y no se tocan en los rellenos (`src/li
 
 | Papel | Familia | Cómo |
 | --- | --- | --- |
-| Marca, titulares, minutos | Geist | `brand-title`: 650, tracking −0,045 em |
+| Marca, titulares, minutos | Geist | `brand-title`: 650, tracking −0,02 em |
 | Interfaz | San Francisco (Apple) · Roboto (resto) | `--font-sans`; SF no se descarga |
 
 Cifras tabulares (`tnum`) en tiempos y contadores. El buscador nunca baja de 16 px (iOS hace zoom).
@@ -166,6 +166,7 @@ Objetivos táctiles de 44 px o más. Márgenes seguros con `env(safe-area-inset-
 
 | Fecha | Cambio |
 | --- | --- |
+| 12 nov 2026 | Cristal más transparente: velo 6 % y 14 %, desenfoque 8 y 14 px, reflejo más suave, tarjetas al 26 %, halo blanco suave en el texto de la hoja. Titulares a −0,02 em (antes −0,045, demasiado apretados). |
 | 12 nov 2026 | Barra de pestañas unificada en una cápsula. Hueco fijo de 14 px entre hoja y pestañas (en CSS, no medido). |
 | 12 nov 2026 | Fichas sin flecha «‹» en el móvil: una sola salida, la X. |
 | 12 nov 2026 | Todas las hojas se cierran (explorar se oculta, con «Mostrar panel»). Llegadas sin «≈», destino en dos líneas, leyenda solo en la parada. |

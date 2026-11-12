@@ -34,10 +34,10 @@
 
   /* Glass (iOS 26 Liquid Glass): little white veil, a lit edge, the map's colour coming through.
      "clear" for controls over the map, "regular" for the sheet that carries text. */
-  --glass-tint: rgba(255, 255, 255, 0.1);
-  --glass-tint-regular: rgba(250, 251, 249, 0.26);
-  --glass-blur: 10px;
-  --glass-blur-regular: 18px;
+  --glass-tint: rgba(255, 255, 255, 0.06);
+  --glass-tint-regular: rgba(250, 251, 249, 0.14);
+  --glass-blur: 8px;
+  --glass-blur-regular: 14px;
   --glass-filter: saturate(210%) brightness(1.07);
   /* The lit edge: bright at the top left, fading across, a little light again at the far corner. */
   --glass-rim: linear-gradient(
@@ -50,8 +50,8 @@
   /* Surface sheen: a soft reflection in the top corner. */
   --glass-sheen: linear-gradient(
     165deg,
-    rgba(255, 255, 255, 0.42) 0%,
-    rgba(255, 255, 255, 0.1) 22%,
+    rgba(255, 255, 255, 0.3) 0%,
+    rgba(255, 255, 255, 0.07) 22%,
     rgba(255, 255, 255, 0) 45%
   );
   --glass-shadow:
@@ -172,7 +172,7 @@ body {
 @utility brand-title {
   font-family: var(--font-brand);
   font-weight: 650;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.02em;
 }
 
 /* Live minutes sit on a lime chip, the way the brand marks "now". Dark text always. */
@@ -208,6 +208,11 @@ body {
 .trazo-loader circle { transform-box: fill-box; transform-origin: center; }
 @media (prefers-reduced-motion: reduce) {
   .trazo-loader path, .trazo-loader circle { animation: none; stroke-dashoffset: 0; opacity: 1; }
+}
+
+/* With a thinner veil, a soft white halo keeps text in the sheet readable over busy map areas. */
+.sheet {
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
 }
 
 /* ---------- Glass material ---------- */
@@ -252,7 +257,7 @@ body {
   transition: background 220ms ease;
 }
 .sheet[data-tone="brand"] .list-card {
-  background: rgba(255, 255, 255, 0.38);
+  background: rgba(255, 255, 255, 0.26);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(46, 71, 232, 0.12);
 }
 
@@ -275,7 +280,7 @@ body {
   border-radius: 22px;
   overflow: hidden;
   /* A thinner pane of glass inside the sheet: lighter than the sheet, with its own lit top edge. */
-  background: rgba(255, 255, 255, 0.42);
+  background: rgba(255, 255, 255, 0.26);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.9),
     inset 0 0 0 1px rgba(255, 255, 255, 0.45);
