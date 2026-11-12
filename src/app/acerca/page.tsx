@@ -45,40 +45,21 @@ export default function AboutPage() {
       <Section title="Sobre esta app">
         <p>
           Una forma rápida y honesta de saber dónde está tu autobús: el mapa con cada autobús en circulación, las 13
-          líneas con su recorrido real y las llegadas de cada parada. Es un proyecto personal y no oficial.
+          líneas con su recorrido real y las llegadas de cada parada.
         </p>
         <p>
-          La virgulilla de la ñ, lo que solo tiene Logroño en el nombre, es también un recorrido con un autobús en la
-          punta.
-        </p>
-      </Section>
-
-      <Section title="De dónde salen los datos">
-        <p>
-          Líneas, paradas, horarios, llegadas y posiciones vienen del servicio de transporte urbano del Ayuntamiento
-          (transporteurbano.logrono.es). Tu navegador lo consulta directamente, como la web oficial, cada 10 segundos y
-          solo mientras la app está a la vista.
-        </p>
-        <p>
-          Una posición con más de 2 minutos se marca como sin actualizar; con más de 30 deja de mostrarse. Entre
-          lectura y lectura cada autobús avanza por su recorrido a la velocidad que llevaba, como mucho 20 segundos:
-          en las pruebas quedó a unos 22 m de su posición real.
-        </p>
-        <p>
-          El punto marca una llegada en directo, con un autobús localizado. Una hora indica que sale del horario. El
-          signo ≈ marca las estimaciones que el propio servicio considera poco precisas.
+          Los datos vienen del servicio de transporte urbano del Ayuntamiento de Logroño y se actualizan cada 10
+          segundos. Es un proyecto personal y no oficial.
         </p>
       </Section>
 
       <Section title="Sobre mí">
         <p>
           Soy Carlos de Toro, diseñador visual y tipográfico. Vivo en Londres y diseño letras, interfaces y sistemas.
-          Hice esta app porque quería saber, de verdad, cuándo llega el autobús.
         </p>
         <div className="space-y-2">
           <Out href="https://carlosdetoro.com">carlosdetoro.com</Out>
           <Out href="https://www.instagram.com/carlosdetoro/">Instagram · @carlosdetoro</Out>
-          <Out href="https://breakingfonts.substack.com">Breaking Fonts, mi newsletter</Out>
         </div>
       </Section>
 
