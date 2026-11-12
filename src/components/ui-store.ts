@@ -26,6 +26,26 @@ export function useQuery(): string {
   );
 }
 
+/** The stop whose favourite details are being edited (opened right after tapping the star). */
+let editing: string | null = null;
+const editListeners = new Set<() => void>();
+
+export function editFavourite(stopId: string | null) {
+  editing = stopId;
+  for (const l of editListeners) l();
+}
+
+export function useEditingFavourite(): string | null {
+  return useSyncExternalStore(
+    (l) => {
+      editListeners.add(l);
+      return () => editListeners.delete(l);
+    },
+    () => editing,
+    () => null,
+  );
+}
+
 export const mapActions: { locate: () => void } = {
   locate: () => {},
 };

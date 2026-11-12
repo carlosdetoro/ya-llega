@@ -1,7 +1,18 @@
 "use client";
 
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import type { BusLine, BusStop, BusVehicle, DataMode, DataState, DirectionId, Favourites, Network, VehicleSnapshot } from "@/lib/domain";
+import type {
+  BusLine,
+  BusStop,
+  BusVehicle,
+  DataMode,
+  DataState,
+  DirectionId,
+  FavouriteLabel,
+  Favourites,
+  Network,
+  VehicleSnapshot,
+} from "@/lib/domain";
 import { useApi, useNow } from "./use-api";
 
 /** Matches the server TTL and the official site's own refresh rate. */
@@ -40,6 +51,7 @@ interface TransitValue {
   favourites: Favourites;
   toggleFavouriteStop: (id: string) => void;
   toggleFavouriteLine: (id: string) => void;
+  setFavouriteLabel: (stopId: string, label: FavouriteLabel) => void;
 }
 
 const TransitContext = createContext<TransitValue | null>(null);
@@ -160,7 +172,22 @@ export function TransitProvider({ children }: { children: ReactNode }) {
     lineDirection,
     setLineDirection,
     favourites,
-    toggleFavouriteStop: (id) => saveFavourites({ ...favourites, stops: toggleIn(favourites.stops, id) }),
+    toggleFavouriteStop: (id) => {
+      const removing = favourites.stops.includes(id);
+      const labels = { ...(favourites.labels ?? {}) };
+      if (removing) delete labels[id];
+      saveFavourites({ ...favourites, stops: toggleIn(favourites.stops, id), labels });
+    },
+    setFavouriteLabel: (stopId, label) => {
+      const clean: FavouriteLabel = {};
+      const name = label.name?.trim();
+      if (name) clean.name = name.slice(0, 24);
+      if (label.only && label.only.length > 0) clean.only = label.only;
+      const labels = { ...(favourites.labels ?? {}) };
+      if (clean.name || clean.only) labels[stopId] = clean;
+      else delete labels[stopId];
+      saveFavourites({ ...favourites, labels });
+    },
     toggleFavouriteLine: (id) => saveFavourites({ ...favourites, lines: toggleIn(favourites.lines, id) }),
   };
 

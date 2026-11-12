@@ -7,6 +7,8 @@ import { ArrivalsBoard } from "@/components/arrivals";
 import { useTransit } from "@/components/transit-context";
 import { BackLink, Empty, ErrorNote, FavouriteButton, LineBadge, Skeleton } from "@/components/ui";
 import { lineHref } from "@/lib/routes";
+import { FavouriteEditor } from "@/components/favourite-editor";
+import { editFavourite, useEditingFavourite } from "@/components/ui-store";
 
 type Tab = "next" | "lines";
 
@@ -14,6 +16,7 @@ function StopPage() {
   const id = useSearchParams().get("id") ?? "";
   const { network, networkError, stopById, lineById, favourites, toggleFavouriteStop } = useTransit();
   const [tab, setTab] = useState<Tab>("next");
+  const editing = useEditingFavourite();
   if (networkError && !network) return <ErrorNote>{networkError}</ErrorNote>;
   if (!network) return <Skeleton rows={6} />;
   const stop = stopById.get(id);
@@ -43,7 +46,11 @@ function StopPage() {
         <div className="hidden md:block">
           <FavouriteButton
             active={favourites.stops.includes(stop.id)}
-            onClick={() => toggleFavouriteStop(stop.id)}
+            onClick={() => {
+              const adding = !favourites.stops.includes(stop.id);
+              toggleFavouriteStop(stop.id);
+              editFavourite(adding ? stop.id : null);
+            }}
             label={`la parada ${stop.name}`}
           />
         </div>
@@ -54,6 +61,26 @@ function StopPage() {
           <LineBadge key={l.id} line={l} size={12} />
         ))}
       </div>
+
+      {favourites.stops.includes(stop.id) && editing !== stop.id && (
+        <div className="mt-2.5 px-1">
+          <button type="button" onClick={() => editFavourite(stop.id)} className="-my-1.5 inline-flex min-h-[44px] items-center">
+            <span className="inline-flex h-8 items-center gap-1 rounded-full bg-accent-soft px-2.5 text-[13px] font-semibold text-accent">
+              <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden>
+                <path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="currentColor" />
+              </svg>
+              {favourites.labels?.[stop.id]?.name ?? "Favorita"}
+              <span className="font-normal opacity-80">· Editar</span>
+            </span>
+          </button>
+        </div>
+      )}
+
+      {editing === stop.id && favourites.stops.includes(stop.id) && (
+        <div className="mt-4">
+          <FavouriteEditor stop={stop} onDone={() => editFavourite(null)} />
+        </div>
+      )}
 
       <div role="tablist" aria-label="Vista de la parada" className="mt-4 grid h-11 grid-cols-2 rounded-full bg-ink/[0.07] p-[3px]">
         {(

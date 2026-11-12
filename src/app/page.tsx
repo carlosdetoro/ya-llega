@@ -199,9 +199,10 @@ export default function HomePage() {
             favStops.map((s, i) => (
               <section key={s.id} className={i > 0 ? "mt-6" : ""}>
                 <div className="mb-2.5 flex items-baseline justify-between gap-3 px-1">
-                  <h2 className="text-[22px] brand-title">
-                    <Link href={stopHref(s.id)}>{s.name}</Link>
-                  </h2>
+                  <Link href={stopHref(s.id)} className="min-w-0">
+                    <h2 className="truncate text-[22px] brand-title">{favourites.labels?.[s.id]?.name ?? s.name}</h2>
+                    {favourites.labels?.[s.id]?.name && <p className="truncate text-[13px] text-ink-2">{s.name}</p>}
+                  </Link>
                   <span className="shrink-0 text-[13px] text-ink-2">
                     {geo.status === "ok"
                       ? `${i === 0 && !nearest ? "Favorita, la más cercana" : "Favorita"} · ${formatDistance(distanceM(geo, s))}`
@@ -210,7 +211,7 @@ export default function HomePage() {
                         : "Favorita"}
                   </span>
                 </div>
-                <ArrivalsBoard stopId={s.id} limit={4} />
+                <ArrivalsBoard stopId={s.id} limit={4} only={favourites.labels?.[s.id]?.only} />
               </section>
             ))
           ) : nearest ? (

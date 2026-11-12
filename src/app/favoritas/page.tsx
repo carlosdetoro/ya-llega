@@ -7,6 +7,8 @@ import { distanceM, useLocation } from "@/components/location-store";
 import { useTransit } from "@/components/transit-context";
 import { ErrorNote, LineBadge, Skeleton } from "@/components/ui";
 import { lineHref, stopHref } from "@/lib/routes";
+import { FavouriteEditor } from "@/components/favourite-editor";
+import { editFavourite, useEditingFavourite } from "@/components/ui-store";
 
 function StarButton({ on, label, onClick }: { on: boolean; label: string; onClick: () => void }) {
   return (
@@ -33,6 +35,7 @@ function StarButton({ on, label, onClick }: { on: boolean; label: string; onClic
 export default function FavouritesPage() {
   const { network, networkError, stopById, lineById, favourites, toggleFavouriteStop, toggleFavouriteLine } = useTransit();
   const geo = useLocation();
+  const editing = useEditingFavourite();
   if (networkError && !network) return <ErrorNote>{networkError}</ErrorNote>;
   if (!network) return <Skeleton rows={6} />;
 
@@ -69,12 +72,22 @@ export default function FavouritesPage() {
         </div>
       )}
 
-      {stops.map((s) => (
+      {stops.map((s) => {
+        const label = favourites.labels?.[s.id];
+        return (
         <section key={s.id} className="mb-6">
           <div className="mb-2 flex items-center gap-2 px-1">
-            <h2 className="brand-title min-w-0 flex-1 truncate text-[21px]">
-              <Link href={stopHref(s.id)}>{s.name}</Link>
-            </h2>
+            <Link href={stopHref(s.id)} className="min-w-0 flex-1">
+              <h2 className="brand-title truncate text-[21px] leading-tight">{label?.name ?? s.name}</h2>
+              {label?.name && <p className="truncate text-[13px] text-ink-2">{s.name}</p>}
+            </Link>
+            <button
+              type="button"
+              onClick={() => editFavourite(editing === s.id ? null : s.id)}
+              className="min-h-[44px] shrink-0 rounded-full px-2 text-[13px] font-semibold text-accent"
+            >
+              Editar
+            </button>
             {geo.status === "ok" && (
               <span className="shrink-0 text-[12.5px] text-ink-3">
                 {(() => {
@@ -85,9 +98,11 @@ export default function FavouritesPage() {
             )}
             <StarButton on label={`Quitar ${s.name} de favoritas`} onClick={() => toggleFavouriteStop(s.id)} />
           </div>
-          <ArrivalsBoard stopId={s.id} limit={4} />
+          {editing === s.id && <FavouriteEditor stop={s} onDone={() => editFavourite(null)} />}
+          <ArrivalsBoard stopId={s.id} limit={4} only={label?.only} />
         </section>
-      ))}
+        );
+      })}
 
       {lines.length > 0 && (
         <section className="mb-4">

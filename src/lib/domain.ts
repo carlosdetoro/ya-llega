@@ -142,6 +142,14 @@ export interface ServiceAlert {
 export interface Favourites {
   stops: string[];
   lines: string[];
+  /** Optional per-stop details: a name ("Casa") and the lines and directions that matter there. */
+  labels?: Record<string, FavouriteLabel>;
+}
+
+export interface FavouriteLabel {
+  name?: string;
+  /** "lineId|direction" keys; missing or empty means every bus at the stop. */
+  only?: string[];
 }
 
 /** Envelope every /api route returns, so the UI always knows the mode and freshness. */

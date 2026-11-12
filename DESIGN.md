@@ -125,6 +125,7 @@ El mapa base se calma para que las líneas manden (`refineBaseMap` en `map-view.
 | Insignia de línea | `ui.tsx` · `LineBadge` | Radio 0,5 em; búho en cápsula con anillo |
 | Estados | `ui.tsx` · `StatusPill` | Directo, programado, sin actualizar, no disponible |
 | Autobús | `vehicle-panel.tsx` | Panel con tinte azul; próxima parada con minutos en Geist; «Ver línea» en azul ruta |
+| Editor de favorita | `favourite-editor.tsx` | Se abre al tocar la estrella. Nombre con sugerencias (Casa, Trabajo…) y líneas y sentidos como filas marcables de 44 px; elegidas en bruma con borde azul ruta |
 | Carga | `brand.tsx` · `TrazoLoader` | El trazo se dibuja; estático con movimiento reducido |
 | Marcador | `globals.css` · `.bus-marker` | Cápsula del color de la línea; seleccionado con anillo azul; zona táctil de 44 px |
 
@@ -165,6 +166,7 @@ Objetivos táctiles de 44 px o más. Márgenes seguros con `env(safe-area-inset-
 
 | Fecha | Cambio |
 | --- | --- |
+| 12 nov 2026 | Favoritas con nombre y sentido: editor al guardar, chip «★ Casa · Editar» en la parada, títulos con nombre y filtro de líneas en Inicio y Favoritas. |
 | 12 nov 2026 | Pestaña «Favoritas» en el círculo que ocupaba «Ruta». |
 | 12 nov 2026 | Aviso del último autobús en las llegadas y nota «Ya no pasan hoy». |
 | 12 nov 2026 | Usabilidad ([informe](USABILITY.md)): paradas que se abren con un toque cercano, zona táctil de 44 px en autobuses y controles, borde oscuro en líneas claras. Inicio con la parada más cercana. Lámina de color con los colores reales de las líneas. |

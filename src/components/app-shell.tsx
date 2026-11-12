@@ -9,7 +9,7 @@ import { BottomSheet } from "./bottom-sheet";
 import { sheet } from "./sheet-store";
 import { useTransit } from "./transit-context";
 import { DemoBanner, StatusPill } from "./ui";
-import { mapActions, setQuery, useQuery } from "./ui-store";
+import { editFavourite, mapActions, setQuery, useQuery } from "./ui-store";
 import { useDetail } from "@/lib/routes";
 import { VehiclePanel } from "./vehicle-panel";
 
@@ -139,7 +139,14 @@ function TopBar() {
             type="button"
             aria-pressed={fav}
             aria-label={fav ? `Quitar ${name} de favoritos` : `Guardar ${name} en favoritos`}
-            onClick={() => (stop ? toggleFavouriteStop(stop.id) : line && toggleFavouriteLine(line.id))}
+            onClick={() => {
+              if (stop) {
+                toggleFavouriteStop(stop.id);
+                // Just saved: offer a name and the buses that matter here.
+                editFavourite(fav ? null : stop.id);
+                if (!fav) sheet.request("full");
+              } else if (line) toggleFavouriteLine(line.id);
+            }}
             className={roundButton}
           >
             <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden>

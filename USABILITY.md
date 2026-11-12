@@ -49,7 +49,7 @@ Gravedad: **Alta** impide o confunde una tarea principal · **Media** la entorpe
 | <a id="u13"></a>U13 | Baja | Llegadas | Casi todas las estimaciones llevan «≈» (la API las marca como poco precisas): el símbolo pierde significado | Mostrar «≈» solo cuando la estimación difiere del horario o el dato es viejo | [Hoja de ruta 10](README.md#hoja-de-ruta) |
 | <a id="u14"></a>U14 | Baja | Llegadas | La leyenda «Minutos en directo; horas…» se repite debajo de cada parada | Una sola vez, o en un botón de ayuda | [Hoja de ruta 10](README.md#hoja-de-ruta) |
 | <a id="u15"></a>U15 | Baja | Varios | Objetivos pequeños: selector Próximos/Líneas (34 px), «¿Me da tiempo?» (36 px), autobuses en la ficha de línea (26 px) | Todos a 44 px | ✅ Arreglado |
-| <a id="u16"></a>U16 | Baja | Favoritas | La estrella solo está arriba en las fichas; guardar no se descubre fácil | Favoritas con nombre y sentido, y un aviso tras consultar la misma parada varias veces | [Hoja de ruta 4](README.md#hoja-de-ruta) |
+| <a id="u16"></a>U16 | Baja | Favoritas | La estrella solo está arriba en las fichas; guardar no se descubre fácil | Favoritas con nombre y sentido (hecho); queda un aviso tras consultar la misma parada varias veces | Parcial: hoja de ruta 4 ✅ |
 | <a id="u17"></a>U17 | Baja | Proceso | Sin pruebas con personas | 5 personas de Logroño, 3 tareas: «¿cuándo llega tu autobús?», «guarda tu parada», «¿te da tiempo?» | [Hoja de ruta 12](README.md#hoja-de-ruta) |
 
 ![Pestaña Ruta sin función (U2) y destino cortado en las llegadas (U9)](docs/usability/ruta-y-parada.jpg)

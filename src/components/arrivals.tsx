@@ -232,7 +232,10 @@ function lastFor(
 /** How long before the last bus the warning appears. */
 const LAST_WARN_MIN = Number(process.env.NEXT_PUBLIC_LAST_WARN_MIN) || 90;
 
-export function ArrivalsBoard({ stopId, limit }: { stopId: string; limit?: number }) {
+export function ArrivalsBoard({ stopId, limit, only }: { stopId: string; limit?: number; only?: string[] }) {
+  // A favourite can keep just some lines and directions ("lineId|direction").
+  const keep = (lineId: string, direction: DirectionId | null) =>
+    !only || only.length === 0 || only.includes(`${lineId}|${direction}`) || (direction === null && only.some((k) => k.startsWith(`${lineId}|`)));
   const { lineById, stopById, now } = useTransit();
   const res = useArrivals(stopId);
   const geo = useLocation();
@@ -248,7 +251,9 @@ export function ArrivalsBoard({ stopId, limit }: { stopId: string; limit?: numbe
 
   if (res.loading && !res.data) return <Skeleton rows={3} />;
   if (res.error && !res.data) return <ErrorNote onRetry={res.refresh}>{res.error}</ErrorNote>;
-  const upcoming = (res.data?.arrivals ?? []).filter((a) => Date.parse(a.expectedAt) >= now - 60_000);
+  const upcoming = (res.data?.arrivals ?? []).filter(
+    (a) => Date.parse(a.expectedAt) >= now - 60_000 && keep(a.lineId, a.direction),
+  );
   const allGroups = group(upcoming);
   // Lines that will not pass again today (their last bus has gone, or no service at all).
   const finished: BusLine[] = [];
@@ -257,6 +262,7 @@ export function ArrivalsBoard({ stopId, limit }: { stopId: string; limit?: numbe
       const line = lineById.get(id);
       const t = tables.get(id);
       if (!line || !t || allGroups.some((g) => g.lineId === id)) continue;
+      if (only && only.length > 0 && !only.some((k) => k.startsWith(`${id}|`))) continue;
       const lasts = line.directions
         .filter((d) => d.stopIds.includes(stop.id) && d.stopIds[d.stopIds.length - 1] !== stop.id)
         .map((d) => lastFor(line, d.id, stop, tables, [], nowMin));
@@ -273,10 +279,19 @@ export function ArrivalsBoard({ stopId, limit }: { stopId: string; limit?: numbe
       </p>
     ) : null;
   if (upcoming.length === 0) {
-    const allDone = stop && finished.length === stop.lineIds.length;
+    const watched = only && only.length > 0 ? new Set(only.map((k) => k.split("|")[0])).size : stop?.lineIds.length;
+    const allDone = stop && finished.length === watched;
     return (
       <>
-        <Empty title={allDone ? "Ya no pasan más autobuses hoy por esta parada" : "Sin autobuses en los próximos 90 minutos"}>
+        <Empty
+          title={
+            allDone
+              ? only && only.length > 0
+                ? "Tus autobuses ya no pasan hoy por esta parada"
+                : "Ya no pasan más autobuses hoy por esta parada"
+              : "Sin autobuses en los próximos 90 minutos"
+          }
+        >
           {allDone ? "Mañana vuelven a pasar; consulta el horario de cada línea." : "Puede que el servicio haya terminado por hoy. Consulta el horario de cada línea."}
         </Empty>
         {!allDone && finishedNote}
