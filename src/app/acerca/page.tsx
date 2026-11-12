@@ -11,8 +11,8 @@ export default function AboutPage() {
         Ayuntamiento de Logroño (transporteurbano.logrono.es). Esta app no es oficial.
       </p>
       <p>
-        Las posiciones se piden como mucho cada 10 segundos, el mismo ritmo de la web oficial, y se comparten entre todas
-        las personas que usan la app. Una posición con más de 2 minutos se marca como sin actualizar; con más de 30 minutos
+        Tu navegador consulta directamente ese servicio, igual que la web oficial, y pide las posiciones como mucho cada 10
+        segundos, solo mientras la app está a la vista. Una posición con más de 2 minutos se marca como sin actualizar; con más de 30 minutos
         deja de mostrarse.
       </p>
       <p>

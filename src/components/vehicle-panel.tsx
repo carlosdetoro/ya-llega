@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ago, formatClock, minutesUntil } from "@/lib/time";
 import { useTransit } from "./transit-context";
 import { DemoTag, LineBadge, StatusPill } from "./ui";
+import { stopHref, lineHref } from "@/lib/routes";
 
 function delayCopy(seconds: number, inaccurate: boolean): string | null {
   if (inaccurate) return null;
@@ -67,7 +68,7 @@ export function VehiclePanel() {
         </p>
       ) : next ? (
         <Link
-          href={`/paradas/${next.id}`}
+          href={stopHref(next.id)}
           className="list-card mt-4 flex items-center gap-3 px-3.5 py-3 hover:bg-white/70"
         >
           <span className="min-w-0 flex-1">
@@ -92,7 +93,7 @@ export function VehiclePanel() {
       <div className="mt-4 flex items-center justify-between">
         {mode === "demo" ? <DemoTag /> : <StatusPill state={v.state} />}
         <Link
-          href={`/lineas/${line.id}`}
+          href={lineHref(line.id)}
           className="inline-flex min-h-[44px] items-center rounded-full bg-ink px-4 text-[14px] font-medium text-white hover:bg-ink-2 md:min-h-0 md:py-1.5 md:text-[13px]"
         >
           Ver línea {line.code}

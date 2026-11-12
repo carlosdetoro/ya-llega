@@ -8,22 +8,28 @@ Requisitos: Node 20 o superior.
 
 ```bash
 npm install
-npm run dev          # http://localhost:3000, datos en directo
-DATA_MODE=demo npm run dev   # respuestas reales grabadas, con etiqueta DEMO
-npm run build && npm start   # producción
+npm run dev                                 # http://localhost:3000, datos en directo
+NEXT_PUBLIC_DATA_MODE=demo npm run dev      # respuestas reales grabadas, con etiqueta DEMO
+npm run build                               # sitio estático en out/
 ```
 
-Copia `.env.example` a `.env.local` para fijar el modo o el User-Agent con el que te identificas ante el servicio municipal.
+## Despliegue en GitLab Pages
 
-## Despliegue
+La app es un sitio estático: no tiene servidor. El navegador consulta directamente la API municipal, que lo permite (CORS abierto en todos los endpoints), igual que hace la web oficial.
 
-Pensado para Vercel: importa el repositorio y despliega. Sin variables, arranca en modo en directo. Las rutas `/api/*` se ejecutan en el servidor y cachean al origen; las cabeceras `s-maxage` permiten además caché en la CDN.
+1. Haz push a la rama principal. El pipeline de `.gitlab-ci.yml` instala, compila y publica.
+2. La dirección aparece en **Deploy › Pages** del proyecto: `https://carlosdetoro.gitlab.io/logrobus/`, o un dominio propio `*.gitlab.io` si está activada la opción «Use unique domain».
+3. La ruta base se toma de `CI_PAGES_URL`, así que funciona en los dos casos sin tocar nada. Para un dominio personalizado en la raíz, define la variable de CI `NEXT_PUBLIC_BASE_PATH` vacía.
+
+Las fichas usan parámetros (`/parada/?id=61`, `/linea/?id=3`): una sola página por tipo, así que una parada nueva funciona sin recompilar.
+
+Limitación: si el Ayuntamiento cerrara el acceso desde otras webs (CORS), la versión estática dejaría de recibir datos. La alternativa sería volver a un pequeño servidor intermedio (por ejemplo, en Vercel).
 
 ## Datos
 
 Origen: la API JSON que usa la web oficial `transporteurbano.logrono.es/api/` (Indra para el Ayuntamiento). Es pública, sin autenticación y con CORS abierto, pero **no está documentada ni tiene licencia publicada**. Antes de lanzarla en abierto conviene pedir permiso al Ayuntamiento.
 
-| Endpoint | Uso | Caché del servidor |
+| Endpoint | Uso | Caché en el navegador |
 | --- | --- | --- |
 | `linesDiscovery/lines` | Líneas, colores, paradas por sentido y geometría (`onwardShape`) | 6 h |
 | `linesDiscovery/stops` | Paradas con coordenadas | 6 h |
@@ -49,7 +55,7 @@ Siguiendo 5 autobuses hasta que pasaban por su próxima parada:
 | Hora de llegada en la posición del autobús (corregida) | entre −30 y +25 s |
 | Lista de llegadas de la parada | omitía el autobús inminente en 4 de 5 casos (mostraba el siguiente, a 20–30 min) |
 
-Por eso las llegadas de cada parada se completan con los autobuses que el mapa ve acercarse (`mergeApproachingVehicles`), sin peticiones extra: comparten la caché de posiciones.
+Por eso las llegadas de cada parada se completan con los autobuses que el mapa ve acercarse (`mergeApproachingVehicles`), sin peticiones extra: comparten la caché de posiciones de la pestaña.
 
 Posiciones ese día: antigüedad de 2 a 6 s; distancia al recorrido, mediana 3 m y p90 11 m.
 
@@ -75,11 +81,11 @@ src/
       normalize.ts         API municipal → modelo interno
       logrono.ts           proveedor en directo
       demo.ts              proveedor demo (src/data/demo, respuestas reales grabadas)
-    server.ts              selección de proveedor, caché con single-flight y stale-if-error
+    client-data.ts         proveedor activo, caché en la pestaña con single-flight y stale-if-error
+    routes.ts              enlaces a fichas (?id=) y ruta base de GitLab Pages
     colour.ts              colores oficiales + variante accesible para texto
     service.ts             estado de la línea (en servicio, terminado…)
   app/
-    api/…                  rutas propias que cachean al origen
     page.tsx               mapa: búsqueda, favoritas, cerca de ti, leyenda
     lineas/, paradas/      listados y detalle
     planificar/, avisos/   estados vacíos honestos (ver pendientes)

@@ -154,7 +154,3 @@ export interface Envelope<T> {
   referenceTime: string | null;
 }
 
-export interface ApiError {
-  mode: DataMode;
-  error: string;
-}

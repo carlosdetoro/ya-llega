@@ -1,0 +1,21 @@
+# Builds the static site and publishes it on GitLab Pages on every push to the default branch.
+# Address: Deploy > Pages in the project (https://carlosdetoro.gitlab.io/logrobus/, or a
+# unique *.gitlab.io domain if that option is on). The base path is taken from CI_PAGES_URL.
+
+image: node:22
+
+pages:
+  stage: deploy
+  cache:
+    key:
+      files: [package-lock.json]
+    paths: [.npm/]
+  script:
+    - npm ci --cache .npm --prefer-offline
+    - npm run build
+    # GitLab Pages publishes the folder called "public": swap Next's source assets for the export.
+    - rm -rf public && mv out public
+  artifacts:
+    paths: [public]
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

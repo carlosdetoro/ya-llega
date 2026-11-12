@@ -3,12 +3,13 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, Suspense, useEffect, useRef } from "react";
 import { BottomSheet } from "./bottom-sheet";
 import { sheet } from "./sheet-store";
 import { useTransit } from "./transit-context";
 import { DemoBanner, StatusPill } from "./ui";
 import { mapActions, setQuery, useQuery } from "./ui-store";
+import { useDetail } from "@/lib/routes";
 import { VehiclePanel } from "./vehicle-panel";
 
 const MapView = dynamic(() => import("./map-view").then((m) => m.MapView), {
@@ -31,7 +32,11 @@ const NAV = [
 ] as const;
 
 function isActive(pathname: string, href: string) {
-  return href === "/" ? pathname === "/" : pathname.startsWith(href);
+  if (href === "/") return pathname === "/";
+  // A stop or line page belongs to its list's tab.
+  if (href === "/paradas" && /^\/parada\/?$/.test(pathname)) return true;
+  if (href === "/lineas" && /^\/linea\/?$/.test(pathname)) return true;
+  return pathname.startsWith(href);
 }
 
 function Icon({ d, size = 22, width = 1.8 }: { d: string; size?: number; width?: number }) {
@@ -106,20 +111,19 @@ function TopBar() {
   const router = useRouter();
   const q = useQuery();
   const { stopById, lineById, favourites, toggleFavouriteStop, toggleFavouriteLine, selectVehicle } = useTransit();
-  const stopMatch = pathname.match(/^\/paradas\/([^/]+)/);
-  const lineMatch = pathname.match(/^\/lineas\/([^/]+)/);
+  const detail = useDetail();
 
-  if (stopMatch || lineMatch) {
-    const id = decodeURIComponent((stopMatch ?? lineMatch)![1]);
-    const stop = stopMatch ? stopById.get(id) : undefined;
-    const line = lineMatch ? lineById.get(id) : undefined;
+  if (detail.kind) {
+    const { id } = detail;
+    const stop = detail.kind === "stop" ? stopById.get(id) : undefined;
+    const line = detail.kind === "line" ? lineById.get(id) : undefined;
     const fav = stop ? favourites.stops.includes(stop.id) : line ? favourites.lines.includes(line.id) : false;
     const name = stop ? `la parada ${stop.name}` : line ? `la línea ${line.code}` : "";
     return (
       <div className="flex items-center justify-between">
         <button
           type="button"
-          onClick={() => (window.history.length > 1 ? router.back() : router.push(stopMatch ? "/paradas" : "/lineas"))}
+          onClick={() => (window.history.length > 1 ? router.back() : router.push(detail.kind === "stop" ? "/paradas" : "/lineas"))}
           aria-label="Volver"
           className={roundButton}
         >
@@ -241,8 +245,9 @@ function TabBar({ innerRef }: { innerRef: React.RefObject<HTMLElement | null> })
   );
 }
 
-export function AppShell({ children }: { children: ReactNode }) {
+function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const detail = useDetail();
   const { mode, referenceTime, selectedVehicleId, selectVehicle } = useTransit();
   const navRef = useRef<HTMLElement>(null);
 
@@ -250,7 +255,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     sheet.request("half");
     selectVehicle(null);
-  }, [pathname, selectVehicle]);
+  }, [pathname, detail.id, selectVehicle]);
 
   // A tapped bus opens its card at mid height.
   useEffect(() => {
@@ -317,5 +322,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         <TabBar innerRef={navRef} />
       </div>
     </div>
+  );
+}
+
+/** The shell reads the query string (which stop or line is open): a Suspense boundary is required. */
+export function AppShell({ children }: { children: ReactNode }) {
+  return (
+    <Suspense>
+      <Shell>{children}</Shell>
+    </Suspense>
   );
 }

@@ -6,11 +6,12 @@ import { formatClock, minutesUntil } from "@/lib/time";
 import { useTransit } from "./transit-context";
 import { useApi } from "./use-api";
 import { Empty, ErrorNote, LineBadge, Skeleton, Updated } from "./ui";
+import { lineHref } from "@/lib/routes";
 
 const ARRIVALS_POLL_MS = 20_000;
 
 export function useArrivals(stopId: string | null) {
-  return useApi<StopArrivals>(stopId ? `/api/stops/${encodeURIComponent(stopId)}/arrivals` : null, ARRIVALS_POLL_MS);
+  return useApi<StopArrivals>(stopId ? `arrivals:${stopId}` : null, ARRIVALS_POLL_MS);
 }
 
 /** The first arrival of a line reads big; the ones after it stay quiet beside it. */
@@ -100,7 +101,7 @@ export function ArrivalsBoard({ stopId, limit }: { stopId: string; limit?: numbe
           return (
             <li key={g.key} className="flex min-h-[56px] items-center gap-3 px-3.5 py-2.5">
               {line ? (
-                <Link href={`/lineas/${line.id}`} aria-label={`Línea ${line.code}`} className="shrink-0">
+                <Link href={lineHref(line.id)} aria-label={`Línea ${line.code}`} className="shrink-0">
                   <LineBadge line={line} size={15} />
                 </Link>
               ) : (

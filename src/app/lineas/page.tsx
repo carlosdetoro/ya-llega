@@ -7,10 +7,11 @@ import { ErrorNote, LineBadge, Skeleton } from "@/components/ui";
 import type { BusLine, LineTimetable } from "@/lib/domain";
 import { serviceStatus, statusCopy } from "@/lib/service";
 import { nowMinutesLocal } from "@/lib/time";
+import { lineHref } from "@/lib/routes";
 
 function LineStatus({ line }: { line: BusLine }) {
   const { now } = useTransit();
-  const t = useApi<LineTimetable>(`/api/lines/${line.id}/timetable`);
+  const t = useApi<LineTimetable>(`timetable:${line.id}`);
   if (t.loading) return <span className="text-ink-3">Consultando horario…</span>;
   if (!t.data) return <span className="text-ink-3">Horario no disponible</span>;
   const s = serviceStatus(t.data, nowMinutesLocal(new Date(now)));
@@ -34,7 +35,7 @@ export default function LinesPage() {
     const n = live.get(l.id) ?? 0;
     return (
       <li key={l.id}>
-        <Link href={`/lineas/${l.id}`} className="flex min-h-[60px] items-start gap-3 px-3.5 py-3 hover:bg-white/60 active:bg-white/60">
+        <Link href={lineHref(l.id)} className="flex min-h-[60px] items-start gap-3 px-3.5 py-3 hover:bg-white/60 active:bg-white/60">
           <LineBadge line={l} size={16} />
           <span className="min-w-0 flex-1">
             <span className="block text-[15px] font-medium leading-snug">{l.name}</span>

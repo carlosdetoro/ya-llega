@@ -2,9 +2,7 @@ import type { Network } from "../domain";
 import { normaliseArrivals, normaliseNetwork, normaliseTimetable, normaliseVehicles } from "./normalize";
 import { type TransitProvider, UpstreamError } from "./types";
 
-const BASE_URL = process.env.LOGRONO_API_BASE ?? "https://transporteurbano.logrono.es/api/";
-const USER_AGENT =
-  process.env.LOGRONO_API_USER_AGENT ?? "LogronoBus/0.1 (proyecto personal; +https://github.com/)";
+const BASE_URL = process.env.NEXT_PUBLIC_LOGRONO_API_BASE ?? "https://transporteurbano.logrono.es/api/";
 
 async function get(path: string, params?: Record<string, string>): Promise<unknown> {
   const url = new URL(path, BASE_URL);
@@ -12,7 +10,8 @@ async function get(path: string, params?: Record<string, string>): Promise<unkno
   let res: Response;
   try {
     res = await fetch(url, {
-      headers: { Accept: "application/json", "User-Agent": USER_AGENT },
+      // Only CORS-safelisted headers: the browser then sends a simple request, no preflight.
+      headers: { Accept: "application/json" },
       signal: AbortSignal.timeout(10_000),
       cache: "no-store",
     });

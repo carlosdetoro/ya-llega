@@ -64,7 +64,7 @@ function metres(a: { lat: number; lon: number }, b: { lat: number; lon: number }
 }
 
 export function TransitProvider({ children }: { children: ReactNode }) {
-  const net = useApi<Network>("/api/network", undefined, { httpCache: true });
+  const net = useApi<Network>("network");
   // Last network seen on this device, so the map draws instantly on the next visit.
   const [cachedNetwork, setCachedNetwork] = useState<Network | null>(null);
   useEffect(() => {
@@ -86,7 +86,7 @@ export function TransitProvider({ children }: { children: ReactNode }) {
     }
   }, [net.data, net.mode]);
   const network = net.data ?? cachedNetwork;
-  const veh = useApi<VehicleSnapshot>(net.data || cachedNetwork ? "/api/vehicles" : null, VEHICLE_POLL_MS);
+  const veh = useApi<VehicleSnapshot>(net.data || cachedNetwork ? "vehicles" : null, VEHICLE_POLL_MS);
   const clock = useNow(5_000);
 
   const [hiddenLines, setHiddenLines] = useState<Set<string>>(new Set());

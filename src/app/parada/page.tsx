@@ -1,16 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
 import { ArrivalsBoard } from "@/components/arrivals";
 import { useTransit } from "@/components/transit-context";
 import { BackLink, Empty, ErrorNote, FavouriteButton, LineBadge, Skeleton } from "@/components/ui";
+import { lineHref } from "@/lib/routes";
 
 type Tab = "next" | "lines";
 
-export default function StopPage() {
-  const { id } = useParams<{ id: string }>();
+function StopPage() {
+  const id = useSearchParams().get("id") ?? "";
   const { network, networkError, stopById, lineById, favourites, toggleFavouriteStop } = useTransit();
   const [tab, setTab] = useState<Tab>("next");
   if (networkError && !network) return <ErrorNote>{networkError}</ErrorNote>;
@@ -83,7 +84,7 @@ export default function StopPage() {
           <ul className="list-card">
             {lines.map((l) => (
               <li key={l.id}>
-                <Link href={`/lineas/${l.id}`} className="flex min-h-[52px] items-center gap-3 px-3.5 py-2.5 hover:bg-white/60">
+                <Link href={lineHref(l.id)} className="flex min-h-[52px] items-center gap-3 px-3.5 py-2.5 hover:bg-white/60">
                   <LineBadge line={l} />
                   <span className="text-[15px]">{l.name}</span>
                 </Link>
@@ -93,5 +94,14 @@ export default function StopPage() {
         )}
       </div>
     </div>
+  );
+}
+
+/** useSearchParams needs a Suspense boundary in a static export. */
+export default function Page() {
+  return (
+    <Suspense fallback={<Skeleton rows={6} />}>
+      <StopPage />
+    </Suspense>
   );
 }

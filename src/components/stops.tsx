@@ -6,6 +6,7 @@ import type { BusStop } from "@/lib/domain";
 import { sheet } from "./sheet-store";
 import { useTransit } from "./transit-context";
 import { LineBadge } from "./ui";
+import { stopHref } from "@/lib/routes";
 
 const fold = (s: string) =>
   s
@@ -43,7 +44,9 @@ export function StopRow({ stop, detail }: { stop: BusStop; detail?: string }) {
     .sort((a, b) => Number(a.isNight) - Number(b.isNight) || a.code.localeCompare(b.code, "es", { numeric: true }));
   return (
     <Link
-      href={`/paradas/${stop.id}`}
+      href={stopHref(stop.id)}
+      // Lists can show hundreds of stops: no prefetching each one on a phone's data plan.
+      prefetch={false}
       className="flex min-h-[56px] items-center gap-3 px-3.5 py-2.5 hover:bg-white/60 focus-visible:bg-white/60 active:bg-white/60"
     >
       <span className="tnum w-9 shrink-0 text-right text-[12px] text-ink-3">{stop.id}</span>

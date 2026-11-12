@@ -6,6 +6,7 @@ import { NearbyStops, SearchField, StopList, searchStops } from "@/components/st
 import { useTransit } from "@/components/transit-context";
 import { ErrorNote, LineBadge, SectionTitle, Skeleton } from "@/components/ui";
 import { setQuery, useQuery } from "@/components/ui-store";
+import { stopHref, lineHref } from "@/lib/routes";
 
 function LineLegend() {
   const { network, vehicles, hiddenLines, toggleLine, showAllLines } = useTransit();
@@ -50,7 +51,7 @@ function LineLegend() {
                 </svg>
               </button>
               <Link
-                href={`/lineas/${l.id}`}
+                href={lineHref(l.id)}
                 className={`flex min-w-0 flex-1 items-center gap-3 self-stretch active:bg-white/60 ${on ? "" : "opacity-45"}`}
               >
                 <LineBadge line={l} size={13} />
@@ -95,7 +96,7 @@ export default function HomePage() {
           {lineHits.map((l) => (
             <Link
               key={l.id}
-              href={`/lineas/${l.id}`}
+              href={lineHref(l.id)}
               className="list-card mb-2 flex items-center gap-3 px-3.5 py-3 hover:bg-white/70"
             >
               <LineBadge line={l} />
@@ -115,7 +116,7 @@ export default function HomePage() {
               <section key={s.id} className={i > 0 ? "mt-6" : ""}>
                 <div className="mb-2.5 flex items-baseline justify-between gap-3 px-1">
                   <h2 className="text-[22px] font-bold tracking-[-0.02em]">
-                    <Link href={`/paradas/${s.id}`}>{s.name}</Link>
+                    <Link href={stopHref(s.id)}>{s.name}</Link>
                   </h2>
                   <span className="text-[13px] text-ink-2">{i === 0 ? "Tu parada favorita" : "Favorita"}</span>
                 </div>

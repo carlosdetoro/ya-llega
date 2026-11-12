@@ -1,13 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { ApiError, DataMode, Envelope } from "@/lib/domain";
+import { MODE, request } from "@/lib/client-data";
+import type { DataMode, Envelope } from "@/lib/domain";
+import { UpstreamError } from "@/lib/providers/types";
 
 export interface ApiState<T> {
   data: T | null;
   mode: DataMode | null;
   referenceTime: string | null;
-  /** Served from the server's last good copy because the municipal API failed. */
+  /** Served from the last good copy because the municipal API failed. */
   stale: boolean;
   error: string | null;
   loading: boolean;
@@ -19,15 +21,11 @@ export interface ApiState<T> {
 }
 
 /**
- * Fetches an /api route and, with `intervalMs`, keeps it fresh. Polling pauses while the tab is
+ * Loads a data key ("network", "vehicles", "arrivals:<stop>", "timetable:<line>", see
+ * lib/client-data.ts) and, with `intervalMs`, keeps it fresh. Polling pauses while the tab is
  * hidden and resumes with an immediate refresh, so a phone in a pocket costs nothing.
  */
-export function useApi<T>(
-  url: string | null,
-  intervalMs?: number,
-  options: { httpCache?: boolean } = {},
-): ApiState<T> {
-  const httpCache = options.httpCache ?? false;
+export function useApi<T>(url: string | null, intervalMs?: number): ApiState<T> {
   const [state, setState] = useState<Omit<ApiState<T>, "refresh">>({
     data: null,
     mode: null,
@@ -45,18 +43,8 @@ export function useApi<T>(
     const target = urlRef.current;
     if (!target) return;
     try {
-      const res = await fetch(target, { cache: httpCache ? "default" : "no-store" });
-      const body = (await res.json()) as Envelope<T> | ApiError;
+      const body = (await request(target)) as Envelope<T>;
       if (urlRef.current !== target) return;
-      if (!res.ok || "error" in body) {
-        setState((s) => ({
-          ...s,
-          mode: body.mode ?? s.mode,
-          error: "error" in body ? body.error : `Error ${res.status}`,
-          loading: false,
-        }));
-        return;
-      }
       setState((s) => ({
         data: body.data,
         mode: body.mode,
@@ -67,11 +55,13 @@ export function useApi<T>(
         lastOk: Date.now(),
         tick: s.tick + 1,
       }));
-    } catch {
+    } catch (err) {
       if (urlRef.current !== target) return;
-      setState((s) => ({ ...s, error: "Sin conexión. Reintentando…", loading: false }));
+      const message =
+        err instanceof UpstreamError ? err.message : !navigator.onLine ? "Sin conexión. Reintentando…" : "No se pudieron cargar los datos";
+      setState((s) => ({ ...s, mode: s.mode ?? MODE, error: message, loading: false }));
     }
-  }, [httpCache]);
+  }, []);
 
   useEffect(() => {
     setState((s) => ({ ...s, data: null, error: null, loading: url !== null }));

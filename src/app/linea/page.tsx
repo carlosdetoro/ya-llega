@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import { type PlacedVehicle, useTransit } from "@/components/transit-context";
 import { useApi } from "@/components/use-api";
 import { BackLink, Empty, ErrorNote, FavouriteButton, LineBadge, SectionTitle, Skeleton } from "@/components/ui";
 import type { BusLine, DirectionId, LineTimetable } from "@/lib/domain";
 import { serviceStatus, statusCopy } from "@/lib/service";
 import { ago, clockToMinutes, displayClock, minutesUntil, nowMinutesLocal } from "@/lib/time";
+import { stopHref } from "@/lib/routes";
 
 function DirectionSwitch({ line }: { line: BusLine }) {
   const { lineDirection, setLineDirection } = useTransit();
@@ -87,7 +88,7 @@ function StopStrip({ line, direction, vehicles }: { line: BusLine; direction: Di
                 </span>
               </button>
             ))}
-            <Link href={`/paradas/${id}`} className="group flex min-h-[44px] items-center gap-3 py-2 active:bg-white/60">
+            <Link href={stopHref(id)} className="group flex min-h-[44px] items-center gap-3 py-2 active:bg-white/60">
               <span
                 aria-hidden
                 className={`absolute left-[9px] z-[1] rounded-full bg-surface ${terminal ? "h-[13px] w-[13px] border-[3px]" : "h-[11px] w-[11px] border-[2.5px]"}`}
@@ -159,12 +160,12 @@ function Timetable({ timetable, direction }: { timetable: LineTimetable; directi
   );
 }
 
-export default function LinePage() {
-  const { id } = useParams<{ id: string }>();
+function LinePage() {
+  const id = useSearchParams().get("id") ?? "";
   const { network, networkError, lineById, vehicles, lineDirection, setLineDirection, favourites, toggleFavouriteLine, now, vehiclesState, mode } =
     useTransit();
   const line = lineById.get(id);
-  const timetable = useApi<LineTimetable>(line ? `/api/lines/${line.id}/timetable` : null);
+  const timetable = useApi<LineTimetable>(line ? `timetable:${line.id}` : null);
 
   useEffect(() => {
     if (line && !line.directions.some((d) => d.id === lineDirection)) setLineDirection(line.directions[0]?.id ?? "ida");
@@ -235,5 +236,14 @@ export default function LinePage() {
         <ErrorNote onRetry={timetable.refresh}>{timetable.error ?? "Horario no disponible"}</ErrorNote>
       )}
     </div>
+  );
+}
+
+/** useSearchParams needs a Suspense boundary in a static export. */
+export default function Page() {
+  return (
+    <Suspense fallback={<Skeleton rows={8} />}>
+      <LinePage />
+    </Suspense>
   );
 }

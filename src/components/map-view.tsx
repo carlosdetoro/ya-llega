@@ -1,14 +1,20 @@
 "use client";
 
 import type { FeatureCollection } from "geojson";
-import maplibregl, { type Map as MLMap, type Marker } from "maplibre-gl";
-import { usePathname, useRouter } from "next/navigation";
+import * as maplibregl from "maplibre-gl";
+import type { Map as MLMap, Marker } from "maplibre-gl";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { BusLine, LngLat } from "@/lib/domain";
 import { MotionModel } from "@/lib/motion";
 import { isMobileViewport as isMobile, sheet } from "./sheet-store";
 import { mapActions } from "./ui-store";
 import { useTransit } from "./transit-context";
+import { asset, stopHref, useDetail } from "@/lib/routes";
+
+// MapLibre 6 loads its worker from a separate file; it is served from /maplibre/ (see
+// scripts/copy-maplibre-worker.mjs). The version query busts caches when the library updates.
+maplibregl.setWorkerUrl(asset(`/maplibre/maplibre-gl-worker.js?v=${maplibregl.getVersion()}`));
 
 /** Free vector tiles built from OpenStreetMap, no key needed. */
 const STYLE = process.env.NEXT_PUBLIC_MAP_STYLE ?? "https://tiles.openfreemap.org/styles/positron";
@@ -49,7 +55,6 @@ export function MapView() {
   const frame = useRef<number | null>(null);
   const [ready, setReady] = useState(false);
   const router = useRouter();
-  const pathname = usePathname();
   const {
     network,
     lineById,
@@ -65,10 +70,9 @@ export function MapView() {
   const vehiclesRef = useRef(vehicles);
   vehiclesRef.current = vehicles;
 
-  const lineMatch = pathname.match(/^\/lineas\/([^/]+)/);
-  const stopMatch = pathname.match(/^\/paradas\/([^/]+)/);
-  const selectedLineId = lineMatch ? decodeURIComponent(lineMatch[1]) : null;
-  const selectedStopId = stopMatch ? decodeURIComponent(stopMatch[1]) : null;
+  const detail = useDetail();
+  const selectedLineId = detail.kind === "line" ? detail.id : null;
+  const selectedStopId = detail.kind === "stop" ? detail.id : null;
 
   // Create the map once.
   useEffect(() => {
@@ -197,7 +201,7 @@ export function MapView() {
 
     map.on("click", "stops-dot", (e) => {
       const id = e.features?.[0]?.properties?.id;
-      if (id) router.push(`/paradas/${id}`);
+      if (id) router.push(stopHref(id));
     });
     map.on("mouseenter", "stops-dot", () => (map.getCanvas().style.cursor = "pointer"));
     map.on("mouseleave", "stops-dot", () => (map.getCanvas().style.cursor = ""));
