@@ -13,7 +13,7 @@ const PEEK = 148;
 function heights(viewport: number, nav: number, safeTop: number) {
   const full = Math.max(PEEK + 120, viewport - nav - TOP_RESERVE - safeTop);
   const half = Math.min(full, Math.max(PEEK + 80, Math.round(viewport * 0.46)));
-  return { peek: PEEK, half, full } as Record<Snap, number>;
+  return { hidden: 0, peek: PEEK, half, full } as Record<Snap, number>;
 }
 
 function safeTopPx(): number {
@@ -45,7 +45,7 @@ export function BottomSheet({
   tone?: "brand";
 }) {
   const [snap, setSnap] = useState<Snap>(sheet.snap);
-  const [sizes, setSizes] = useState<Record<Snap, number>>({ peek: PEEK, half: 360, full: 600 });
+  const [sizes, setSizes] = useState<Record<Snap, number>>({ hidden: 0, peek: PEEK, half: 360, full: 600 });
   const [dragH, setDragH] = useState<number | null>(null);
   const drag = useRef<{ y: number; h: number; t: number; moved: boolean } | null>(null);
   const navH = useRef(64);
@@ -78,6 +78,7 @@ export function BottomSheet({
   }, [sizes]);
 
   const go = (s: Snap) => sheet.request(s);
+  const close = () => (onClose ? onClose() : go("hidden"));
 
   const onPointerDown = (e: React.PointerEvent) => {
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
@@ -88,7 +89,7 @@ export function BottomSheet({
     if (!d) return;
     const dy = e.clientY - d.y;
     if (Math.abs(dy) > 6) d.moved = true;
-    if (d.moved) setDragH(Math.min(sizes.full, Math.max(sizes.peek - (onClose ? 110 : 24), d.h - dy)));
+    if (d.moved) setDragH(Math.min(sizes.full, Math.max(sizes.peek - 110, d.h - dy)));
   };
   const onPointerUp = (e: React.PointerEvent) => {
     const d = drag.current;
@@ -103,9 +104,10 @@ export function BottomSheet({
     const dy = e.clientY - d.y;
     const velocity = dy / Math.max(1, performance.now() - d.t); // px per ms, + is down
     const target = d.h - dy;
-    // A closable card pulled well below its smallest height, or flicked down from it, closes.
-    if (onClose && (target < sizes.peek - 60 || (snap === "peek" && velocity > 0.45))) {
-      onClose();
+    // Pulled well below its smallest height, or flicked down from it: a card closes, the browse
+    // panel hides.
+    if (target < sizes.peek - 60 || (snap === "peek" && velocity > 0.45)) {
+      close();
       return;
     }
     let next: Snap;
@@ -118,24 +120,44 @@ export function BottomSheet({
     go(next);
   };
   const onKeyDown = (e: React.KeyboardEvent) => {
-    const i = ORDER.indexOf(snap);
+    const i = Math.max(0, ORDER.indexOf(snap));
     if (e.key === "ArrowUp") go(ORDER[Math.min(2, i + 1)]);
     else if (e.key === "ArrowDown") go(ORDER[Math.max(0, i - 1)]);
     else return;
     e.preventDefault();
   };
 
-  const label = { peek: "Panel reducido", half: "Panel a media altura", full: "Panel ampliado" }[snap];
+  const label = { hidden: "Panel cerrado", peek: "Panel reducido", half: "Panel a media altura", full: "Panel ampliado" }[snap];
+  const hidden = snap === "hidden" && dragH === null;
 
   return (
+    <>
+    {hidden && (
+      <button
+        type="button"
+        onClick={() => go("half")}
+        className="glass absolute left-1/2 z-10 flex h-11 -translate-x-1/2 items-center gap-1.5 rounded-full px-4 text-[14px] font-semibold text-ink md:hidden"
+        style={{ bottom }}
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden>
+          <path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        Mostrar panel
+      </button>
+    )}
     <section
       aria-label="Información"
       data-tone={tone}
+      aria-hidden={hidden || undefined}
+      inert={hidden || undefined}
       className="sheet glass-strong absolute inset-x-[10px] z-10 flex flex-col overflow-hidden rounded-[34px] md:hidden"
       style={{
         bottom,
         height,
-        transition: dragH === null ? "height 260ms cubic-bezier(0.2, 0.8, 0.2, 1)" : "none",
+        opacity: hidden ? 0 : 1,
+        pointerEvents: hidden ? "none" : undefined,
+        transition:
+          dragH === null ? "height 260ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 200ms ease" : "none",
       }}
     >
       <button
@@ -153,11 +175,11 @@ export function BottomSheet({
       >
         <span className="h-[5px] w-9 rounded-full bg-ink/20" />
       </button>
-      {onClose && (
+      {
         <button
           type="button"
-          onClick={onClose}
-          aria-label={closeLabel}
+          onClick={close}
+          aria-label={onClose ? closeLabel : "Ocultar el panel"}
           className="absolute right-1.5 top-1 z-10 grid h-11 w-11 place-items-center rounded-full"
         >
           <span className="grid h-[30px] w-[30px] place-items-center rounded-full bg-ink/[0.08] text-ink-2">
@@ -166,8 +188,9 @@ export function BottomSheet({
             </svg>
           </span>
         </button>
-      )}
-      <div className="scroll-thin min-h-0 flex-1 overflow-y-auto overscroll-contain px-[18px] pb-5">{children}</div>
+      }
+      <div className="scroll-thin min-h-0 flex-1 overflow-y-auto overscroll-contain px-[18px] pb-5 pt-3">{children}</div>
     </section>
+    </>
   );
 }

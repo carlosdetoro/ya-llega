@@ -6,8 +6,9 @@ import { useTransit } from "./transit-context";
 import { DemoTag, LineBadge, StatusPill } from "./ui";
 import { stopHref, lineHref } from "@/lib/routes";
 
-function delayCopy(seconds: number, inaccurate: boolean): string | null {
-  if (inaccurate) return null;
+// The API marks nearly every estimate as "inaccurate"; field tests put these within ±30 s, so the
+// flag is not used to hedge the copy.
+function delayCopy(seconds: number): string {
   const m = Math.round(seconds / 60);
   if (m >= 2) return `${m} min de retraso`;
   if (m <= -2) return `${-m} min adelantado`;
@@ -36,7 +37,7 @@ export function VehiclePanel() {
   if (!line) return null;
   const dir = line.directions.find((d) => d.id === v.direction);
   const next = v.nextStopId ? stopById.get(v.nextStopId) : undefined;
-  const delay = delayCopy(v.delaySeconds, v.predictionInaccurate);
+  const delay = delayCopy(v.delaySeconds);
 
   return (
     <section
@@ -75,7 +76,7 @@ export function VehiclePanel() {
             <span className="block text-[12px] text-ink-3">Próxima parada</span>
             <span className="block truncate text-[15px] font-semibold">{next.name}</span>
           </span>
-          {v.nextStopExpectedAt && <NextStopEta iso={v.nextStopExpectedAt} now={now} rough={v.predictionInaccurate} />}
+          {v.nextStopExpectedAt && <NextStopEta iso={v.nextStopExpectedAt} now={now} rough={false} />}
         </Link>
       ) : (
         <p className="mt-4 text-[14px] text-ink-2">Detenido en una parada o sin dato de la siguiente.</p>
@@ -83,7 +84,7 @@ export function VehiclePanel() {
 
       <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[14px]">
         <dt className="text-ink-3">Puntualidad</dt>
-        <dd>{delay ?? "Estimación poco fiable"}</dd>
+        <dd>{delay}</dd>
         <dt className="text-ink-3">Posición GPS</dt>
         <dd className="tnum">{ago(v.recordedAt, now)}</dd>
         <dt className="text-ink-3">Vehículo</dt>

@@ -308,7 +308,7 @@ export function MapView() {
       {
         selectVehicle(null);
         // Tapping the map on a phone means "let me see the map".
-        if (isMobile()) sheet.request("peek");
+        if (isMobile() && sheet.snap !== "hidden") sheet.request("peek");
       }
     });
   }, [ready, network, router, selectVehicle]);

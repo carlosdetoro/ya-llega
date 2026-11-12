@@ -39,15 +39,15 @@ Gravedad: **Alta** impide o confunde una tarea principal · **Media** la entorpe
 | <a id="u3"></a>U3 | Alta | Inicio, primera vez | Sin favoritas, el inicio solo ofrecía un botón y la leyenda de líneas | La app abre con las llegadas de la parada más cercana (hoja de ruta 2) | ✅ Arreglado |
 | <a id="u4"></a>U4 | Media | Mapa | Los autobuses eran objetivos de 27 × 24 px | Zona táctil invisible de 44 × 44 px alrededor de cada cápsula | ✅ Arreglado |
 | <a id="u5"></a>U5 | Media | Mapa | En cabeceras y paradas concurridas los autobuses se solapan y no se puede elegir uno | Agrupar los solapados en un contador que se abre al tocarlo | [Hoja de ruta 8](README.md#hoja-de-ruta) |
-| <a id="u6"></a>U6 | Media | Fichas | Dos formas de salir con resultado distinto: «‹» arriba vuelve atrás; la X de la hoja vuelve al mapa | Una sola: la X. La flecha solo cuando se llegó desde otra ficha | [Hoja de ruta 9](README.md#hoja-de-ruta) |
+| <a id="u6"></a>U6 | Media | Fichas | Dos formas de salir con resultado distinto: «‹» arriba vuelve atrás; la X de la hoja vuelve al mapa | Todas las hojas tienen X (también la de explorar, que se oculta). Queda unificar con «‹» | Parcial: [hoja de ruta 9](README.md#hoja-de-ruta) |
 | <a id="u7"></a>U7 | Media | Ubicación | El botón de ubicación del mapa y «¿Me da tiempo?» pedían la ubicación por separado | El botón del mapa activa también «¿Me da tiempo?» y la parada más cercana | ✅ Arreglado |
 | <a id="u8"></a>U8 | Media | Mapa | Con los trazados más finos, las líneas claras (2 amarilla, 11) casi desaparecían sobre el fondo | Borde oscuro suave solo en las líneas claras | ✅ Arreglado |
-| <a id="u9"></a>U9 | Media | Llegadas | El destino se corta cuando hay chip de minutos («Palacio de Con…») | Destino en dos líneas o abreviaturas acordadas | [Hoja de ruta 10](README.md#hoja-de-ruta) |
+| <a id="u9"></a>U9 | Media | Llegadas | El destino se corta cuando hay chip de minutos («Palacio de Con…») | Destino en dos líneas | ✅ Arreglado |
 | <a id="u10"></a>U10 | Media | Buscador | Solo encuentra paradas por nombre o número y líneas por código; no calles ni sitios («Gran Vía», «hospital») | Buscar calles y lugares y mostrar las paradas cercanas | [Hoja de ruta 11](README.md#hoja-de-ruta) |
 | <a id="u11"></a>U11 | Media | Insignias | B1 y 4 (rojo oficial `#FD0200`) dan 4,1:1 con texto oscuro; con blanco, 4,0:1. Ningún texto llega a 4,5:1 | Es el color oficial: se mantiene. Cifras en negrita y anillo en las búho para reforzar | Asumido |
 | <a id="u12"></a>U12 | Media | Cristal | Con el cristal más transparente, la lectura sobre un mapa cargado al sol no está comprobada | Probar en el iPhone en exterior; si falla, subir el velo de la hoja (no el de los controles) | [Hoja de ruta 12](README.md#hoja-de-ruta) |
-| <a id="u13"></a>U13 | Baja | Llegadas | Casi todas las estimaciones llevan «≈» (la API las marca como poco precisas): el símbolo pierde significado | Mostrar «≈» solo cuando la estimación difiere del horario o el dato es viejo | [Hoja de ruta 10](README.md#hoja-de-ruta) |
-| <a id="u14"></a>U14 | Baja | Llegadas | La leyenda «Minutos en directo; horas…» se repite debajo de cada parada | Una sola vez, o en un botón de ayuda | [Hoja de ruta 10](README.md#hoja-de-ruta) |
+| <a id="u13"></a>U13 | Baja | Llegadas | Casi todas las estimaciones llevan «≈» (la API las marca como poco precisas): el símbolo pierde significado | Medido: la API lo marca en el 100 % de las estimaciones en directo. Se deja de mostrar | ✅ Arreglado |
+| <a id="u14"></a>U14 | Baja | Llegadas | La leyenda «Minutos en directo; horas…» se repite debajo de cada parada | Solo en la ficha de parada | ✅ Arreglado |
 | <a id="u15"></a>U15 | Baja | Varios | Objetivos pequeños: selector Próximos/Líneas (34 px), «¿Me da tiempo?» (36 px), autobuses en la ficha de línea (26 px) | Todos a 44 px | ✅ Arreglado |
 | <a id="u16"></a>U16 | Baja | Favoritas | La estrella solo está arriba en las fichas; guardar no se descubre fácil | Favoritas con nombre y sentido (hecho); queda un aviso tras consultar la misma parada varias veces | Parcial: hoja de ruta 4 ✅ |
 | <a id="u17"></a>U17 | Baja | Proceso | Sin pruebas con personas | 5 personas de Logroño, 3 tareas: «¿cuándo llega tu autobús?», «guarda tu parada», «¿te da tiempo?» | [Hoja de ruta 12](README.md#hoja-de-ruta) |
@@ -79,3 +79,4 @@ El mapa no es navegable con lector de pantalla, pero todo lo que muestra está t
 | --- | --- |
 | 12 nov 2026 | Primera evaluación. Arreglados U1, U3, U4, U7, U8 y U15. |
 | 12 nov 2026 | Arreglado U2: la pestaña «Ruta» pasa a ser «Favoritas». |
+| 12 nov 2026 | Arreglados U9, U13 y U14. U6 en parte: todas las hojas se pueden cerrar. |

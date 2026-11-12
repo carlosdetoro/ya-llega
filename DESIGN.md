@@ -16,7 +16,7 @@ Documento vivo. Cuando cambie un token, un componente o una regla, se actualiza 
 | **Honestidad con los datos** | Directo, horario y sin actualizar se distinguen por forma, texto y color. Nunca se finge una posición. |
 | **La marca habla en los momentos grandes** | Titulares, minutos y logotipo en Geist. El texto corrido, en la letra del sistema. |
 | **Un solo momento azul** | El tinte azul se reserva para seguir un autobús. Si todo es azul, nada destaca. |
-| **Un gesto, una idea** | Explorar se reduce; las fichas se cierran. |
+| **Un gesto, una idea** | Todo se cierra: las fichas vuelven al mapa; explorar se oculta y vuelve con «Mostrar panel». |
 
 ---
 
@@ -121,7 +121,7 @@ El mapa base se calma para que las líneas manden (`refineBaseMap` en `map-view.
 | Estado en directo | `app-shell.tsx` · `LiveChip` | Punto lima con borde; late una vez por actualización |
 | Hoja | `bottom-sheet.tsx` | 3 alturas: 148 px, media, completa. Con `onClose`: X y cerrar deslizando |
 | Pestañas | `app-shell.tsx` · `TabBar` | Cápsula Mapa / Líneas / Paradas + «Favoritas» (estrella y texto) aparte, en cápsula de 78 px. Activa: blanco y azul ruta; la estrella se rellena |
-| Llegadas | `arrivals.tsx` | Primera de cada línea grande: directo en chip lima (`live-chip`), horario en gris. Con ubicación: tiempo andando arriba y consejo por línea («Sal ya» en azul, «Vas justo» en ámbar). Último autobús en ámbar seminegrita («Último: 22:53»), antes que el consejo; «Ya no pasan hoy» con insignias debajo |
+| Llegadas | `arrivals.tsx` | Primera de cada línea grande: directo en chip lima (`live-chip`), horario en gris. Destino hasta en dos líneas. Sin «≈» (la API lo marca en todo); leyenda solo en la ficha de parada. Con ubicación: tiempo andando arriba y consejo por línea («Sal ya» en azul, «Vas justo» en ámbar). Último autobús en ámbar seminegrita («Último: 22:53»), antes que el consejo; «Ya no pasan hoy» con insignias debajo |
 | Insignia de línea | `ui.tsx` · `LineBadge` | Radio 0,5 em; búho en cápsula con anillo |
 | Estados | `ui.tsx` · `StatusPill` | Directo, programado, sin actualizar, no disponible |
 | Autobús | `vehicle-panel.tsx` | Panel con tinte azul; próxima parada con minutos en Geist; «Ver línea» en azul ruta |
@@ -133,7 +133,7 @@ El mapa base se calma para que las líneas manden (`refineBaseMap` en `map-view.
 
 | Contenido | Comportamiento | Al cerrar |
 | --- | --- | --- |
-| Mapa, Líneas, Paradas | Solo se reduce | |
+| Mapa, Líneas, Paradas, Favoritas | X o deslizar abajo: se oculta | Botón «Mostrar panel» o tocar una pestaña |
 | Parada, línea | X o deslizar abajo | Vuelve al mapa |
 | Autobús (tinte azul) | X o deslizar abajo | Vuelve a lo de debajo |
 
@@ -166,6 +166,7 @@ Objetivos táctiles de 44 px o más. Márgenes seguros con `env(safe-area-inset-
 
 | Fecha | Cambio |
 | --- | --- |
+| 12 nov 2026 | Todas las hojas se cierran (explorar se oculta, con «Mostrar panel»). Llegadas sin «≈», destino en dos líneas, leyenda solo en la parada. |
 | 12 nov 2026 | «Favoritas» con texto bajo la estrella, como el resto de pestañas. Controles del mapa en español. |
 | 12 nov 2026 | Atajos del icono con iconos propios (azul ruta, glifo blanco; 96 px en `public/shortcuts/`). Interruptor «Abrir la app en esta parada» en el editor de favorita. |
 | 12 nov 2026 | Favoritas con nombre y sentido: editor al guardar, chip «★ Casa · Editar» en la parada, títulos con nombre y filtro de líneas en Inicio y Favoritas. |

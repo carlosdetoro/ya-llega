@@ -5,12 +5,13 @@
  * and stops in the part of the screen that is actually visible; pages and the map can ask the
  * sheet to move (search focus → full, tap on the map → peek, bus tapped → half).
  */
-export type Snap = "peek" | "half" | "full";
+/** "hidden": closed, only a small button to bring it back. */
+export type Snap = "hidden" | "peek" | "half" | "full";
 
 type Listener = (snap: Snap) => void;
 
 let current: Snap = "half";
-let sizes: Record<Snap, number> = { peek: 0, half: 0, full: 0 };
+let sizes: Record<Snap, number> = { hidden: 0, peek: 0, half: 0, full: 0 };
 let navPx = 0;
 const listeners = new Set<Listener>();
 

@@ -106,7 +106,7 @@ function StopPage() {
 
       <div className="mt-3" role="tabpanel">
         {tab === "next" ? (
-          <ArrivalsBoard stopId={stop.id} />
+          <ArrivalsBoard stopId={stop.id} legend />
         ) : (
           <ul className="list-card">
             {lines.map((l) => (

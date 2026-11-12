@@ -234,6 +234,7 @@ function TabBar({ innerRef }: { innerRef: React.RefObject<HTMLElement | null> })
             <li key={item.href}>
               <Link
                 href={item.href}
+                onClick={() => sheet.snap === "hidden" && sheet.request("half")}
                 aria-current={active ? "page" : undefined}
                 className={`flex h-full flex-col items-center justify-center gap-0.5 rounded-full text-[11px] transition-colors ${
                   active
@@ -250,6 +251,7 @@ function TabBar({ innerRef }: { innerRef: React.RefObject<HTMLElement | null> })
       </ul>
       <Link
         href={fav.href}
+        onClick={() => sheet.snap === "hidden" && sheet.request("half")}
         aria-current={favActive ? "page" : undefined}
         className={`glass flex h-[var(--tab-h)] w-[78px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] ${
           favActive ? "font-semibold text-accent" : "font-medium text-ink"

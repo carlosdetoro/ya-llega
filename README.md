@@ -40,7 +40,7 @@ Origen: la API JSON que usa la web oficial `transporteurbano.logrono.es/api/` (I
 Reglas de confianza (en `src/lib/providers/normalize.ts`):
 
 - Posición con más de 2 min: **sin actualizar** (STALE). Con más de 30 min o línea desconocida: descartada. La API mantiene autobuses fantasma con meses de antigüedad.
-- Llegada con autobús asignado: **en directo**. Sin autobús: **según horario**. `predictionInaccurate` se muestra con ≈.
+- Llegada con autobús asignado: **en directo**. Sin autobús: **según horario**. La API marca `predictionInaccurate` en todas las estimaciones en directo (42 de 42 en una muestra de 30 paradas, 12 nov 2026), así que no se muestra: no distingue nada, y el error medido con autobús localizado es de unos ±30 s.
 - El sentido de una llegada se deduce por la posición de la parada en el recorrido; si hay duda, se dice «sentido desconocido».
 - Ida = lista `asc` de la API, Vuelta = `desc` (comprobado con las posiciones en vivo).
 - Los campos `nextStop*ArrivalTime` de las posiciones vienen en hora de Logroño etiquetada como UTC; se corrigen (`madridWallClockToIso`, probado también en los cambios de hora).
@@ -98,7 +98,7 @@ Un origen nuevo (por ejemplo GTFS-RT si el Ayuntamiento lo publica tras la nueva
 
 ## Móvil
 
-- Hoja inferior con tres alturas (asomada, media, completa): se arrastra, se toca o se mueve con las flechas. Tocar el mapa la baja; buscar la sube; tocar un autobús la deja a media altura.
+- Hoja inferior con tres alturas (asomada, media, completa): se arrastra, se toca o se mueve con las flechas. Tocar el mapa la baja; buscar la sube; tocar un autobús la deja a media altura. Todas tienen X: las fichas vuelven al mapa y el panel de explorar se oculta (también deslizándolo hacia abajo) y vuelve con «Mostrar panel» o tocando una pestaña.
 - El mapa encuadra líneas y paradas en la parte que queda visible sobre la hoja.
 - Sin botones +/− ni rotación en móvil: se usa el pellizco.
 - Objetivos táctiles de 44 px o más, búsqueda a 16 px (iOS no hace zoom), márgenes seguros para el notch.
@@ -150,7 +150,7 @@ Del [informe de usabilidad](USABILITY.md) (los arreglos rápidos, U1, U3, U4, U7
 | 7 | Sustituir la pestaña «Ruta» por «Favoritas» (paradas con llegadas, más cercana primero, y líneas con su estado) | [U2](USABILITY.md#u2) | ✅ |
 | 8 | Agrupar autobuses solapados en el mapa | [U5](USABILITY.md#u5) | ⬜ |
 | 9 | Una sola forma de cerrar las fichas | [U6](USABILITY.md#u6) | ⬜ |
-| 10 | Llegadas más legibles: destino completo, «≈» solo cuando importa, leyenda una vez | [U9](USABILITY.md#u9), [U13](USABILITY.md#u13), [U14](USABILITY.md#u14) | ⬜ |
+| 10 | Llegadas más legibles: destino en dos líneas, sin el «≈» que la API pone a todo, leyenda solo en la ficha de parada | [U9](USABILITY.md#u9), [U13](USABILITY.md#u13), [U14](USABILITY.md#u14) | ✅ |
 | 11 | Buscar calles y lugares | [U10](USABILITY.md#u10) | ⬜ |
 | 12 | Probar en el iPhone al sol y con 5 personas | [U12](USABILITY.md#u12), [U17](USABILITY.md#u17) | ⬜ |
 

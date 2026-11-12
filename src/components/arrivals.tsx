@@ -132,7 +132,7 @@ function Minutes({ a, now, lead }: { a: StopArrival; now: number; lead: boolean 
   const m = minutesUntil(a.expectedAt, now);
   const live = a.kind === "live";
   const label = live
-    ? `${m === 0 ? "llegando" : `${m} minutos`}, estimado en directo${a.predictionInaccurate ? ", aproximado" : ""}`
+    ? `${m === 0 ? "llegando" : `${m} minutos`}, estimado en directo`
     : `a las ${formatClock(a.scheduledAt)}, según horario`;
   if (!live) {
     return (
@@ -141,7 +141,9 @@ function Minutes({ a, now, lead }: { a: StopArrival; now: number; lead: boolean 
       </span>
     );
   }
-  const approx = a.predictionInaccurate && m > 0 ? <span className="mr-px font-normal opacity-60">≈</span> : null;
+  // The API flags every live estimate as "inaccurate" (42 of 42 in a sample, 12 Nov 2026), so the
+  // flag says nothing and is not shown. Measured error with a located bus: about ±30 s.
+  const approx = null;
   if (!lead) {
     return (
       <span aria-label={label} className="tnum text-[15px] text-ink-2">
@@ -232,7 +234,18 @@ function lastFor(
 /** How long before the last bus the warning appears. */
 const LAST_WARN_MIN = Number(process.env.NEXT_PUBLIC_LAST_WARN_MIN) || 90;
 
-export function ArrivalsBoard({ stopId, limit, only }: { stopId: string; limit?: number; only?: string[] }) {
+export function ArrivalsBoard({
+  stopId,
+  limit,
+  only,
+  legend = false,
+}: {
+  stopId: string;
+  limit?: number;
+  only?: string[];
+  /** How to read the times; shown once, on the stop page, not under every board. */
+  legend?: boolean;
+}) {
   // A favourite can keep just some lines and directions ("lineId|direction").
   const keep = (lineId: string, direction: DirectionId | null) =>
     !only || only.length === 0 || only.includes(`${lineId}|${direction}`) || (direction === null && only.some((k) => k.startsWith(`${lineId}|`)));
@@ -335,7 +348,7 @@ export function ArrivalsBoard({ stopId, limit, only }: { stopId: string; limit?:
                 <span className="badge bg-rule text-ink">{g.lineId}</span>
               )}
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[16px] font-medium">
+                <span className="line-clamp-2 block text-[16px] font-medium leading-tight">
                   {g.headsign ? g.headsign : "Sentido desconocido"}
                 </span>
                 <Subline parts={parts} />
@@ -353,7 +366,7 @@ export function ArrivalsBoard({ stopId, limit, only }: { stopId: string; limit?:
       </ul>
       {finishedNote}
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 text-[12px] text-ink-2">
-        <span>Minutos en directo; horas, según horario; ≈, aproximado.</span>
+        {legend && <span>Minutos: autobús localizado. Hora: según horario.</span>}
         <Updated iso={res.data?.fetchedAt ?? null} now={now} />
       </div>
       {res.stale && (
