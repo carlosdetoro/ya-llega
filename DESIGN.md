@@ -120,7 +120,7 @@ El mapa base se calma para que las líneas manden (`refineBaseMap` en `map-view.
 | Barra superior | `app-shell.tsx` · `TopBar` | Explorar: Trazo, buscador, ubicación. Ficha: volver, favorito |
 | Estado en directo | `app-shell.tsx` · `LiveChip` | Punto lima con borde; late una vez por actualización |
 | Hoja | `bottom-sheet.tsx` | 3 alturas: 148 px, media, completa. Con `onClose`: X y cerrar deslizando |
-| Pestañas | `app-shell.tsx` · `TabBar` | Cápsula Mapa / Líneas / Paradas + «Favoritas» (estrella) aparte. Activa: blanco y azul ruta; la estrella se rellena |
+| Pestañas | `app-shell.tsx` · `TabBar` | Cápsula Mapa / Líneas / Paradas + «Favoritas» (estrella y texto) aparte, en cápsula de 78 px. Activa: blanco y azul ruta; la estrella se rellena |
 | Llegadas | `arrivals.tsx` | Primera de cada línea grande: directo en chip lima (`live-chip`), horario en gris. Con ubicación: tiempo andando arriba y consejo por línea («Sal ya» en azul, «Vas justo» en ámbar). Último autobús en ámbar seminegrita («Último: 22:53»), antes que el consejo; «Ya no pasan hoy» con insignias debajo |
 | Insignia de línea | `ui.tsx` · `LineBadge` | Radio 0,5 em; búho en cápsula con anillo |
 | Estados | `ui.tsx` · `StatusPill` | Directo, programado, sin actualizar, no disponible |
@@ -166,6 +166,7 @@ Objetivos táctiles de 44 px o más. Márgenes seguros con `env(safe-area-inset-
 
 | Fecha | Cambio |
 | --- | --- |
+| 12 nov 2026 | «Favoritas» con texto bajo la estrella, como el resto de pestañas. Controles del mapa en español. |
 | 12 nov 2026 | Atajos del icono con iconos propios (azul ruta, glifo blanco; 96 px en `public/shortcuts/`). Interruptor «Abrir la app en esta parada» en el editor de favorita. |
 | 12 nov 2026 | Favoritas con nombre y sentido: editor al guardar, chip «★ Casa · Editar» en la parada, títulos con nombre y filtro de líneas en Inicio y Favoritas. |
 | 12 nov 2026 | Pestaña «Favoritas» en el círculo que ocupaba «Ruta». |

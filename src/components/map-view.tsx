@@ -150,6 +150,15 @@ export function MapView() {
       ],
       attributionControl: false,
       cooperativeGestures: false,
+      locale: {
+        "GeolocateControl.FindMyLocation": "Mostrar mi ubicación",
+        "GeolocateControl.LocationNotAvailable": "Ubicación no disponible",
+        "NavigationControl.ZoomIn": "Acercar",
+        "NavigationControl.ZoomOut": "Alejar",
+        "NavigationControl.ResetBearing": "Orientar al norte",
+        "AttributionControl.ToggleAttribution": "Créditos del mapa",
+        "Marker.Title": "Marcador",
+      },
       // Pinch-rotating a city bus map only gets people lost.
       dragRotate: false,
       pitchWithRotate: false,

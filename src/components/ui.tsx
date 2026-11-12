@@ -121,7 +121,7 @@ export function FavouriteButton({ active, onClick, label }: { active: boolean; o
     <button
       onClick={onClick}
       aria-pressed={active}
-      aria-label={active ? `Quitar ${label} de favoritos` : `Guardar ${label} en favoritos`}
+      aria-label={active ? `Quitar ${label} de Favoritas` : `Guardar ${label} en Favoritas`}
       className="-mr-2 grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink-2 hover:bg-white/60 active:bg-white/60"
     >
       <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden>

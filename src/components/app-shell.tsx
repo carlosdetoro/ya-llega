@@ -138,7 +138,7 @@ function TopBar() {
           <button
             type="button"
             aria-pressed={fav}
-            aria-label={fav ? `Quitar ${name} de favoritos` : `Guardar ${name} en favoritos`}
+            aria-label={fav ? `Quitar ${name} de Favoritas` : `Guardar ${name} en Favoritas`}
             onClick={() => {
               if (stop) {
                 toggleFavouriteStop(stop.id);
@@ -250,13 +250,12 @@ function TabBar({ innerRef }: { innerRef: React.RefObject<HTMLElement | null> })
       </ul>
       <Link
         href={fav.href}
-        aria-label="Favoritas"
         aria-current={favActive ? "page" : undefined}
-        className={`glass grid h-[var(--tab-h)] w-[var(--tab-h)] shrink-0 place-items-center rounded-full ${
-          favActive ? "text-accent" : "text-ink"
+        className={`glass flex h-[var(--tab-h)] w-[78px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] ${
+          favActive ? "font-semibold text-accent" : "font-medium text-ink"
         }`}
       >
-        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden>
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden>
           <path
             d={fav.icon}
             fill={favActive ? "currentColor" : "none"}
@@ -265,6 +264,7 @@ function TabBar({ innerRef }: { innerRef: React.RefObject<HTMLElement | null> })
             strokeLinejoin="round"
           />
         </svg>
+        {fav.label}
       </Link>
     </nav>
   );
