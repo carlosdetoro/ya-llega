@@ -130,6 +130,8 @@ Tipografía: San Francisco en dispositivos Apple (solo puede usarse como fuente 
 
 **Prioridad actual: la versión móvil.** Las funcionalidades se hacen una a una, en este orden. Estado: ⏳ en curso · ⬜ pendiente · ✅ hecha.
 
+Cuando una línea ya no pasa, la parada dice a qué hora pasa (aprox.) el primero del día siguiente: horario de ese día (`productionTimetable/byLine/{id}?date=AAAA-MM-DD`, comprobado que cambia en sábado) más el tiempo hasta la parada estimado por distancia. En Líneas, «Terminado por hoy · mañana desde las 06:50» (salida de cabecera, exacta).
+
 La hora del último autobús en cada parada sale de la última salida de cabecera más lo que tarda el autobús en llegar a esa parada, aprendido de las llegadas del día (en la prueba, todas las llegadas de una misma línea daban el mismo tiempo, al minuto). Sin llegadas de las que aprender, se estima por la distancia a 14 km/h y se marca con «≈».
 
 «¿Me da tiempo?» cuenta la distancia en línea recta × 1,3 (las calles no son rectas) a 4,5 km/h, con un minuto de margen. Solo pide la ubicación tras un toque; después la recuerda y la sigue mientras la app está a la vista.
@@ -141,7 +143,7 @@ La hora del último autobús en cada parada sale de la última salida de cabecer
 | 3 | Aviso del último autobús | En las llegadas, desde 90 min antes: «Último: 22:53», «Último del día» o «El siguiente es el último». Debajo, «Ya no pasan hoy» con las líneas terminadas | ✅ |
 | 4 | Favoritas con nombre y sentido | Al guardar una parada: nombre («Casa», «Trabajo»…) y qué líneas y sentidos te interesan. Inicio y Favoritas muestran solo esos autobuses | ✅ |
 | 5 | Accesos directos desde el icono | Android: al mantener pulsado el icono, «Mi parada», «Parada más cercana», «Favoritas» y «Líneas». iPhone (no admite atajos en apps web): «Abrir la app en esta parada» en el editor de favorita | ✅ |
-| 6 | Mapa más fino | Trazados de línea más finos y elegantes, mapa base más sobrio | ✅ |
+| 6 | Mapa más fino | Trazados de línea más finos y elegantes, mapa base más sobrio, y el mapa no deja salir del área de la red | ✅ |
 
 Del [informe de usabilidad](USABILITY.md) (los arreglos rápidos, U1, U3, U4, U7, U8 y U15, ya están hechos):
 

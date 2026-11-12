@@ -108,6 +108,7 @@ El mapa base se calma para que las líneas manden (`refineBaseMap` en `map-view.
 | Línea seleccionada | Hasta 5,5 px; el resto al 10 % |
 | Parada | Punto blanco con borde de tinta al 70 %, desde zoom 13. Se abre con un toque a menos de 22 px (la más cercana) |
 | Parada seleccionada | Anillo azul ruta de 3,5 px |
+| Límites | El mapa no sale del área de la red más ~1 km, ni se aleja más allá de verla entera |
 
 ---
 
@@ -166,6 +167,7 @@ Objetivos táctiles de 44 px o más. Márgenes seguros con `env(safe-area-inset-
 
 | Fecha | Cambio |
 | --- | --- |
+| 12 nov 2026 | Primer autobús del día siguiente en paradas y líneas terminadas. Mapa limitado al área de la red (más ~1 km) y sin alejarse más allá de verla entera. |
 | 12 nov 2026 | Cristal más transparente: velo 6 % y 14 %, desenfoque 8 y 14 px, reflejo más suave, tarjetas al 26 %, halo blanco suave en el texto de la hoja. Titulares a −0,02 em (antes −0,045, demasiado apretados). |
 | 12 nov 2026 | Barra de pestañas unificada en una cápsula. Hueco fijo de 14 px entre hoja y pestañas (en CSS, no medido). |
 | 12 nov 2026 | Fichas sin flecha «‹» en el móvil: una sola salida, la X. |

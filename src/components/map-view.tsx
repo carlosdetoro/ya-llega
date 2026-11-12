@@ -216,6 +216,23 @@ export function MapView() {
       return;
     }
 
+    // Keep the map on Logroño: the network's extent plus about a kilometre around it, and no
+    // zooming out past the point where the whole network fills the screen.
+    const net = new maplibregl.LngLatBounds();
+    for (const s of network.stops) net.extend([s.lon, s.lat]);
+    for (const l of network.lines) for (const d of l.directions) for (const p of d.shape) net.extend(p);
+    if (!net.isEmpty()) {
+      const padLat = 0.009;
+      const padLon = 0.012;
+      const box = new maplibregl.LngLatBounds(
+        [net.getWest() - padLon, net.getSouth() - padLat],
+        [net.getEast() + padLon, net.getNorth() + padLat],
+      );
+      const fit = map.cameraForBounds(box);
+      if (fit?.zoom !== undefined) map.setMinZoom(Math.max(10, fit.zoom - 0.2));
+      map.setMaxBounds(box);
+    }
+
     map.addSource("routes", { type: "geojson", data: routeFeatures(network.lines) });
     map.addSource("stops", { type: "geojson", data: stopsData });
 

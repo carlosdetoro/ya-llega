@@ -4,8 +4,8 @@ import Link from "next/link";
 import type { BusLine, BusStop, DirectionId, LineTimetable, StopArrival, StopArrivals } from "@/lib/domain";
 import { useEffect, useState } from "react";
 import { request } from "@/lib/client-data";
-import { lastBusAtStop, localMinutes } from "@/lib/last-bus";
-import { displayClock, nowMinutesLocal } from "@/lib/time";
+import { firstBusAtStop, lastBusAtStop, localMinutes } from "@/lib/last-bus";
+import { displayClock, nowMinutesLocal, serviceDate } from "@/lib/time";
 import { minutesToClock } from "@/lib/service";
 import { formatClock, minutesUntil } from "@/lib/time";
 import { useTransit } from "./transit-context";
@@ -191,14 +191,15 @@ function group(arrivals: StopArrival[]): Group[] {
 }
 
 /** Today's timetable of every line at the stop (one request per line and day, shared cache). */
-function useStopTimetables(stop: BusStop | undefined): Map<string, LineTimetable> {
+function useStopTimetables(stop: BusStop | undefined, date?: string | null): Map<string, LineTimetable> {
   const [tables, setTables] = useState<Map<string, LineTimetable>>(new Map());
-  const ids = stop?.lineIds.join(",") ?? "";
+  // date === null: not wanted (yet); undefined: today.
+  const ids = date === null ? "" : (stop?.lineIds.join(",") ?? "");
   useEffect(() => {
     let alive = true;
     setTables(new Map());
     for (const id of ids ? ids.split(",") : []) {
-      request(`timetable:${id}`)
+      request(date ? `timetable:${id}:${date}` : `timetable:${id}`)
         .then((env) => {
           if (alive) setTables((m) => new Map(m).set(id, env.data as LineTimetable));
         })
@@ -209,7 +210,7 @@ function useStopTimetables(stop: BusStop | undefined): Map<string, LineTimetable
     return () => {
       alive = false;
     };
-  }, [ids]);
+  }, [ids, date]);
   return tables;
 }
 
@@ -257,6 +258,11 @@ export function ArrivalsBoard({
   // Service-day frame: after midnight, keep counting from yesterday (24:xx) like the timetable does.
   const rawNowMin = nowMinutesLocal(new Date(now));
   const nowMin = rawNowMin < 4 * 60 ? rawNowMin + 24 * 60 : rawNowMin;
+  // The next service day, asked for only in the evening and at night (when lines start to finish).
+  const afterMidnight = rawNowMin < 4 * 60;
+  const nextDay = afterMidnight ? serviceDate(new Date(now)) : serviceDate(new Date(now + 24 * 3_600_000));
+  const nextTables = useStopTimetables(stop, rawNowMin >= 19 * 60 || afterMidnight ? nextDay : null);
+  const nextWord = afterMidnight ? "hoy" : "mañana";
   const metres = geo.status === "ok" && stop ? distanceM(geo, stop) : null;
   const walk = metres !== null ? walkMinutes(metres) : null;
   // Per-bus advice only when walking there makes sense.
@@ -282,15 +288,50 @@ export function ArrivalsBoard({
       if (lasts.length > 0 && lasts.every((l) => l === null || l.at < nowMin - 3)) finished.push(line);
     }
   }
-  const finishedNote =
-    finished.length > 0 ? (
-      <p className="mt-2 flex flex-wrap items-center gap-1.5 px-1 text-[12.5px] text-ink-2">
-        Ya no pasan hoy:
-        {finished.map((l) => (
-          <LineBadge key={l.id} line={l} size={11} />
-        ))}
+  // First bus of the next service day for each finished line (approximate: distance-based).
+  const firstNext = new Map<string, number>();
+  if (stop) {
+    for (const line of finished) {
+      const t = nextTables.get(line.id);
+      if (!t) continue;
+      const times = line.directions
+        .filter((d) => d.stopIds.includes(stop.id) && d.stopIds[d.stopIds.length - 1] !== stop.id)
+        .map((d) => {
+          const td = t.directions.find((x) => x.direction === d.id);
+          return td ? firstBusAtStop(td, d, stop) : null;
+        })
+        .filter((m): m is number => m !== null);
+      if (times.length > 0) firstNext.set(line.id, Math.min(...times));
+    }
+  }
+  const firstRow =
+    firstNext.size > 0 ? (
+      <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span>Primero {nextWord}, aprox.:</span>
+        {finished
+          .filter((l) => firstNext.has(l.id))
+          .sort((a, b) => firstNext.get(a.id)! - firstNext.get(b.id)!)
+          .map((l) => (
+            <span key={l.id} className="inline-flex items-center gap-1">
+              <LineBadge line={l} size={11} />
+              <span className="tnum font-medium text-ink">{displayClock(minutesToClock(firstNext.get(l.id)!))}</span>
+            </span>
+          ))}
       </p>
     ) : null;
+  const finishedNote =
+    finished.length > 0 ? (
+      <div className="mt-2 px-1 text-[12.5px] text-ink-2">
+        <p className="flex flex-wrap items-center gap-1.5">
+          Ya no pasan hoy:
+          {finished.map((l) => (
+            <LineBadge key={l.id} line={l} size={11} />
+          ))}
+        </p>
+        {firstRow}
+      </div>
+    ) : null;
+  const earliest = [...firstNext.entries()].sort((a, b) => a[1] - b[1])[0];
   if (upcoming.length === 0) {
     const watched = only && only.length > 0 ? new Set(only.map((k) => k.split("|")[0])).size : stop?.lineIds.length;
     const allDone = stop && finished.length === watched;
@@ -305,9 +346,14 @@ export function ArrivalsBoard({
               : "Sin autobuses en los próximos 90 minutos"
           }
         >
-          {allDone ? "Mañana vuelven a pasar; consulta el horario de cada línea." : "Puede que el servicio haya terminado por hoy. Consulta el horario de cada línea."}
+          {allDone
+            ? earliest
+              ? `El primero de ${nextWord} pasa hacia las ${displayClock(minutesToClock(earliest[1]))} (línea ${lineById.get(earliest[0])?.code ?? earliest[0]}).`
+              : "Mañana vuelven a pasar; consulta el horario de cada línea."
+            : "Puede que el servicio haya terminado por hoy. Consulta el horario de cada línea."}
         </Empty>
-        {!allDone && finishedNote}
+        {/* Everything has finished: the title says so; only the next day's first buses remain. */}
+        {allDone ? firstRow && <div className="mt-2 px-1 text-[12.5px] text-ink-2">{firstRow}</div> : finishedNote}
       </>
     );
   }

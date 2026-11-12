@@ -294,7 +294,7 @@ const clock = (v: unknown): string | null => {
   return m ? `${m[1].padStart(2, "0")}:${m[2]}` : null;
 };
 
-export function normaliseTimetable(payload: unknown, network: Network, lineId: string): LineTimetable {
+export function normaliseTimetable(payload: unknown, network: Network, lineId: string, date?: string): LineTimetable {
   if (!isObj(payload) || !isObj(payload.result)) throw new UpstreamError("Horario sin `result`");
   const freqs = isObj(payload.result.frequenciesByDirection) ? payload.result.frequenciesByDirection : {};
   const passes = isObj(payload.result.passesByDirection) ? payload.result.passesByDirection : {};
@@ -319,7 +319,7 @@ export function normaliseTimetable(payload: unknown, network: Network, lineId: s
     });
   }
   directions.sort((a, b) => a.direction.localeCompare(b.direction));
-  return { lineId, serviceDate: serviceDate(), directions, fetchedAt: new Date().toISOString() };
+  return { lineId, serviceDate: date ?? serviceDate(), directions, fetchedAt: new Date().toISOString() };
 }
 
 /**

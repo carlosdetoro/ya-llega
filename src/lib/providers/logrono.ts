@@ -50,8 +50,9 @@ export const logronoProvider: TransitProvider = {
     return normaliseArrivals(payload, network, stopId);
   },
 
-  async timetable(network: Network, lineId: string) {
-    const payload = await get(`productionTimetable/byLine/${encodeURIComponent(lineId)}`);
-    return normaliseTimetable(payload, network, lineId);
+  async timetable(network: Network, lineId: string, date?: string) {
+    // `date` gives another day's timetable (checked: Saturday 14 Nov differs from Thursday's).
+    const payload = await get(`productionTimetable/byLine/${encodeURIComponent(lineId)}`, date ? { date } : undefined);
+    return normaliseTimetable(payload, network, lineId, date);
   },
 };

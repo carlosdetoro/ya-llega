@@ -94,3 +94,10 @@ export function lastBusAtStop(
   const { minutes, learnt } = learnTravelMinutes(deps, sched, guess);
   return { at: Math.max(...deps) + Math.round(minutes), learnt };
 }
+
+/** First bus of a service day at this stop: first departure + travel time (distance guess). */
+export function firstBusAtStop(timetable: DirectionTimetable, dir: LineDirection, stop: BusStop): number | null {
+  const deps = timetable.departures.map(clockToMinutes);
+  if (deps.length === 0) return null;
+  return Math.min(...deps) + Math.round(guessTravelMinutes(dir, stop));
+}

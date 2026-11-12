@@ -9,7 +9,8 @@ export interface TransitProvider {
   network(): Promise<Network>;
   vehicles(network: Network): Promise<VehicleSnapshot>;
   arrivals(network: Network, stopId: string): Promise<StopArrivals>;
-  timetable(network: Network, lineId: string): Promise<LineTimetable>;
+  /** `date` (YYYY-MM-DD, Logroño) for another service day; today when missing. */
+  timetable(network: Network, lineId: string, date?: string): Promise<LineTimetable>;
 }
 
 export class UpstreamError extends Error {

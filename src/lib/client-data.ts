@@ -73,7 +73,7 @@ async function vehicles() {
 }
 
 /**
- * Keys the hooks ask for: "network", "vehicles", "arrivals:<stopId>", "timetable:<lineId>".
+ * Keys the hooks ask for: "network", "vehicles", "arrivals:<stopId>", "timetable:<lineId>" or "timetable:<lineId>:<YYYY-MM-DD>".
  * Each answers with the same envelope the server routes used to return.
  */
 export async function request(key: string): Promise<Envelope<unknown>> {
@@ -86,7 +86,7 @@ export async function request(key: string): Promise<Envelope<unknown>> {
     const { value, stale } = await vehicles();
     return envelope(value, stale);
   }
-  const [kind, id] = key.split(":");
+  const [kind, id, date] = key.split(":");
   if (kind === "arrivals" && id) {
     const { value: net } = await network();
     const [stop, fleet] = await Promise.all([
@@ -101,8 +101,9 @@ export async function request(key: string): Promise<Envelope<unknown>> {
   if (kind === "timetable" && id) {
     const { value: net } = await network();
     // One request per line and service day.
-    const { value, stale } = await cached<LineTimetable>(`timetable:${id}:${serviceDate()}`, 6 * HOUR, 0, () =>
-      p.timetable(net, id),
+    const day = date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined;
+    const { value, stale } = await cached<LineTimetable>(`timetable:${id}:${day ?? serviceDate()}`, 6 * HOUR, 0, () =>
+      p.timetable(net, id, day),
     );
     return envelope(value, stale);
   }
