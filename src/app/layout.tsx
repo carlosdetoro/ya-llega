@@ -24,7 +24,10 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   // The keyboard shrinks the layout instead of covering the search results.
   interactiveWidget: "resizes-content",
-  themeColor: "#e9ebe6",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#e9ebe6" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f1216" },
+  ],
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

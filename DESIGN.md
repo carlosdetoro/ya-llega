@@ -60,6 +60,10 @@ Geometría (rejilla 100 × 100): `M20 56 C 30 36, 44 36, 50 50 S 70 64, 80 44`, 
 | `--amber` · `--amber-soft` | `#8A5A00` · `#F6ECD6` | Sin actualizar, avisos, demo |
 | `--on-live` · `--on-ink` | `#1C2023` · `#FFFFFF` | Texto fijo sobre lima y sobre botones de tinta |
 
+### Modo oscuro
+
+Sigue el ajuste del móvil (`prefers-color-scheme`), también en directo. Misma estructura: papel `#0F1216`, superficie `#1B2127`, tinta `#EEF1F4` / `#B9C1C9` / `#959DA6`, azul ruta más claro `#8C9BFF` (con texto oscuro encima: `--on-accent`), lima igual. El cristal pasa a velo oscuro con borde tenue, los realces «blancos» (pestaña activa, selectores) son una superficie elevada oscura, y el mapa usa la misma base recoloreada en casi negro.
+
 Los colores de línea vienen del operador y no se tocan en los rellenos (`src/lib/colour.ts` calcula el texto que se lee encima).
 
 ---
@@ -167,6 +171,7 @@ Objetivos táctiles de 44 px o más. Márgenes seguros con `env(safe-area-inset-
 
 | Fecha | Cambio |
 | --- | --- |
+| 12 nov 2026 | Modo oscuro completo: tokens, cristal, tarjetas, panel del autobús, mapa base y capas propias; cambia en directo con el ajuste del móvil. Tokens `--on-accent`, `--on-amber`, `--halo`, `--marker-ring`. |
 | 12 nov 2026 | Buscador: al enfocarlo, la hoja muestra una vista de búsqueda (pista, favoritas y líneas) en vez de la página de debajo. Sin autobuses: «Otras formas de ir» con dos centralitas de taxi y Google Maps. |
 | 12 nov 2026 | Primer autobús del día siguiente en paradas y líneas terminadas. Mapa limitado al área de la red (más ~1 km) y sin alejarse más allá de verla entera. |
 | 12 nov 2026 | Cristal más transparente: velo 6 % y 14 %, desenfoque 8 y 14 px, reflejo más suave, tarjetas al 26 %, halo blanco suave en el texto de la hoja. Titulares a −0,02 em (antes −0,045, demasiado apretados). |

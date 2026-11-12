@@ -75,7 +75,7 @@ export function FavouriteEditor({ stop, onDone }: { stop: BusStop; onDone: () =>
               type="button"
               onClick={() => setName(s)}
               className={`min-h-[34px] rounded-full px-3 text-[13px] font-medium ${
-                name === s ? "bg-accent text-white" : "bg-ink/[0.06] text-ink-2"
+                name === s ? "bg-accent text-on-accent" : "bg-ink/[0.06] text-ink-2"
               }`}
             >
               {s}
@@ -105,7 +105,7 @@ export function FavouriteEditor({ stop, onDone }: { stop: BusStop; onDone: () =>
                   <span className="min-w-0 flex-1 truncate">hacia {s.headsign}</span>
                   <span
                     aria-hidden
-                    className={`grid h-5 w-5 shrink-0 place-items-center rounded-full ${on ? "bg-accent text-white" : "shadow-[inset_0_0_0_1.5px_var(--rule-strong)]"}`}
+                    className={`grid h-5 w-5 shrink-0 place-items-center rounded-full ${on ? "bg-accent text-on-accent" : "shadow-[inset_0_0_0_1.5px_var(--rule-strong)]"}`}
                   >
                     {on && (
                       <svg width="12" height="12" viewBox="0 0 24 24">
@@ -141,7 +141,7 @@ export function FavouriteEditor({ stop, onDone }: { stop: BusStop; onDone: () =>
           }`}
         >
           <span
-            className={`absolute top-[3px] h-6 w-6 rounded-full bg-white shadow-[0_2px_4px_rgb(0_0_0/0.2)] transition-[left] ${
+            className={`absolute top-[3px] h-6 w-6 rounded-full bg-[#fff] shadow-[0_2px_4px_rgb(0_0_0/0.2)] transition-[left] ${
               opensHere ? "left-[23px]" : "left-[3px]"
             }`}
           />
@@ -152,7 +152,7 @@ export function FavouriteEditor({ stop, onDone }: { stop: BusStop; onDone: () =>
         <button type="button" onClick={onDone} className="min-h-[44px] rounded-full px-4 text-[15px] font-medium text-ink-2">
           Cancelar
         </button>
-        <button type="submit" className="min-h-[44px] rounded-full bg-accent px-5 text-[15px] font-semibold text-white">
+        <button type="submit" className="min-h-[44px] rounded-full bg-accent px-5 text-[15px] font-semibold text-on-accent">
           Guardar
         </button>
       </div>

@@ -327,7 +327,7 @@ function Shell({ children }: { children: ReactNode }) {
                       href={item.href}
                       aria-current={active ? "page" : undefined}
                       className={`flex items-center justify-center gap-1.5 rounded-[var(--radius-s)] px-2 py-2 text-[14px] font-medium ${
-                        active ? "bg-ink text-white" : "text-ink-2 hover:bg-white/60"
+                        active ? "bg-ink text-paper" : "text-ink-2 hover:bg-white/60"
                       }`}
                     >
                       {item.label}

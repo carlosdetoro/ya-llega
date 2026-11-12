@@ -48,7 +48,7 @@ export function StatusPill({ state, tick }: { state: DataState; tick?: number })
 
 export function DemoTag() {
   return (
-    <span className="rounded bg-amber px-1.5 py-px text-[11px] font-bold tracking-wide text-white">DEMO</span>
+    <span className="rounded bg-amber px-1.5 py-px text-[11px] font-bold tracking-wide text-on-amber">DEMO</span>
   );
 }
 
@@ -64,7 +64,7 @@ export function DemoBanner({ referenceTime }: { referenceTime: string | null }) 
     : "";
   return (
     <div role="status" className="flex items-center gap-2 bg-amber-soft px-4 py-2 text-[13px] text-amber">
-      <strong className="rounded bg-amber px-1.5 py-px text-[11px] font-bold tracking-wide text-white">DEMO</strong>
+      <strong className="rounded bg-amber px-1.5 py-px text-[11px] font-bold tracking-wide text-on-amber">DEMO</strong>
       <span>Datos reales grabados el {when}. Nada se mueve ni es en directo.</span>
     </div>
   );

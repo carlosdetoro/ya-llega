@@ -95,7 +95,7 @@ export function VehiclePanel() {
         {mode === "demo" ? <DemoTag /> : <StatusPill state={v.state} />}
         <Link
           href={lineHref(line.id)}
-          className="inline-flex min-h-[44px] items-center rounded-full bg-accent px-4 text-[14px] font-semibold text-white hover:bg-[#2238c4] md:min-h-0 md:py-1.5 md:text-[13px]"
+          className="inline-flex min-h-[44px] items-center rounded-full bg-accent px-4 text-[14px] font-semibold text-on-accent hover:opacity-90 md:min-h-0 md:py-1.5 md:text-[13px]"
         >
           Ver línea {line.code}
         </Link>

@@ -22,6 +22,11 @@
   /* Text that sits on lime or on an ink button: fixed, so a brand-toned panel can't flip it. */
   --on-live: #1c2023;
   --on-ink: #ffffff;
+  --on-accent: #ffffff;
+  --on-amber: #ffffff;
+  /* Map edges and the halo behind sheet text follow the theme. */
+  --halo: rgba(255, 255, 255, 0.6);
+  --marker-ring: rgba(255, 255, 255, 0.88);
   --amber: #8a5a00;
   --amber-soft: #f6ecd6;
   --focus: #1f5fbf;
@@ -67,6 +72,69 @@
   --top-inset: calc(env(safe-area-inset-top) + 12px);
 }
 
+/*
+ * Dark theme, following the phone's setting. Same structure: paper, ink, glass; the route blue
+ * turns lighter so it reads on dark, and text on it turns dark. "white" overlays (hover, the
+ * active tab, segmented controls) become a raised dark surface.
+ */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --paper: #0f1216;
+    --paper-raised: #151a1f;
+    --surface: #1b2127;
+    --rule: #2a3038;
+    --rule-strong: #3a424c;
+    --ink: #eef1f4;
+    --ink-2: #b9c1c9;
+    --ink-3: #959da6;
+    --accent: #8c9bff;
+    --accent-soft: #1f2650;
+    --amber: #f0b44c;
+    --amber-soft: #3a2c12;
+    --focus: #8cb4ff;
+    --on-ink: #0f1216;
+    --on-accent: #0f1216;
+    --on-amber: #0f1216;
+    --halo: rgba(0, 0, 0, 0.55);
+    --marker-ring: rgba(15, 18, 22, 0.92);
+    --color-white: #2b323a;
+
+    --glass-tint: rgba(18, 22, 28, 0.32);
+    --glass-tint-regular: rgba(16, 20, 26, 0.5);
+    --glass-filter: saturate(160%) brightness(0.92);
+    --glass-rim: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.34) 0%,
+      rgba(255, 255, 255, 0.08) 30%,
+      rgba(255, 255, 255, 0.02) 60%,
+      rgba(255, 255, 255, 0.16) 100%
+    );
+    --glass-sheen: linear-gradient(165deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 40%);
+    --glass-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      0 16px 38px rgba(0, 0, 0, 0.45),
+      0 2px 6px rgba(0, 0, 0, 0.3);
+  }
+  .list-card {
+    background: rgba(255, 255, 255, 0.05) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.05) !important;
+  }
+  .list-card > li + li {
+    border-top-color: rgba(255, 255, 255, 0.07);
+  }
+  .sheet[data-tone="brand"] {
+    background:
+      var(--glass-sheen) padding-box,
+      linear-gradient(170deg, rgba(140, 155, 255, 0.16), rgba(140, 155, 255, 0.05) 55%) padding-box,
+      linear-gradient(var(--glass-tint-regular), var(--glass-tint-regular)) padding-box,
+      linear-gradient(135deg, rgba(160, 175, 255, 0.5), rgba(140, 155, 255, 0.1) 50%, rgba(255, 255, 255, 0.12)) border-box !important;
+    box-shadow: var(--glass-shadow) !important;
+  }
+}
+
 @theme inline {
   --color-paper: var(--paper);
   --color-paper-raised: var(--paper-raised);
@@ -81,6 +149,8 @@
   --color-live: var(--live);
   --color-on-live: var(--on-live);
   --color-on-ink: var(--on-ink);
+  --color-on-accent: var(--on-accent);
+  --color-on-amber: var(--on-amber);
   --font-brand: "Geist Variable", -apple-system, Roboto, system-ui, sans-serif;
   --color-amber: var(--amber);
   --color-amber-soft: var(--amber-soft);
@@ -212,7 +282,7 @@ body {
 
 /* With a thinner veil, a soft white halo keeps text in the sheet readable over busy map areas. */
 .sheet {
-  text-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
+  text-shadow: 0 0 8px var(--halo);
 }
 
 /* ---------- Glass material ---------- */
@@ -354,12 +424,12 @@ body {
   height: 24px;
   transition: transform 160ms ease;
   box-shadow:
-    0 0 0 2.5px rgba(255, 255, 255, 0.88),
+    0 0 0 2.5px var(--marker-ring),
     0 3px 10px rgba(0, 0, 0, 0.25);
 }
 .bus-marker .badge[data-night="true"] {
   box-shadow:
-    0 0 0 2.5px rgba(255, 255, 255, 0.88),
+    0 0 0 2.5px var(--marker-ring),
     0 0 0 4px var(--ink),
     0 3px 10px rgba(0, 0, 0, 0.25);
 }

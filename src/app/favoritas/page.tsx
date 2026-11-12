@@ -65,7 +65,7 @@ export default function FavouritesPage() {
           </p>
           <Link
             href="/paradas"
-            className="mt-4 inline-flex min-h-[44px] items-center rounded-full bg-accent px-5 text-[15px] font-semibold text-white"
+            className="mt-4 inline-flex min-h-[44px] items-center rounded-full bg-accent px-5 text-[15px] font-semibold text-on-accent"
           >
             Buscar una parada
           </Link>

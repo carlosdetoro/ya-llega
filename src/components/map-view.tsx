@@ -26,31 +26,61 @@ const STOP_HIT_PX = 22;
  * Quiet the base map so the bus lines lead: paper ground, white streets, soft water and parks,
  * Spanish names, no road shields. Only touches layers that exist, so another style still works.
  */
-function refineBaseMap(map: maplibregl.Map) {
-  const paint: Record<string, Record<string, string>> = {
-    background: { "background-color": "#eef0ec" },
-    landuse_residential: { "fill-color": "#eef0ec" },
-    park: { "fill-color": "#e2e8de" },
-    landcover_wood: { "fill-color": "#dfe6db" },
-    water: { "fill-color": "#cdd8e1" },
-    waterway: { "line-color": "#c6d2dc" },
-    building: { "fill-color": "#e5e7e2", "fill-outline-color": "#d9dcd6" },
-    highway_path: { "line-color": "#f7f8f5" },
-    highway_minor: { "line-color": "#ffffff" },
-    highway_major_casing: { "line-color": "#e1e4de" },
-    highway_major_inner: { "line-color": "#ffffff" },
-    highway_motorway_casing: { "line-color": "#dcdfd9" },
-    railway: { "line-color": "#d9dcd6" },
-    railway_transit: { "line-color": "#d9dcd6" },
-    "highway-name-minor": { "text-color": "#8a9096" },
-    "highway-name-major": { "text-color": "#7a8087" },
-    water_name_line_label: { "text-color": "#7b8c9c" },
-    water_name_point_label: { "text-color": "#7b8c9c" },
-    label_village: { "text-color": "#4a5056" },
-    label_town: { "text-color": "#4a5056" },
-    label_city: { "text-color": "#1c2023" },
-    label_other: { "text-color": "#6b7177" },
-  };
+const LIGHT: Record<string, Record<string, string>> = {
+  background: { "background-color": "#eef0ec" },
+  landuse_residential: { "fill-color": "#eef0ec" },
+  park: { "fill-color": "#e2e8de" },
+  landcover_wood: { "fill-color": "#dfe6db" },
+  water: { "fill-color": "#cdd8e1" },
+  waterway: { "line-color": "#c6d2dc" },
+  building: { "fill-color": "#e5e7e2", "fill-outline-color": "#d9dcd6" },
+  highway_path: { "line-color": "#f7f8f5" },
+  highway_minor: { "line-color": "#ffffff" },
+  highway_major_casing: { "line-color": "#e1e4de" },
+  highway_major_inner: { "line-color": "#ffffff" },
+  highway_motorway_casing: { "line-color": "#dcdfd9" },
+  highway_motorway_inner: { "line-color": "#ffffff" },
+  railway: { "line-color": "#d9dcd6" },
+  railway_transit: { "line-color": "#d9dcd6" },
+  "highway-name-minor": { "text-color": "#8a9096" },
+  "highway-name-major": { "text-color": "#7a8087" },
+  water_name_line_label: { "text-color": "#7b8c9c" },
+  water_name_point_label: { "text-color": "#7b8c9c" },
+  label_village: { "text-color": "#4a5056" },
+  label_town: { "text-color": "#4a5056" },
+  label_city: { "text-color": "#1c2023" },
+  label_other: { "text-color": "#6b7177" },
+};
+
+/** The same map at night: near-black ground, streets a step lighter, labels in grey. */
+const DARK: Record<string, Record<string, string>> = {
+  background: { "background-color": "#0f1216" },
+  landuse_residential: { "fill-color": "#12161b" },
+  park: { "fill-color": "#142019" },
+  landcover_wood: { "fill-color": "#13201a" },
+  water: { "fill-color": "#16232f" },
+  waterway: { "line-color": "#1b2a38" },
+  building: { "fill-color": "#181d23", "fill-outline-color": "#20262d" },
+  highway_path: { "line-color": "#1d2228" },
+  highway_minor: { "line-color": "#23292f" },
+  highway_major_casing: { "line-color": "#1a1f25" },
+  highway_major_inner: { "line-color": "#2b3239" },
+  highway_motorway_casing: { "line-color": "#1a1f25" },
+  highway_motorway_inner: { "line-color": "#323a42" },
+  railway: { "line-color": "#262c33" },
+  railway_transit: { "line-color": "#262c33" },
+  "highway-name-minor": { "text-color": "#7d858e" },
+  "highway-name-major": { "text-color": "#8a929b" },
+  water_name_line_label: { "text-color": "#6f8296" },
+  water_name_point_label: { "text-color": "#6f8296" },
+  label_village: { "text-color": "#a7afb7" },
+  label_town: { "text-color": "#a7afb7" },
+  label_city: { "text-color": "#e6eaee" },
+  label_other: { "text-color": "#8e969f" },
+};
+
+function refineBaseMap(map: maplibregl.Map, dark = false) {
+  const paint = dark ? DARK : LIGHT;
   for (const [id, props] of Object.entries(paint)) {
     if (!map.getLayer(id)) continue;
     for (const [k, v] of Object.entries(props)) map.setPaintProperty(id, k as keyof maplibregl.AllPaintProperties, v);
@@ -59,6 +89,9 @@ function refineBaseMap(map: maplibregl.Map) {
   for (const id of hide) if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", "none");
   // Spanish names where OpenStreetMap has them ("río Ebro", not "Ebro river").
   for (const layer of map.getStyle().layers ?? []) {
+    if (layer.type === "symbol" && layer.id !== "stops-label") {
+      map.setPaintProperty(layer.id, "text-halo-color", dark ? "rgba(15, 18, 22, 0.85)" : "rgba(255, 255, 255, 0.8)");
+    }
     if (layer.type !== "symbol" || !layer.layout || !("text-field" in layer.layout)) continue;
     if (JSON.stringify(layer.layout["text-field"]).includes("name")) {
       map.setLayoutProperty(layer.id, "text-field", ["coalesce", ["get", "name:es"], ["get", "name"]]);
@@ -106,6 +139,22 @@ function padding() {
   if (!isMobile()) return { top: 64, bottom: 64, left: 64, right: 64 };
   const bottom = Math.min(window.innerHeight * 0.75, sheet.height + 24);
   return { top: 88, bottom: Math.round(bottom), left: 28, right: 28 };
+}
+
+function prefersDark(): boolean {
+  return typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+
+/** Our own layers' colours for each theme (routes, stops, stop names). */
+function paintOwnLayers(map: maplibregl.Map, dark: boolean) {
+  if (!map.getLayer("route-casing")) return;
+  map.setPaintProperty("route-casing", "line-color", dark ? "#0f1216" : ["get", "casing"]);
+  map.setPaintProperty("stops-dot", "circle-color", dark ? "#e9edf1" : "#ffffff");
+  map.setPaintProperty("stops-dot", "circle-stroke-color", dark ? "rgba(10, 12, 15, 0.85)" : "rgba(28, 32, 35, 0.7)");
+  map.setPaintProperty("stops-label", "text-color", dark ? "#e6eaee" : "#1c2023");
+  map.setPaintProperty("stops-label", "text-halo-color", dark ? "#0f1216" : "#ffffff");
+  map.setPaintProperty("stop-selected", "circle-color", dark ? "#0f1216" : "#ffffff");
+  map.setPaintProperty("stop-selected", "circle-stroke-color", dark ? "#8c9bff" : "#2e47e8");
 }
 
 export function MapView() {
@@ -180,7 +229,7 @@ export function MapView() {
     };
     map.addControl(new maplibregl.AttributionControl({ compact: true }), isMobile() ? "top-right" : "bottom-right");
     map.on("load", () => {
-      refineBaseMap(map);
+      refineBaseMap(map, prefersDark());
       // The compact credit starts unfolded; on a phone that covers the top of the map.
       container.current?.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
       setReady(true);
@@ -294,6 +343,8 @@ export function MapView() {
       },
     });
 
+    paintOwnLayers(map, prefersDark());
+
     // Stops are small dots: a tap anywhere within a finger's width picks the closest one.
     const stopNear = (p: maplibregl.Point): string | null => {
       const r = STOP_HIT_PX;
@@ -329,6 +380,19 @@ export function MapView() {
       }
     });
   }, [ready, network, router, selectVehicle]);
+
+  // Follow the phone's light/dark setting live, without rebuilding the map.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready) return;
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => {
+      refineBaseMap(map, mq.matches);
+      paintOwnLayers(map, mq.matches);
+    };
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, [ready]);
 
   // Highlight the selected line (and direction) or stop; hide toggled-off lines.
   useEffect(() => {

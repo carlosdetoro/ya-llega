@@ -156,6 +156,10 @@ Del [informe de usabilidad](USABILITY.md) (los arreglos rápidos, U1, U3, U4, U7
 | 11 | Buscar calles y lugares | [U10](USABILITY.md#u10) | ⬜ |
 | 12 | Probar en el iPhone al sol y con 5 personas | [U12](USABILITY.md#u12), [U17](USABILITY.md#u17) | ⬜ |
 
+| 13 | Modo oscuro (sigue el ajuste del móvil) | Petición | ✅ |
+| 14 | Funcionar sin conexión, avisando claramente de que el móvil no está conectado | Petición | ⏳ |
+| 15 | Página del sistema de diseño dentro de la app, con la marca | Petición | ⬜ |
+
 Más adelante:
 
 - **Estado de la red**: un panel con toda la red de un vistazo (autobuses circulando frente a previstos por línea, retraso medio, líneas terminadas o sin servicio, avisos).
@@ -163,4 +167,4 @@ Más adelante:
 - **Versión de escritorio**: aparcada hasta cerrar el móvil. Funciona hoy, pero heredará el lenguaje visual nuevo (barra lateral, ficha flotante, atajos de teclado).
 - **Notificaciones con la app cerrada** («avísame cuando falten 5 minutos»): necesitan un pequeño servidor aparte; GitLab Pages no puede enviarlas.
 - **Avisos del servicio**: no hay fuente legible; la página lo dice en vez de inventar.
-- Inglés, funcionamiento sin conexión con service worker.
+- Inglés.
