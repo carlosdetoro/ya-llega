@@ -69,7 +69,7 @@ function StopStrip({ line, direction, vehicles }: { line: BusLine; direction: Di
               <button
                 key={v.id}
                 onClick={() => selectVehicle(v.id)}
-                className="relative -ml-9 flex w-full items-center gap-2 py-1 pl-[5px] text-left text-[12px] text-ink-2"
+                className="relative -ml-9 flex min-h-[44px] w-full items-center gap-2 py-1 pl-[5px] text-left text-[12px] text-ink-2"
                 aria-label={`Autobús ${v.id} llegando a ${stop?.name ?? id}`}
               >
                 <span className="badge relative z-[1] text-[11px]" data-night={line.isNight} style={{ background: line.colour.fill, color: line.colour.onFill, boxShadow: "0 0 0 2px var(--paper-raised)" }}>

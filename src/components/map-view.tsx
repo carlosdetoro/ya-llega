@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import type { BusLine, LngLat } from "@/lib/domain";
 import { MotionModel } from "@/lib/motion";
 import { isMobileViewport as isMobile, sheet } from "./sheet-store";
+import { requestLocation } from "./location-store";
 import { mapActions } from "./ui-store";
 import { useTransit } from "./transit-context";
 import { asset, stopHref, useDetail } from "@/lib/routes";
@@ -18,6 +19,8 @@ maplibregl.setWorkerUrl(asset(`/maplibre/maplibre-gl-worker.js?v=${maplibregl.ge
 
 /** Free vector tiles built from OpenStreetMap, no key needed. */
 const STYLE = process.env.NEXT_PUBLIC_MAP_STYLE ?? "https://tiles.openfreemap.org/styles/positron";
+/** Touch radius around a tap that still counts as tapping a stop (a fingertip is ~44 px). */
+const STOP_HIT_PX = 22;
 
 /**
  * Quiet the base map so the bus lines lead: paper ground, white streets, soft water and parks,
@@ -64,13 +67,27 @@ function refineBaseMap(map: maplibregl.Map) {
 }
 const LOGRONO: LngLat = [-2.4449, 42.4627];
 
+function isPale(hex: string): boolean {
+  const m = hex.replace("#", "").match(/^([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
+  if (!m) return false;
+  const [r, g, b] = m.slice(1).map((x) => parseInt(x, 16));
+  return 0.299 * r + 0.587 * g + 0.114 * b > 200;
+}
+
 function routeFeatures(lines: BusLine[]): FeatureCollection {
   return {
     type: "FeatureCollection",
     features: lines.flatMap((l) =>
       l.directions.map((d) => ({
         type: "Feature" as const,
-        properties: { lineId: l.id, dir: d.id, colour: l.colour.fill, night: l.isNight },
+        properties: {
+          lineId: l.id,
+          dir: d.id,
+          colour: l.colour.fill,
+          night: l.isNight,
+          // Pale lines (yellow 2, 11) vanish on a light map: they get a soft dark edge instead.
+          casing: isPale(l.colour.fill) ? "rgba(28, 32, 35, 0.32)" : "#f6f7f4",
+        },
         geometry: { type: "LineString" as const, coordinates: d.shape },
       })),
     ),
@@ -147,7 +164,11 @@ export function MapView() {
     });
     map.addControl(geolocate, "top-right");
     // On phones the floating glass button triggers it (MapLibre's own button is hidden there).
-    mapActions.locate = () => geolocate.trigger();
+    mapActions.locate = () => {
+      geolocate.trigger();
+      // The same tap also turns on "¿Me da tiempo?" and the nearest stop.
+      requestLocation();
+    };
     map.addControl(new maplibregl.AttributionControl({ compact: true }), isMobile() ? "top-right" : "bottom-right");
     map.on("load", () => {
       refineBaseMap(map);
@@ -156,6 +177,8 @@ export function MapView() {
       setReady(true);
     });
     mapRef.current = map;
+    // Test hook for the automated checks; off in normal builds.
+    if (process.env.NEXT_PUBLIC_EXPOSE_MAP) (window as unknown as { __map: maplibregl.Map }).__map = map;
     return () => {
       mapActions.locate = () => {};
       map.remove();
@@ -193,7 +216,7 @@ export function MapView() {
       source: "routes",
       layout: { "line-join": "round", "line-cap": "round" },
       // A thin paper-coloured edge so crossing lines stay apart without a heavy white halo.
-      paint: { "line-color": "#f6f7f4", "line-width": ["interpolate", ["linear"], ["zoom"], 11, 2, 13, 3, 16, 5.4] },
+      paint: { "line-color": ["get", "casing"], "line-width": ["interpolate", ["linear"], ["zoom"], 11, 2, 13, 3, 16, 5.4] },
     });
     map.addLayer({
       id: "route-line",
@@ -210,9 +233,9 @@ export function MapView() {
       id: "stops-dot",
       type: "circle",
       source: "stops",
-      minzoom: 13.5,
+      minzoom: 13,
       paint: {
-        "circle-radius": ["interpolate", ["linear"], ["zoom"], 13.5, 2, 17, 4.5],
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 13, 2, 15, 3.2, 17, 4.5],
         "circle-color": "#ffffff",
         "circle-stroke-color": "rgba(28, 32, 35, 0.7)",
         "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 13.5, 1, 17, 1.6],
@@ -245,15 +268,35 @@ export function MapView() {
       },
     });
 
-    map.on("click", "stops-dot", (e) => {
-      const id = e.features?.[0]?.properties?.id;
-      if (id) router.push(stopHref(id));
+    // Stops are small dots: a tap anywhere within a finger's width picks the closest one.
+    const stopNear = (p: maplibregl.Point): string | null => {
+      const r = STOP_HIT_PX;
+      const hits = map.queryRenderedFeatures(
+        [
+          [p.x - r, p.y - r],
+          [p.x + r, p.y + r],
+        ],
+        { layers: ["stops-dot"] },
+      );
+      let best: { id: string; d: number } | null = null;
+      for (const f of hits) {
+        if (f.geometry.type !== "Point") continue;
+        const q = map.project(f.geometry.coordinates as [number, number]);
+        const d = Math.hypot(q.x - p.x, q.y - p.y);
+        if (d <= r && (!best || d < best.d)) best = { id: String(f.properties?.id), d };
+      }
+      return best?.id ?? null;
+    };
+    map.on("mousemove", (e) => {
+      map.getCanvas().style.cursor = stopNear(e.point) ? "pointer" : "";
     });
-    map.on("mouseenter", "stops-dot", () => (map.getCanvas().style.cursor = "pointer"));
-    map.on("mouseleave", "stops-dot", () => (map.getCanvas().style.cursor = ""));
     map.on("click", (e) => {
-      const onStop = map.queryRenderedFeatures(e.point, { layers: ["stops-dot"] }).length > 0;
-      if (!onStop) {
+      const id = stopNear(e.point);
+      if (id) {
+        router.push(stopHref(id));
+        return;
+      }
+      {
         selectVehicle(null);
         // Tapping the map on a phone means "let me see the map".
         if (isMobile()) sheet.request("peek");
@@ -299,7 +342,7 @@ export function MapView() {
       map.setPaintProperty("route-casing", "line-opacity", 1);
       map.setPaintProperty("route-line", "line-width", ["interpolate", ["linear"], ["zoom"], 11, 1, 13, 1.6, 16, 3.2]);
       map.setFilter("stops-dot", null);
-      map.setLayerZoomRange("stops-dot", 13.5, 24);
+      map.setLayerZoomRange("stops-dot", 13, 24);
     }
 
     map.setFilter("stop-selected", ["==", ["get", "id"], selectedStopId ?? ""]);

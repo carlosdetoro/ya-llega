@@ -55,7 +55,7 @@ function StopPage() {
         ))}
       </div>
 
-      <div role="tablist" aria-label="Vista de la parada" className="mt-4 grid h-10 grid-cols-2 rounded-full bg-ink/[0.07] p-[3px]">
+      <div role="tablist" aria-label="Vista de la parada" className="mt-4 grid h-11 grid-cols-2 rounded-full bg-ink/[0.07] p-[3px]">
         {(
           [
             ["next", "Próximos"],

@@ -55,7 +55,7 @@ function WalkStrip({ walk, metres, status }: { walk: number | null; metres: numb
       <button
         type="button"
         onClick={requestLocation}
-        className="mb-2 inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-1 text-[13px] font-semibold text-accent"
+        className="-mt-1 mb-1 inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-1 text-[13px] font-semibold text-accent"
       >
         <WalkIcon />
         ¿Me da tiempo? Usar mi ubicación
@@ -91,7 +91,7 @@ function CatchHint({ items, walk, now }: { items: StopArrival[]; walk: number; n
   if (first.kind === "miss" && usable[1]) {
     const next = catchCopy(canCatch(minutesUntil(usable[1].expectedAt, now), walk));
     if (next.text !== "No llegas") {
-      text = `Al siguiente: ${next.text.charAt(0).toLowerCase()}${next.text.slice(1)}`;
+      text = `Siguiente: ${next.text.charAt(0).toLowerCase()}${next.text.slice(1)}`;
       tone = next.tone;
     }
   }

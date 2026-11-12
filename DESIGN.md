@@ -103,10 +103,10 @@ El mapa base se calma para que las líneas manden (`refineBaseMap` en `map-view.
 
 | Elemento | Estilo |
 | --- | --- |
-| Trazado de línea | Color oficial, 1 px (zoom 11) a 3,2 px (zoom 16), opacidad 85 %; borde papel fino para separar cruces |
+| Trazado de línea | Color oficial, 1 px (zoom 11) a 3,2 px (zoom 16), opacidad 85 %; borde papel fino para separar cruces; las líneas claras (2, 11) llevan borde oscuro suave |
 | Búho | Discontinuo 2,2 · 1,8 |
 | Línea seleccionada | Hasta 5,5 px; el resto al 10 % |
-| Parada | Punto blanco con borde de tinta al 70 %, desde zoom 13,5 |
+| Parada | Punto blanco con borde de tinta al 70 %, desde zoom 13. Se abre con un toque a menos de 22 px (la más cercana) |
 | Parada seleccionada | Anillo azul ruta de 3,5 px |
 
 ---
@@ -126,7 +126,7 @@ El mapa base se calma para que las líneas manden (`refineBaseMap` en `map-view.
 | Estados | `ui.tsx` · `StatusPill` | Directo, programado, sin actualizar, no disponible |
 | Autobús | `vehicle-panel.tsx` | Panel con tinte azul; próxima parada con minutos en Geist; «Ver línea» en azul ruta |
 | Carga | `brand.tsx` · `TrazoLoader` | El trazo se dibuja; estático con movimiento reducido |
-| Marcador | `globals.css` · `.bus-marker` | Cápsula del color de la línea; seleccionado con anillo azul |
+| Marcador | `globals.css` · `.bus-marker` | Cápsula del color de la línea; seleccionado con anillo azul; zona táctil de 44 px |
 
 ### La hoja: reducir o cerrar
 
@@ -165,6 +165,7 @@ Objetivos táctiles de 44 px o más. Márgenes seguros con `env(safe-area-inset-
 
 | Fecha | Cambio |
 | --- | --- |
+| 12 nov 2026 | Usabilidad ([informe](USABILITY.md)): paradas que se abren con un toque cercano, zona táctil de 44 px en autobuses y controles, borde oscuro en líneas claras. Inicio con la parada más cercana. Lámina de color con los colores reales de las líneas. |
 | 12 nov 2026 | Mapa más fino: base más sobria (papel, calles blancas, agua y parques suaves, nombres en español, sin escudos) y trazados más finos. «¿Me da tiempo?» en las llegadas: tiempo andando y «Sal en N min», «Sal ya», «Vas justo», «No llegas». |
 | 12 nov 2026 | Panel del autobús: de azul sólido a cristal claro con tinte azul sutil; texto en tinta, «Ver línea» en azul ruta. Cristal por defecto más transparente (velo 10 % y 26 %, desenfoque 10 y 18 px). |
 | 12 nov 2026 | Panel azul para el autobús seleccionado (`data-tone="brand"`), con tokens `--on-live` y `--on-ink`. Documento con imágenes en `docs/design/`. |

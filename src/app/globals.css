@@ -332,6 +332,16 @@ body {
   /* MapLibre positions the marker with position + transform: never override either here. */
   cursor: pointer;
 }
+/* The capsule is 24 px tall; the finger gets a 44 px target around it. */
+.bus-marker::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
 .bus-marker .badge {
   font-size: 13px;
   border-radius: 999px;

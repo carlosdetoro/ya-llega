@@ -134,11 +134,22 @@ Tipografía: San Francisco en dispositivos Apple (solo puede usarse como fuente 
 | # | Funcionalidad | Qué hace | Estado |
 | --- | --- | --- | --- |
 | 1 | ¿Me da tiempo? | Tiempo andando desde tu ubicación hasta la parada frente a cada llegada: «Sal en 4 min», «Sal ya», «Vas justo», «No llegas» | ✅ |
-| 2 | Parada más cercana al abrir | Sin favoritas, o lejos de ellas, la app abre con las llegadas de la parada que tienes al lado | ⬜ |
+| 2 | Parada más cercana al abrir | Sin favoritas, o lejos de ellas, la app abre con las llegadas de la parada que tienes al lado (entre las que están a dos minutos, la que tiene más líneas) y las de enfrente | ✅ |
 | 3 | Aviso del último autobús | «El último 3 hacia El Campillo pasa a las 22:30», a partir del horario del día | ⬜ |
 | 4 | Favoritas con nombre y sentido | «Casa: línea 3 hacia el centro» en vez de la parada entera | ⬜ |
 | 5 | Accesos directos desde el icono | Al mantener pulsado el icono, abrir paradas favoritas (Android; en iPhone es limitado) | ⬜ |
 | 6 | Mapa más fino | Trazados de línea más finos y elegantes, mapa base más sobrio | ✅ |
+
+Del [informe de usabilidad](USABILITY.md) (los arreglos rápidos, U1, U3, U4, U7, U8 y U15, ya están hechos):
+
+| # | Mejora | Hallazgo | Estado |
+| --- | --- | --- | --- |
+| 7 | Sustituir la pestaña «Ruta» por algo útil hasta que exista el planificador | [U2](USABILITY.md#u2) | ⬜ |
+| 8 | Agrupar autobuses solapados en el mapa | [U5](USABILITY.md#u5) | ⬜ |
+| 9 | Una sola forma de cerrar las fichas | [U6](USABILITY.md#u6) | ⬜ |
+| 10 | Llegadas más legibles: destino completo, «≈» solo cuando importa, leyenda una vez | [U9](USABILITY.md#u9), [U13](USABILITY.md#u13), [U14](USABILITY.md#u14) | ⬜ |
+| 11 | Buscar calles y lugares | [U10](USABILITY.md#u10) | ⬜ |
+| 12 | Probar en el iPhone al sol y con 5 personas | [U12](USABILITY.md#u12), [U17](USABILITY.md#u17) | ⬜ |
 
 Más adelante:
 

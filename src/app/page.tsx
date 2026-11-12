@@ -7,6 +7,64 @@ import { useTransit } from "@/components/transit-context";
 import { ErrorNote, LineBadge, SectionTitle, Skeleton } from "@/components/ui";
 import { setQuery, useQuery } from "@/components/ui-store";
 import { stopHref, lineHref } from "@/lib/routes";
+import { distanceM, requestLocation, useLocation } from "@/components/location-store";
+import type { BusStop } from "@/lib/domain";
+
+/** A favourite closer than this counts as "where you are"; the nearest stop is not needed. */
+const NEAR_FAVOURITE_M = 400;
+/** Further than this, the nearest stop is not a walk away: not worth showing first. */
+const NEAREST_MAX_M = 1200;
+/** The stop across the street (other direction) usually sits this close. */
+const ALSO_NEAR_M = 200;
+/** A stop this much further but with more lines is the better pick (about two minutes' walk). */
+const CHOICE_SLACK_M = 150;
+
+function formatDistance(m: number): string {
+  return m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1).replace(".", ",")} km`;
+}
+
+/** The stop you are standing next to, with its arrivals, and the one across the street. */
+function NearestStop({ stop, also }: { stop: BusStop; metres: number; also: { s: BusStop; d: number }[] }) {
+  const { lineById } = useTransit();
+  const headsignAt = (lineId: string, stopId: string) =>
+    lineById.get(lineId)?.directions.find((d) => d.stopIds.includes(stopId))?.headsign ?? null;
+  return (
+    <section className="mb-6">
+      <div className="mb-2.5 flex items-baseline justify-between gap-3 px-1">
+        <h2 className="min-w-0 truncate text-[22px] brand-title">
+          <Link href={stopHref(stop.id)}>{stop.name}</Link>
+        </h2>
+        <span className="shrink-0 text-[13px] text-ink-2">Cerca de ti</span>
+      </div>
+      <ArrivalsBoard stopId={stop.id} limit={4} />
+      {also.length > 0 && (
+        <div className="mt-2.5 px-1">
+          <p className="mb-1 text-[12px] text-ink-3">También cerca</p>
+          <ul className="flex flex-col gap-1">
+            {also.map(({ s, d }) => (
+              <li key={s.id}>
+                <Link href={stopHref(s.id)} className="flex min-h-[36px] items-center gap-2 text-[14px]">
+                  <span className="shrink-0 font-medium text-accent">{s.name}</span>
+                  <span className="flex min-w-0 items-center gap-1">
+                    {s.lineIds.map((id) => {
+                      const l = lineById.get(id);
+                      return l ? <LineBadge key={id} line={l} size={10} /> : null;
+                    })}
+                    {/* Twin stops on each side of the street: say which way this one goes. */}
+                    {s.lineIds.length === 1 && headsignAt(s.lineIds[0], s.id) && (
+                      <span className="truncate text-[12px] text-ink-2">hacia {headsignAt(s.lineIds[0], s.id)}</span>
+                    )}
+                  </span>
+                  <span className="ml-auto shrink-0 text-[12px] text-ink-3">{formatDistance(d)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  );
+}
 
 function LineLegend() {
   const { network, vehicles, hiddenLines, toggleLine, showAllLines } = useTransit();
@@ -71,6 +129,7 @@ function LineLegend() {
 
 export default function HomePage() {
   const { network, networkError, stopById, favourites } = useTransit();
+  const geo = useLocation();
   // Typed in the floating search on phones, in the field below on desktop.
   const q = useQuery();
 
@@ -80,7 +139,31 @@ export default function HomePage() {
   if (!network) return <Skeleton rows={6} />;
 
   const results = searchStops(network.stops, q);
-  const favStops = favourites.stops.map((id) => stopById.get(id)).filter((s) => s !== undefined);
+  let favStops = favourites.stops.map((id) => stopById.get(id)).filter((s) => s !== undefined);
+
+  // Where you are decides what comes first: the favourite you are at, or the stop next to you.
+  let nearest: { stop: BusStop; metres: number; also: { s: BusStop; d: number }[] } | null = null;
+  if (geo.status === "ok") {
+    const here = { lat: geo.lat, lon: geo.lon };
+    favStops = [...favStops].sort((a, b) => distanceM(here, a) - distanceM(here, b));
+    const atFavourite = favStops.length > 0 && distanceM(here, favStops[0]) <= NEAR_FAVOURITE_M;
+    const ranked = network.stops
+      .map((s) => ({ s, d: distanceM(here, s) }))
+      .sort((a, b) => a.d - b.d);
+    // Among the stops a couple of minutes' walk apart, the one with most lines is the useful one.
+    const closest = ranked[0];
+    const pick = closest
+      ? ranked
+          .filter((r) => r.d - closest.d <= CHOICE_SLACK_M)
+          .sort((a, b) => b.s.lineIds.length - a.s.lineIds.length || a.d - b.d)[0]
+      : undefined;
+    if (!atFavourite && pick && pick.d <= NEAREST_MAX_M && !favourites.stops.includes(pick.s.id)) {
+      const also = ranked
+        .filter((r) => r.s.id !== pick.s.id && r.d - closest.d <= ALSO_NEAR_M && !favourites.stops.includes(r.s.id))
+        .slice(0, 2);
+      nearest = { stop: pick.s, metres: pick.d, also };
+    }
+  }
   const lineHits = q.trim()
     ? network.lines.filter((l) => l.code.toLowerCase() === q.trim().toLowerCase())
     : [];
@@ -111,6 +194,7 @@ export default function HomePage() {
         </div>
       ) : (
         <>
+          {nearest && <NearestStop stop={nearest.stop} metres={nearest.metres} also={nearest.also} />}
           {favStops.length > 0 ? (
             favStops.map((s, i) => (
               <section key={s.id} className={i > 0 ? "mt-6" : ""}>
@@ -118,15 +202,46 @@ export default function HomePage() {
                   <h2 className="text-[22px] brand-title">
                     <Link href={stopHref(s.id)}>{s.name}</Link>
                   </h2>
-                  <span className="text-[13px] text-ink-2">{i === 0 ? "Tu parada favorita" : "Favorita"}</span>
+                  <span className="shrink-0 text-[13px] text-ink-2">
+                    {geo.status === "ok"
+                      ? `${i === 0 && !nearest ? "Favorita, la más cercana" : "Favorita"} · ${formatDistance(distanceM(geo, s))}`
+                      : i === 0
+                        ? "Tu parada favorita"
+                        : "Favorita"}
+                  </span>
                 </div>
                 <ArrivalsBoard stopId={s.id} limit={4} />
               </section>
             ))
+          ) : nearest ? (
+            <p className="-mt-3 mb-6 px-1 text-[12px] text-ink-3">
+              Guarda una parada con la estrella y verás aquí sus próximos autobuses.
+            </p>
           ) : (
             <>
               <SectionTitle>Cerca de ti</SectionTitle>
-              <NearbyStops />
+              {geo.status === "ok" ? (
+                <NearbyStops />
+              ) : (
+                <div className="list-card px-4 py-3">
+                  <button
+                    onClick={requestLocation}
+                    disabled={geo.status === "asking"}
+                    className="-my-2 inline-flex min-h-[44px] items-center gap-2 text-[15px] font-semibold text-accent disabled:opacity-60"
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
+                      <circle cx="12" cy="12" r="3.5" fill="currentColor" />
+                      <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                    </svg>
+                    {geo.status === "asking" ? "Buscando tu ubicación…" : "Ver los autobuses de la parada más cercana"}
+                  </button>
+                  {geo.status === "denied" && (
+                    <p className="mt-1 text-[13px] text-ink-2">
+                      El navegador no permite usar tu ubicación. Actívala en los ajustes del sitio o busca la parada por su nombre.
+                    </p>
+                  )}
+                </div>
+              )}
               <p className="mt-2 text-[12px] text-ink-3">
                 Guarda una parada con la estrella y verás aquí sus próximos autobuses.
               </p>

@@ -1,0 +1,80 @@
+# Logroño Bus · Evaluación de usabilidad
+
+12 de noviembre de 2026 · versión móvil · enlazada a la [hoja de ruta del README](README.md#hoja-de-ruta).
+
+## Cómo se ha hecho
+
+| Método | Alcance |
+| --- | --- |
+| Revisión heurística (Nielsen, más las tareas propias de una app de transporte) | Abrir la app, saber cuándo llega mi autobús, consultar una parada, seguir un autobús, ver una línea, guardar una favorita, usar la ubicación |
+| Auditoría automática de accesibilidad (axe-core, WCAG 2.1 AA) | Mapa, parada, línea, Líneas, Paradas, Sobre la app, Ruta |
+| Auditoría de objetivos táctiles (mínimo 44 × 44 px) | Las mismas 7 pantallas, a 390 × 844 |
+| Prueba de toque en paradas | 9 toques a 6, 14 y 20 px de la parada, con zoom 13,5, 14,5 y 15,5 |
+| Datos de campo anteriores | Precisión de posiciones y llegadas (ver README) |
+
+No hay pruebas con usuarios reales todavía: es lo siguiente que conviene hacer (ver [U17](#u17)).
+
+## Resumen
+
+La app es **honesta y rápida**: distingue bien lo que va en directo de lo que es horario, abre al instante con la red guardada y no inventa datos. Los problemas están en **lo que se toca** (paradas y autobuses pequeños en el mapa), en **una pestaña que lleva a una función que no existe** (Ruta) y en **detalles de lectura** (destinos cortados, «≈» en casi todo).
+
+| Gravedad | Hallazgos | Arreglados hoy | En hoja de ruta |
+| --- | --- | --- | --- |
+| Alta | 3 | 2 | 1 |
+| Media | 9 | 4 | 5 |
+| Baja | 5 | 2 | 3 |
+
+Lo arreglado hoy va en el mismo commit que este informe.
+
+---
+
+## Hallazgos
+
+Gravedad: **Alta** impide o confunde una tarea principal · **Media** la entorpece · **Baja** pulido.
+
+| ID | Gravedad | Dónde | Problema | Qué se hace | Estado |
+| --- | --- | --- | --- | --- | --- |
+| <a id="u1"></a>U1 | Alta | Mapa | Las paradas eran puntos de 4–9 px: había que hacer mucho zoom o acertar al píxel | El toque busca la parada más cercana en un radio de 22 px (un dedo). Las paradas aparecen desde el zoom 13. Prueba: 9 de 9 toques fallados por hasta 20 px abren la parada | ✅ Arreglado |
+| <a id="u2"></a>U2 | Alta | Pestaña Ruta | La pestaña más destacada (círculo aparte) lleva a «Todavía no disponible». Promete algo que no hay | Sustituirla por algo útil hoy (Favoritas o Cerca) hasta que exista el planificador | [Hoja de ruta 7](README.md#hoja-de-ruta) |
+| <a id="u3"></a>U3 | Alta | Inicio, primera vez | Sin favoritas, el inicio solo ofrecía un botón y la leyenda de líneas | La app abre con las llegadas de la parada más cercana (hoja de ruta 2) | ✅ Arreglado |
+| <a id="u4"></a>U4 | Media | Mapa | Los autobuses eran objetivos de 27 × 24 px | Zona táctil invisible de 44 × 44 px alrededor de cada cápsula | ✅ Arreglado |
+| <a id="u5"></a>U5 | Media | Mapa | En cabeceras y paradas concurridas los autobuses se solapan y no se puede elegir uno | Agrupar los solapados en un contador que se abre al tocarlo | [Hoja de ruta 8](README.md#hoja-de-ruta) |
+| <a id="u6"></a>U6 | Media | Fichas | Dos formas de salir con resultado distinto: «‹» arriba vuelve atrás; la X de la hoja vuelve al mapa | Una sola: la X. La flecha solo cuando se llegó desde otra ficha | [Hoja de ruta 9](README.md#hoja-de-ruta) |
+| <a id="u7"></a>U7 | Media | Ubicación | El botón de ubicación del mapa y «¿Me da tiempo?» pedían la ubicación por separado | El botón del mapa activa también «¿Me da tiempo?» y la parada más cercana | ✅ Arreglado |
+| <a id="u8"></a>U8 | Media | Mapa | Con los trazados más finos, las líneas claras (2 amarilla, 11) casi desaparecían sobre el fondo | Borde oscuro suave solo en las líneas claras | ✅ Arreglado |
+| <a id="u9"></a>U9 | Media | Llegadas | El destino se corta cuando hay chip de minutos («Palacio de Con…») | Destino en dos líneas o abreviaturas acordadas | [Hoja de ruta 10](README.md#hoja-de-ruta) |
+| <a id="u10"></a>U10 | Media | Buscador | Solo encuentra paradas por nombre o número y líneas por código; no calles ni sitios («Gran Vía», «hospital») | Buscar calles y lugares y mostrar las paradas cercanas | [Hoja de ruta 11](README.md#hoja-de-ruta) |
+| <a id="u11"></a>U11 | Media | Insignias | B1 y 4 (rojo oficial `#FD0200`) dan 4,1:1 con texto oscuro; con blanco, 4,0:1. Ningún texto llega a 4,5:1 | Es el color oficial: se mantiene. Cifras en negrita y anillo en las búho para reforzar | Asumido |
+| <a id="u12"></a>U12 | Media | Cristal | Con el cristal más transparente, la lectura sobre un mapa cargado al sol no está comprobada | Probar en el iPhone en exterior; si falla, subir el velo de la hoja (no el de los controles) | [Hoja de ruta 12](README.md#hoja-de-ruta) |
+| <a id="u13"></a>U13 | Baja | Llegadas | Casi todas las estimaciones llevan «≈» (la API las marca como poco precisas): el símbolo pierde significado | Mostrar «≈» solo cuando la estimación difiere del horario o el dato es viejo | [Hoja de ruta 10](README.md#hoja-de-ruta) |
+| <a id="u14"></a>U14 | Baja | Llegadas | La leyenda «Minutos en directo; horas…» se repite debajo de cada parada | Una sola vez, o en un botón de ayuda | [Hoja de ruta 10](README.md#hoja-de-ruta) |
+| <a id="u15"></a>U15 | Baja | Varios | Objetivos pequeños: selector Próximos/Líneas (34 px), «¿Me da tiempo?» (36 px), autobuses en la ficha de línea (26 px) | Todos a 44 px | ✅ Arreglado |
+| <a id="u16"></a>U16 | Baja | Favoritas | La estrella solo está arriba en las fichas; guardar no se descubre fácil | Favoritas con nombre y sentido, y un aviso tras consultar la misma parada varias veces | [Hoja de ruta 4](README.md#hoja-de-ruta) |
+| <a id="u17"></a>U17 | Baja | Proceso | Sin pruebas con personas | 5 personas de Logroño, 3 tareas: «¿cuándo llega tu autobús?», «guarda tu parada», «¿te da tiempo?» | [Hoja de ruta 12](README.md#hoja-de-ruta) |
+
+![Pestaña Ruta sin función (U2) y destino cortado en las llegadas (U9)](docs/usability/ruta-y-parada.jpg)
+
+---
+
+## Lo que funciona bien
+
+- **Confianza en los datos.** Directo, horario y sin actualizar se distinguen por forma, texto y color. Nunca se muestra una posición inventada.
+- **Rapidez.** La red se guarda en el dispositivo: el mapa aparece al instante en la segunda visita.
+- **Tareas principales en un toque.** La parada favorita o la más cercana, con sus llegadas, en la pantalla de inicio.
+- **Accesibilidad básica.** axe-core no encuentra fallos salvo el contraste de la insignia roja (U11). Botones con nombre, objetivos de 44 px en la interfaz, foco visible, respeto a «reducir movimiento» y «reducir transparencia».
+- **Hoja con reglas claras.** Explorar se reduce; las fichas se cierran.
+
+## Accesibilidad: resultado de axe-core
+
+| Pantalla | Fallos |
+| --- | --- |
+| Mapa, Línea, Líneas, Sobre la app, Ruta | 0 |
+| Parada, Paradas | 1: contraste de la insignia B1 (U11) |
+
+El mapa no es navegable con lector de pantalla, pero todo lo que muestra está también en listas (Líneas, Paradas, llegadas).
+
+## Registro
+
+| Fecha | Cambio |
+| --- | --- |
+| 12 nov 2026 | Primera evaluación. Arreglados U1, U3, U4, U7, U8 y U15. |
