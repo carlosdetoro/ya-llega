@@ -6,10 +6,18 @@ import { AppIcon, TrazoLoader, TrazoMark, Wordmark } from "./brand";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { type ReactNode, Suspense, useEffect, useRef } from "react";
 import { BottomSheet } from "./bottom-sheet";
+import { useOnline } from "./online-store";
 import { sheet } from "./sheet-store";
 import { useTransit } from "./transit-context";
 import { DemoBanner, StatusPill } from "./ui";
-import { editFavourite, isSearching, mapActions, setQuery, setSearching, useQuery } from "./ui-store";
+import {
+  editFavourite,
+  isSearching,
+  mapActions,
+  setQuery,
+  setSearching,
+  useQuery,
+} from "./ui-store";
 import { useDetail } from "@/lib/routes";
 import { VehiclePanel } from "./vehicle-panel";
 
@@ -25,7 +33,8 @@ const MapView = dynamic(() => import("./map-view").then((m) => m.MapView), {
 const ICONS = {
   map: "M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14",
   lines: "M5 7h14M5 12h14M5 17h9",
-  stops: "M12 21s-6-5.5-6-11a6 6 0 1112 0c0 5.5-6 11-6 11zm0-8.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z",
+  stops:
+    "M12 21s-6-5.5-6-11a6 6 0 1112 0c0 5.5-6 11-6 11zm0-8.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z",
   star: "M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z",
 };
 
@@ -47,21 +56,42 @@ function isActive(pathname: string, href: string) {
   return pathname.startsWith(href);
 }
 
-function Icon({ d, size = 22, width = 1.8 }: { d: string; size?: number; width?: number }) {
+function Icon({
+  d,
+  size = 22,
+  width = 1.8,
+}: {
+  d: string;
+  size?: number;
+  width?: number;
+}) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
-      <path d={d} fill="none" stroke="currentColor" strokeWidth={width} strokeLinejoin="round" strokeLinecap="round" />
+      <path
+        d={d}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={width}
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
 
 function HomeWordmark() {
   return (
-    <Link href="/" className="flex min-h-[40px] items-center gap-2.5" aria-label="Logroño Bus, inicio">
+    <Link
+      href="/"
+      className="flex min-h-[40px] items-center gap-2.5"
+      aria-label="Logroño Bus, inicio"
+    >
       <AppIcon size={32} />
       <span className="flex items-baseline gap-1.5">
         <Wordmark size={21} />
-        <span className="font-brand text-[21px] font-medium tracking-[-0.04em] text-ink-3">bus</span>
+        <span className="font-brand text-[21px] font-medium tracking-[-0.04em] text-ink-3">
+          bus
+        </span>
       </span>
     </Link>
   );
@@ -74,14 +104,45 @@ function LiveStatus() {
   return (
     <div className="flex items-center gap-2">
       <StatusPill state={vehiclesState} tick={tick} />
-      {vehiclesState === "live" && <span className="tnum text-[12px] text-ink-3">{count} autobuses</span>}
+      {vehiclesState === "live" && (
+        <span className="tnum text-[12px] text-ink-3">{count} autobuses</span>
+      )}
     </div>
   );
 }
 
 /** The live chip under the floating search: one line, one meaning. */
+/** Said plainly, on every screen: no connection means nothing on screen is live. */
+function OfflineChip() {
+  return (
+    <div
+      role="status"
+      className="pointer-events-auto mx-auto mt-2 flex w-max max-w-full items-center gap-2 rounded-full bg-amber px-3.5 py-1.5 text-[13px] font-semibold text-on-amber shadow-[0_8px_24px_rgb(0_0_0/0.18)]"
+    >
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        aria-hidden
+        className="shrink-0"
+      >
+        <path
+          d="M2 8.5a15 15 0 0120 0M5.5 12a10 10 0 0113 0M9 15.5a5 5 0 016 0M12 19h.01M3 3l18 18"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+      </svg>
+      Sin conexión · el móvil no está conectado
+    </div>
+  );
+}
+
 function LiveChip() {
   const { vehiclesState, tick, mode, vehicles } = useTransit();
+  const online = useOnline();
+  if (!online) return <OfflineChip />;
   if (mode === "demo") return null;
   const count = vehicles.filter((v) => v.state === "live").length;
   const copy = {
@@ -98,7 +159,12 @@ function LiveChip() {
       }`}
     >
       {vehiclesState === "live" ? (
-        <span key={tick} className="live-dot" data-tick={tick ? "true" : "false"} aria-hidden />
+        <span
+          key={tick}
+          className="live-dot"
+          data-tick={tick ? "true" : "false"}
+          aria-hidden
+        />
       ) : (
         <span className="h-[2px] w-2.5 bg-current" aria-hidden />
       )}
@@ -115,58 +181,103 @@ function TopBar() {
   const pathname = usePathname();
   const router = useRouter();
   const q = useQuery();
-  const { stopById, lineById, favourites, toggleFavouriteStop, toggleFavouriteLine, selectVehicle } = useTransit();
+  const {
+    stopById,
+    lineById,
+    favourites,
+    toggleFavouriteStop,
+    toggleFavouriteLine,
+    selectVehicle,
+  } = useTransit();
   const detail = useDetail();
+  const online = useOnline();
 
   if (detail.kind) {
     const { id } = detail;
     const stop = detail.kind === "stop" ? stopById.get(id) : undefined;
     const line = detail.kind === "line" ? lineById.get(id) : undefined;
-    const fav = stop ? favourites.stops.includes(stop.id) : line ? favourites.lines.includes(line.id) : false;
-    const name = stop ? `la parada ${stop.name}` : line ? `la línea ${line.code}` : "";
+    const fav = stop
+      ? favourites.stops.includes(stop.id)
+      : line
+        ? favourites.lines.includes(line.id)
+        : false;
+    const name = stop
+      ? `la parada ${stop.name}`
+      : line
+        ? `la línea ${line.code}`
+        : "";
     return (
       // Leaving a card is the sheet's X (or a swipe down); no second "back" with another destination.
-      <div className="flex items-center justify-end">
-        {(stop || line) && (
-          <button
-            type="button"
-            aria-pressed={fav}
-            aria-label={fav ? `Quitar ${name} de Favoritas` : `Guardar ${name} en Favoritas`}
-            onClick={() => {
-              if (stop) {
-                toggleFavouriteStop(stop.id);
-                // Just saved: offer a name and the buses that matter here.
-                editFavourite(fav ? null : stop.id);
-                if (!fav) sheet.request("full");
-              } else if (line) toggleFavouriteLine(line.id);
-            }}
-            className={roundButton}
-          >
-            <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden>
-              <path
-                d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8L3.5 9.7l5.9-.8z"
-                fill={fav ? "var(--accent)" : "none"}
-                stroke={fav ? "var(--accent)" : "currentColor"}
-                strokeWidth="1.7"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </button>
-        )}
-      </div>
+      <>
+        <div className="flex items-center justify-end">
+          {(stop || line) && (
+            <button
+              type="button"
+              aria-pressed={fav}
+              aria-label={
+                fav
+                  ? `Quitar ${name} de Favoritas`
+                  : `Guardar ${name} en Favoritas`
+              }
+              onClick={() => {
+                if (stop) {
+                  toggleFavouriteStop(stop.id);
+                  // Just saved: offer a name and the buses that matter here.
+                  editFavourite(fav ? null : stop.id);
+                  if (!fav) sheet.request("full");
+                } else if (line) toggleFavouriteLine(line.id);
+              }}
+              className={roundButton}
+            >
+              <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden>
+                <path
+                  d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8L3.5 9.7l5.9-.8z"
+                  fill={fav ? "var(--accent)" : "none"}
+                  stroke={fav ? "var(--accent)" : "currentColor"}
+                  strokeWidth="1.7"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+          )}
+        </div>
+        {!online && <OfflineChip />}
+      </>
     );
   }
 
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-2.5">
-        <Link href="/acerca" aria-label="Sobre la app y su autor" className={roundButton}>
+        <Link
+          href="/acerca"
+          aria-label="Sobre la app y su autor"
+          className={roundButton}
+        >
           <TrazoMark size={30} />
         </Link>
         <label className="glass pointer-events-auto flex h-[50px] min-w-0 flex-1 items-center gap-2.5 rounded-full pl-[18px] pr-2 focus-within:ring-2 focus-within:ring-ink/70">
-          <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden className="shrink-0">
-            <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.9" />
-            <path d="M16 16l4.5 4.5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+          <svg
+            width="19"
+            height="19"
+            viewBox="0 0 24 24"
+            aria-hidden
+            className="shrink-0"
+          >
+            <circle
+              cx="11"
+              cy="11"
+              r="6.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.9"
+            />
+            <path
+              d="M16 16l4.5 4.5"
+              stroke="currentColor"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+            />
           </svg>
           <span className="sr-only">Buscar parada o línea</span>
           <input
@@ -204,7 +315,12 @@ function TopBar() {
             </button>
           )}
         </label>
-        <button type="button" onClick={() => mapActions.locate()} aria-label="Mi ubicación" className={roundButton}>
+        <button
+          type="button"
+          onClick={() => mapActions.locate()}
+          aria-label="Mi ubicación"
+          className={roundButton}
+        >
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden>
             <path d="M20 4L4 11l7 2 2 7z" fill="currentColor" />
           </svg>
@@ -216,14 +332,20 @@ function TopBar() {
 }
 
 /** iOS 26 tab bar: a glass capsule for the three places, route planning split out as a circle. */
-function TabBar({ innerRef }: { innerRef: React.RefObject<HTMLElement | null> }) {
+function TabBar({
+  innerRef,
+}: {
+  innerRef: React.RefObject<HTMLElement | null>;
+}) {
   const pathname = usePathname();
   return (
     <nav
       ref={innerRef}
       aria-label="Principal"
       className="absolute inset-x-[10px] z-20 md:hidden"
-      style={{ bottom: "max(var(--tab-gap), calc(env(safe-area-inset-bottom) + 8px))" }}
+      style={{
+        bottom: "max(var(--tab-gap), calc(env(safe-area-inset-bottom) + 8px))",
+      }}
     >
       {/* One capsule for the four places, Favoritas included. */}
       <ul className="glass grid h-[var(--tab-h)] grid-cols-4 gap-1 rounded-full p-1">
@@ -268,7 +390,8 @@ function TabBar({ innerRef }: { innerRef: React.RefObject<HTMLElement | null> })
 function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const detail = useDetail();
-  const { mode, referenceTime, selectedVehicleId, selectVehicle } = useTransit();
+  const { mode, referenceTime, selectedVehicleId, selectVehicle } =
+    useTransit();
   const navRef = useRef<HTMLElement>(null);
 
   // A new screen starts with the sheet at mid height and no bus selected.
@@ -284,7 +407,8 @@ function Shell({ children }: { children: ReactNode }) {
     const asked = params.get("glass");
     let style = "cristal";
     try {
-      if (asked && GLASS_STYLES.includes(asked)) localStorage.setItem(KEY, asked);
+      if (asked && GLASS_STYLES.includes(asked))
+        localStorage.setItem(KEY, asked);
       style = localStorage.getItem(KEY) ?? style;
     } catch {
       style = asked && GLASS_STYLES.includes(asked) ? asked : style;
@@ -300,7 +424,11 @@ function Shell({ children }: { children: ReactNode }) {
     : detail.kind
       ? () => router.push("/")
       : undefined;
-  const closeLabel = selectedVehicleId ? "Cerrar autobús" : detail.kind === "stop" ? "Cerrar parada" : "Cerrar línea";
+  const closeLabel = selectedVehicleId
+    ? "Cerrar autobús"
+    : detail.kind === "stop"
+      ? "Cerrar parada"
+      : "Cerrar línea";
 
   // A tapped bus opens its card at mid height.
   useEffect(() => {
@@ -327,7 +455,9 @@ function Shell({ children }: { children: ReactNode }) {
                       href={item.href}
                       aria-current={active ? "page" : undefined}
                       className={`flex items-center justify-center gap-1.5 rounded-[var(--radius-s)] px-2 py-2 text-[14px] font-medium ${
-                        active ? "bg-ink text-paper" : "text-ink-2 hover:bg-white/60"
+                        active
+                          ? "bg-ink text-paper"
+                          : "text-ink-2 hover:bg-white/60"
                       }`}
                     >
                       {item.label}
@@ -337,7 +467,9 @@ function Shell({ children }: { children: ReactNode }) {
               })}
             </ul>
           </nav>
-          <div className="scroll-thin min-h-0 flex-1 overflow-y-auto px-5 pb-6 pt-5">{children}</div>
+          <div className="scroll-thin min-h-0 flex-1 overflow-y-auto px-5 pb-6 pt-5">
+            {children}
+          </div>
           <footer className="flex gap-4 border-t border-rule px-5 py-2.5 text-[12px] text-ink-3">
             <Link href="/avisos" className="hover:text-ink">
               Avisos del servicio
@@ -351,7 +483,10 @@ function Shell({ children }: { children: ReactNode }) {
         {/* Map */}
         <main className="relative min-w-0 flex-1">
           <MapView />
-          <div className="pointer-events-none absolute inset-x-4 top-0 z-10 md:hidden" style={{ paddingTop: "var(--top-inset)" }}>
+          <div
+            className="pointer-events-none absolute inset-x-4 top-0 z-10 md:hidden"
+            style={{ paddingTop: "var(--top-inset)" }}
+          >
             <TopBar />
           </div>
           {/* Selected bus: floating card on desktop */}
@@ -363,7 +498,12 @@ function Shell({ children }: { children: ReactNode }) {
         </main>
 
         {/* Mobile: floating glass sheet over the floating tab bar */}
-        <BottomSheet navRef={navRef} onClose={closeCard} closeLabel={closeLabel} tone={selectedVehicleId ? "brand" : undefined}>
+        <BottomSheet
+          navRef={navRef}
+          onClose={closeCard}
+          closeLabel={closeLabel}
+          tone={selectedVehicleId ? "brand" : undefined}
+        >
           {selectedVehicleId ? <VehiclePanel /> : children}
         </BottomSheet>
         <TabBar innerRef={navRef} />

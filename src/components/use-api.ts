@@ -25,7 +25,10 @@ export interface ApiState<T> {
  * lib/client-data.ts) and, with `intervalMs`, keeps it fresh. Polling pauses while the tab is
  * hidden and resumes with an immediate refresh, so a phone in a pocket costs nothing.
  */
-export function useApi<T>(url: string | null, intervalMs?: number): ApiState<T> {
+export function useApi<T>(
+  url: string | null,
+  intervalMs?: number,
+): ApiState<T> {
   const [state, setState] = useState<Omit<ApiState<T>, "refresh">>({
     data: null,
     mode: null,
@@ -57,9 +60,17 @@ export function useApi<T>(url: string | null, intervalMs?: number): ApiState<T> 
       }));
     } catch (err) {
       if (urlRef.current !== target) return;
-      const message =
-        err instanceof UpstreamError ? err.message : !navigator.onLine ? "Sin conexión. Reintentando…" : "No se pudieron cargar los datos";
-      setState((s) => ({ ...s, mode: s.mode ?? MODE, error: message, loading: false }));
+      const message = !navigator.onLine
+        ? "Sin conexión: el móvil no está conectado a internet. Se actualizará en cuanto vuelva."
+        : err instanceof UpstreamError
+          ? err.message
+          : "No se pudieron cargar los datos";
+      setState((s) => ({
+        ...s,
+        mode: s.mode ?? MODE,
+        error: message,
+        loading: false,
+      }));
     }
   }, []);
 
@@ -76,6 +87,9 @@ export function useApi<T>(url: string | null, intervalMs?: number): ApiState<T> 
       if (timer !== null) clearInterval(timer);
       timer = null;
     };
+    // Back online: refresh at once instead of waiting for the next tick.
+    const onOnline = () => void load();
+    window.addEventListener("online", onOnline);
     const onVisibility = () => {
       if (document.hidden) stop();
       else {
@@ -88,6 +102,7 @@ export function useApi<T>(url: string | null, intervalMs?: number): ApiState<T> 
     return () => {
       stop();
       document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("online", onOnline);
     };
   }, [url, intervalMs, load]);
 

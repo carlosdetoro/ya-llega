@@ -171,6 +171,7 @@ Objetivos táctiles de 44 px o más. Márgenes seguros con `env(safe-area-inset-
 
 | Fecha | Cambio |
 | --- | --- |
+| 12 nov 2026 | Sin conexión: aviso ámbar sólido (no cristal, para que se vea) en todas las pantallas con icono de wifi tachado; mensajes de error que dicen que el móvil no está conectado. |
 | 12 nov 2026 | Modo oscuro completo: tokens, cristal, tarjetas, panel del autobús, mapa base y capas propias; cambia en directo con el ajuste del móvil. Tokens `--on-accent`, `--on-amber`, `--halo`, `--marker-ring`. |
 | 12 nov 2026 | Buscador: al enfocarlo, la hoja muestra una vista de búsqueda (pista, favoritas y líneas) en vez de la página de debajo. Sin autobuses: «Otras formas de ir» con dos centralitas de taxi y Google Maps. |
 | 12 nov 2026 | Primer autobús del día siguiente en paradas y líneas terminadas. Mapa limitado al área de la red (más ~1 km) y sin alejarse más allá de verla entera. |

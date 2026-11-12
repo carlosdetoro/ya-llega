@@ -4,12 +4,21 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrivalsBoard } from "@/components/arrivals";
-import { NearbyStops, SearchField, StopList, searchStops } from "@/components/stops";
+import {
+  NearbyStops,
+  SearchField,
+  StopList,
+  searchStops,
+} from "@/components/stops";
 import { useTransit } from "@/components/transit-context";
 import { ErrorNote, LineBadge, SectionTitle, Skeleton } from "@/components/ui";
 import { setQuery, useQuery, useSearching } from "@/components/ui-store";
 import { stopHref, lineHref } from "@/lib/routes";
-import { distanceM, requestLocation, useLocation } from "@/components/location-store";
+import {
+  distanceM,
+  requestLocation,
+  useLocation,
+} from "@/components/location-store";
 import type { BusStop } from "@/lib/domain";
 
 /** A favourite closer than this counts as "where you are"; the nearest stop is not needed. */
@@ -23,10 +32,14 @@ const CHOICE_SLACK_M = 150;
 
 /** The stop to send someone to: closest, or one a couple of minutes further with more lines. */
 function pickNearest(stops: BusStop[], here: { lat: number; lon: number }) {
-  const ranked = stops.map((s) => ({ s, d: distanceM(here, s) })).sort((a, b) => a.d - b.d);
+  const ranked = stops
+    .map((s) => ({ s, d: distanceM(here, s) }))
+    .sort((a, b) => a.d - b.d);
   const closest = ranked[0];
   const pick = closest
-    ? ranked.filter((r) => r.d - closest.d <= CHOICE_SLACK_M).sort((a, b) => b.s.lineIds.length - a.s.lineIds.length || a.d - b.d)[0]
+    ? ranked
+        .filter((r) => r.d - closest.d <= CHOICE_SLACK_M)
+        .sort((a, b) => b.s.lineIds.length - a.s.lineIds.length || a.d - b.d)[0]
     : undefined;
   return { ranked, closest, pick };
 }
@@ -49,7 +62,9 @@ function useLaunchTarget() {
     handled.current = true;
     const ask = new URLSearchParams(window.location.search).get("abrir");
     const nav = navigator as Navigator & { standalone?: boolean };
-    const standalone = window.matchMedia("(display-mode: standalone)").matches || nav.standalone === true;
+    const standalone =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      nav.standalone === true;
     let firstOpen = false;
     try {
       firstOpen = !sessionStorage.getItem(LAUNCH_KEY);
@@ -57,7 +72,10 @@ function useLaunchTarget() {
     } catch {
       /* ignore */
     }
-    if (ask === "favorita" || (!ask && standalone && firstOpen && favourites.startStop)) {
+    if (
+      ask === "favorita" ||
+      (!ask && standalone && firstOpen && favourites.startStop)
+    ) {
       const target = favourites.startStop ?? favourites.stops[0];
       router.replace(target ? stopHref(target) : "/favoritas/");
     } else if (ask === "cerca") {
@@ -73,7 +91,11 @@ function useLaunchTarget() {
       const { pick } = pickNearest(network.stops, geo);
       if (pick && pick.d <= NEAREST_MAX_M) router.replace(stopHref(pick.s.id));
       else router.replace("/");
-    } else if (geo.status === "denied" || geo.status === "error" || geo.status === "unsupported") {
+    } else if (
+      geo.status === "denied" ||
+      geo.status === "error" ||
+      geo.status === "unsupported"
+    ) {
       setWantNearest(false);
       router.replace("/");
     }
@@ -81,14 +103,24 @@ function useLaunchTarget() {
 }
 
 function formatDistance(m: number): string {
-  return m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1).replace(".", ",")} km`;
+  return m < 1000
+    ? `${Math.round(m / 10) * 10} m`
+    : `${(m / 1000).toFixed(1).replace(".", ",")} km`;
 }
 
 /** The stop you are standing next to, with its arrivals, and the one across the street. */
-function NearestStop({ stop, also }: { stop: BusStop; metres: number; also: { s: BusStop; d: number }[] }) {
+function NearestStop({
+  stop,
+  also,
+}: {
+  stop: BusStop;
+  metres: number;
+  also: { s: BusStop; d: number }[];
+}) {
   const { lineById } = useTransit();
   const headsignAt = (lineId: string, stopId: string) =>
-    lineById.get(lineId)?.directions.find((d) => d.stopIds.includes(stopId))?.headsign ?? null;
+    lineById.get(lineId)?.directions.find((d) => d.stopIds.includes(stopId))
+      ?.headsign ?? null;
   return (
     <section className="mb-6">
       <div className="mb-2.5 flex items-baseline justify-between gap-3 px-1">
@@ -104,19 +136,31 @@ function NearestStop({ stop, also }: { stop: BusStop; metres: number; also: { s:
           <ul className="flex flex-col gap-1">
             {also.map(({ s, d }) => (
               <li key={s.id}>
-                <Link href={stopHref(s.id)} className="flex min-h-[36px] items-center gap-2 text-[14px]">
-                  <span className="shrink-0 font-medium text-accent">{s.name}</span>
+                <Link
+                  href={stopHref(s.id)}
+                  className="flex min-h-[36px] items-center gap-2 text-[14px]"
+                >
+                  <span className="shrink-0 font-medium text-accent">
+                    {s.name}
+                  </span>
                   <span className="flex min-w-0 items-center gap-1">
                     {s.lineIds.map((id) => {
                       const l = lineById.get(id);
-                      return l ? <LineBadge key={id} line={l} size={10} /> : null;
+                      return l ? (
+                        <LineBadge key={id} line={l} size={10} />
+                      ) : null;
                     })}
                     {/* Twin stops on each side of the street: say which way this one goes. */}
-                    {s.lineIds.length === 1 && headsignAt(s.lineIds[0], s.id) && (
-                      <span className="truncate text-[12px] text-ink-2">hacia {headsignAt(s.lineIds[0], s.id)}</span>
-                    )}
+                    {s.lineIds.length === 1 &&
+                      headsignAt(s.lineIds[0], s.id) && (
+                        <span className="truncate text-[12px] text-ink-2">
+                          hacia {headsignAt(s.lineIds[0], s.id)}
+                        </span>
+                      )}
                   </span>
-                  <span className="ml-auto shrink-0 text-[12px] text-ink-3">{formatDistance(d)}</span>
+                  <span className="ml-auto shrink-0 text-[12px] text-ink-3">
+                    {formatDistance(d)}
+                  </span>
                 </Link>
               </li>
             ))}
@@ -128,16 +172,22 @@ function NearestStop({ stop, also }: { stop: BusStop; metres: number; also: { s:
 }
 
 function LineLegend() {
-  const { network, vehicles, hiddenLines, toggleLine, showAllLines } = useTransit();
+  const { network, vehicles, hiddenLines, toggleLine, showAllLines } =
+    useTransit();
   if (!network) return null;
   const counts = new Map<string, number>();
-  for (const v of vehicles) if (v.state === "live") counts.set(v.lineId, (counts.get(v.lineId) ?? 0) + 1);
+  for (const v of vehicles)
+    if (v.state === "live")
+      counts.set(v.lineId, (counts.get(v.lineId) ?? 0) + 1);
   return (
     <>
       <SectionTitle
         aside={
           hiddenLines.size > 0 && (
-            <button onClick={showAllLines} className="text-[12px] font-medium text-ink-2 underline underline-offset-2">
+            <button
+              onClick={showAllLines}
+              className="text-[12px] font-medium text-ink-2 underline underline-offset-2"
+            >
               Mostrar todas
             </button>
           )
@@ -150,22 +200,39 @@ function LineLegend() {
           const on = !hiddenLines.has(l.id);
           const n = counts.get(l.id) ?? 0;
           return (
-            <li key={l.id} className="flex min-h-[52px] items-center gap-1 pr-3">
+            <li
+              key={l.id}
+              className="flex min-h-[52px] items-center gap-1 pr-3"
+            >
               <button
                 type="button"
                 onClick={() => toggleLine(l.id)}
                 aria-pressed={on}
-                aria-label={on ? `Ocultar línea ${l.code} en el mapa` : `Mostrar línea ${l.code} en el mapa`}
+                aria-label={
+                  on
+                    ? `Ocultar línea ${l.code} en el mapa`
+                    : `Mostrar línea ${l.code} en el mapa`
+                }
                 className="grid h-[52px] w-12 shrink-0 place-items-center text-ink-2 hover:text-ink"
               >
                 <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden>
                   {on ? (
                     <>
-                      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                      <path
+                        d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                      />
                       <circle cx="12" cy="12" r="3" fill="currentColor" />
                     </>
                   ) : (
-                    <path d="M3 3l18 18M10.6 5.6A10 10 0 0112 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 01-3 3.8M6.3 6.6C3.9 8.3 2.5 12 2.5 12S6 18.5 12 18.5a9.7 9.7 0 004.4-1" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                    <path
+                      d="M3 3l18 18M10.6 5.6A10 10 0 0112 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 01-3 3.8M6.3 6.6C3.9 8.3 2.5 12 2.5 12S6 18.5 12 18.5a9.7 9.7 0 004.4-1"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                    />
                   )}
                 </svg>
               </button>
@@ -174,8 +241,13 @@ function LineLegend() {
                 className={`flex min-w-0 flex-1 items-center gap-3 self-stretch active:bg-white/60 ${on ? "" : "opacity-45"}`}
               >
                 <LineBadge line={l} size={13} />
-                <span className="min-w-0 flex-1 truncate text-[14px]">{l.name}</span>
-                <span className="tnum shrink-0 text-[12px] text-ink-3" title="Autobuses con posición en directo">
+                <span className="min-w-0 flex-1 truncate text-[14px]">
+                  {l.name}
+                </span>
+                <span
+                  className="tnum shrink-0 text-[12px] text-ink-3"
+                  title="Autobuses con posición en directo"
+                >
                   {n > 0 ? `${n} en ruta` : "—"}
                 </span>
               </Link>
@@ -183,7 +255,10 @@ function LineLegend() {
           );
         })}
       </ul>
-      <p className="mt-2 text-[12px] text-ink-3">El ojo muestra u oculta cada línea en el mapa. Las búho tienen la insignia redonda y el trazado discontinuo.</p>
+      <p className="mt-2 text-[12px] text-ink-3">
+        El ojo muestra u oculta cada línea en el mapa. Las búho tienen la
+        insignia redonda y el trazado discontinuo.
+      </p>
     </>
   );
 }
@@ -193,13 +268,19 @@ function SearchStart() {
   const { network, stopById, favourites, lineById } = useTransit();
   const router = useRouter();
   if (!network) return null;
-  const favs = favourites.stops.map((id) => stopById.get(id)).filter((s) => s !== undefined);
+  const favs = favourites.stops
+    .map((id) => stopById.get(id))
+    .filter((s) => s !== undefined);
   const lines = [...network.lines].sort(
-    (a, b) => Number(a.isNight) - Number(b.isNight) || a.code.localeCompare(b.code, "es", { numeric: true }),
+    (a, b) =>
+      Number(a.isNight) - Number(b.isNight) ||
+      a.code.localeCompare(b.code, "es", { numeric: true }),
   );
   return (
     <div className="pt-1">
-      <p className="px-1 text-[15px] text-ink-2">Escribe el nombre o el número de una parada, o el número de una línea.</p>
+      <p className="px-1 text-[15px] text-ink-2">
+        Escribe el nombre o el número de una parada, o el número de una línea.
+      </p>
       {favs.length > 0 && (
         <>
           <SectionTitle>Tus favoritas</SectionTitle>
@@ -211,7 +292,9 @@ function SearchStart() {
                   onMouseDown={(e) => e.preventDefault()}
                   className="flex min-h-[48px] items-center gap-3 px-4 text-[15px] font-medium"
                 >
-                  <span className="min-w-0 flex-1 truncate">{favourites.labels?.[s.id]?.name ?? s.name}</span>
+                  <span className="min-w-0 flex-1 truncate">
+                    {favourites.labels?.[s.id]?.name ?? s.name}
+                  </span>
                   <span className="tnum text-[13px] text-ink-3">{s.id}</span>
                 </Link>
               </li>
@@ -247,36 +330,65 @@ export default function HomePage() {
   const q = useQuery();
 
   if (networkError && !network) {
-    return <ErrorNote>No se pudo cargar la red de autobuses. {networkError}</ErrorNote>;
+    return (
+      <ErrorNote>
+        No se pudo cargar la red de autobuses. {networkError}
+      </ErrorNote>
+    );
   }
   if (!network) return <Skeleton rows={6} />;
 
   const results = searchStops(network.stops, q);
-  let favStops = favourites.stops.map((id) => stopById.get(id)).filter((s) => s !== undefined);
+  let favStops = favourites.stops
+    .map((id) => stopById.get(id))
+    .filter((s) => s !== undefined);
 
   // Where you are decides what comes first: the favourite you are at, or the stop next to you.
-  let nearest: { stop: BusStop; metres: number; also: { s: BusStop; d: number }[] } | null = null;
+  let nearest: {
+    stop: BusStop;
+    metres: number;
+    also: { s: BusStop; d: number }[];
+  } | null = null;
   if (geo.status === "ok") {
     const here = { lat: geo.lat, lon: geo.lon };
-    favStops = [...favStops].sort((a, b) => distanceM(here, a) - distanceM(here, b));
-    const atFavourite = favStops.length > 0 && distanceM(here, favStops[0]) <= NEAR_FAVOURITE_M;
+    favStops = [...favStops].sort(
+      (a, b) => distanceM(here, a) - distanceM(here, b),
+    );
+    const atFavourite =
+      favStops.length > 0 && distanceM(here, favStops[0]) <= NEAR_FAVOURITE_M;
     // Among the stops a couple of minutes' walk apart, the one with most lines is the useful one.
     const { ranked, closest, pick } = pickNearest(network.stops, here);
-    if (!atFavourite && pick && pick.d <= NEAREST_MAX_M && !favourites.stops.includes(pick.s.id)) {
+    if (
+      !atFavourite &&
+      pick &&
+      pick.d <= NEAREST_MAX_M &&
+      !favourites.stops.includes(pick.s.id)
+    ) {
       const also = ranked
-        .filter((r) => r.s.id !== pick.s.id && r.d - closest.d <= ALSO_NEAR_M && !favourites.stops.includes(r.s.id))
+        .filter(
+          (r) =>
+            r.s.id !== pick.s.id &&
+            r.d - closest.d <= ALSO_NEAR_M &&
+            !favourites.stops.includes(r.s.id),
+        )
         .slice(0, 2);
       nearest = { stop: pick.s, metres: pick.d, also };
     }
   }
   const lineHits = q.trim()
-    ? network.lines.filter((l) => l.code.toLowerCase() === q.trim().toLowerCase())
+    ? network.lines.filter(
+        (l) => l.code.toLowerCase() === q.trim().toLowerCase(),
+      )
     : [];
 
   return (
     <div>
       <div className="mb-4 hidden md:block">
-        <SearchField value={q} onChange={setQuery} placeholder="Busca una parada o su número" />
+        <SearchField
+          value={q}
+          onChange={setQuery}
+          placeholder="Busca una parada o su número"
+        />
       </div>
 
       {searching && !q.trim() ? (
@@ -296,19 +408,35 @@ export default function HomePage() {
           {results.length > 0 ? (
             <StopList stops={results} />
           ) : (
-            lineHits.length === 0 && <p className="text-[14px] text-ink-2">Ninguna parada coincide con «{q}».</p>
+            lineHits.length === 0 && (
+              <p className="text-[14px] text-ink-2">
+                Ninguna parada coincide con «{q}».
+              </p>
+            )
           )}
         </div>
       ) : (
         <>
-          {nearest && <NearestStop stop={nearest.stop} metres={nearest.metres} also={nearest.also} />}
+          {nearest && (
+            <NearestStop
+              stop={nearest.stop}
+              metres={nearest.metres}
+              also={nearest.also}
+            />
+          )}
           {favStops.length > 0 ? (
             favStops.map((s, i) => (
               <section key={s.id} className={i > 0 ? "mt-6" : ""}>
                 <div className="mb-2.5 flex items-baseline justify-between gap-3 px-1">
                   <Link href={stopHref(s.id)} className="min-w-0">
-                    <h2 className="truncate text-[22px] brand-title">{favourites.labels?.[s.id]?.name ?? s.name}</h2>
-                    {favourites.labels?.[s.id]?.name && <p className="truncate text-[13px] text-ink-2">{s.name}</p>}
+                    <h2 className="truncate text-[22px] brand-title">
+                      {favourites.labels?.[s.id]?.name ?? s.name}
+                    </h2>
+                    {favourites.labels?.[s.id]?.name && (
+                      <p className="truncate text-[13px] text-ink-2">
+                        {s.name}
+                      </p>
+                    )}
                   </Link>
                   <span className="shrink-0 text-[13px] text-ink-2">
                     {geo.status === "ok"
@@ -328,7 +456,8 @@ export default function HomePage() {
             ))
           ) : nearest ? (
             <p className="-mt-3 mb-6 px-1 text-[12px] text-ink-3">
-              Guarda una parada con la estrella y verás aquí sus próximos autobuses.
+              Guarda una parada con la estrella y verás aquí sus próximos
+              autobuses.
             </p>
           ) : (
             <>
@@ -344,19 +473,30 @@ export default function HomePage() {
                   >
                     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
                       <circle cx="12" cy="12" r="3.5" fill="currentColor" />
-                      <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                      <circle
+                        cx="12"
+                        cy="12"
+                        r="8"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                      />
                     </svg>
-                    {geo.status === "asking" ? "Buscando tu ubicación…" : "Ver los autobuses de la parada más cercana"}
+                    {geo.status === "asking"
+                      ? "Buscando tu ubicación…"
+                      : "Ver los autobuses de la parada más cercana"}
                   </button>
                   {geo.status === "denied" && (
                     <p className="mt-1 text-[13px] text-ink-2">
-                      El navegador no permite usar tu ubicación. Actívala en los ajustes del sitio o busca la parada por su nombre.
+                      El navegador no permite usar tu ubicación. Actívala en los
+                      ajustes del sitio o busca la parada por su nombre.
                     </p>
                   )}
                 </div>
               )}
               <p className="mt-2 text-[12px] text-ink-3">
-                Guarda una parada con la estrella y verás aquí sus próximos autobuses.
+                Guarda una parada con la estrella y verás aquí sus próximos
+                autobuses.
               </p>
             </>
           )}

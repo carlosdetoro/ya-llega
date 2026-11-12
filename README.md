@@ -104,6 +104,7 @@ Un origen nuevo (por ejemplo GTFS-RT si el Ayuntamiento lo publica tras la nueva
 - Objetivos táctiles de 44 px o más, búsqueda a 16 px (iOS no hace zoom), márgenes seguros para el notch.
 - La red se guarda en el dispositivo (7 días) y el mapa aparece al instante en la siguiente visita; las posiciones se piden solo con la app visible.
 - Instalable en la pantalla de inicio (manifiesto, iconos, modo pantalla completa en iOS).
+- Sin conexión (`public/sw.js`): la app abre igual, con el mapa ya visto, la red y los horarios consultados. Las posiciones y llegadas en directo nunca se sirven de caché. Un aviso ámbar en todas las pantallas dice «Sin conexión · el móvil no está conectado», y al volver la conexión todo se refresca solo.
 - Atajos del icono (`?abrir=favorita`, `?abrir=cerca`) y parada de inicio para la app instalada: solo redirige la primera vez que se abre en cada sesión y nunca en la web normal.
 
 ## Diseño
@@ -157,7 +158,7 @@ Del [informe de usabilidad](USABILITY.md) (los arreglos rápidos, U1, U3, U4, U7
 | 12 | Probar en el iPhone al sol y con 5 personas | [U12](USABILITY.md#u12), [U17](USABILITY.md#u17) | ⬜ |
 
 | 13 | Modo oscuro (sigue el ajuste del móvil) | Petición | ✅ |
-| 14 | Funcionar sin conexión, avisando claramente de que el móvil no está conectado | Petición | ⏳ |
+| 14 | Funcionar sin conexión, avisando claramente de que el móvil no está conectado | Petición | ✅ |
 | 15 | Página del sistema de diseño dentro de la app, con la marca | Petición | ⬜ |
 
 Más adelante:

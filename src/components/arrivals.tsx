@@ -1,7 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import type { BusLine, BusStop, DirectionId, LineTimetable, StopArrival, StopArrivals } from "@/lib/domain";
+import type {
+  BusLine,
+  BusStop,
+  DirectionId,
+  LineTimetable,
+  StopArrival,
+  StopArrivals,
+} from "@/lib/domain";
 import { useEffect, useState } from "react";
 import { request } from "@/lib/client-data";
 import { firstBusAtStop, lastBusAtStop, localMinutes } from "@/lib/last-bus";
@@ -12,7 +19,14 @@ import { useTransit } from "./transit-context";
 import { useApi } from "./use-api";
 import { Empty, ErrorNote, LineBadge, Skeleton, Updated } from "./ui";
 import { lineHref } from "@/lib/routes";
-import { type Catch, canCatch, distanceM, requestLocation, useLocation, walkMinutes } from "./location-store";
+import {
+  type Catch,
+  canCatch,
+  distanceM,
+  requestLocation,
+  useLocation,
+  walkMinutes,
+} from "./location-store";
 
 /** Beyond this, walking is not the plan: no per-bus advice. */
 const MAX_WALK_MIN = 25;
@@ -21,7 +35,13 @@ const AT_STOP_M = 60;
 
 function WalkIcon() {
   return (
-    <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden className="shrink-0">
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      aria-hidden
+      className="shrink-0"
+    >
       <circle cx="13.5" cy="4.5" r="2" fill="currentColor" />
       <path
         d="M10 21l2-6 3 3v3M8.5 12.5l1.5-4.5 4 1.5 2 3.5M10 8l-2.5 1.5-1 3"
@@ -36,11 +56,21 @@ function WalkIcon() {
 }
 
 function formatDistance(m: number): string {
-  return m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1).replace(".", ",")} km`;
+  return m < 1000
+    ? `${Math.round(m / 10) * 10} m`
+    : `${(m / 1000).toFixed(1).replace(".", ",")} km`;
 }
 
 /** The strip above the list: how far the stop is, or the button that turns this on. */
-function WalkStrip({ walk, metres, status }: { walk: number | null; metres: number | null; status: string }) {
+function WalkStrip({
+  walk,
+  metres,
+  status,
+}: {
+  walk: number | null;
+  metres: number | null;
+  status: string;
+}) {
   if (status === "ok" && metres !== null && walk !== null) {
     const text =
       metres < AT_STOP_M
@@ -68,7 +98,12 @@ function WalkStrip({ walk, metres, status }: { walk: number | null; metres: numb
     );
   }
   if (status === "asking") {
-    return <p className="mb-2 flex items-center gap-1.5 px-1 text-[13px] text-ink-3"><WalkIcon />Buscando tu ubicación…</p>;
+    return (
+      <p className="mb-2 flex items-center gap-1.5 px-1 text-[13px] text-ink-3">
+        <WalkIcon />
+        Buscando tu ubicación…
+      </p>
+    );
   }
   return null;
 }
@@ -80,21 +115,30 @@ function catchCopy(c: Catch): { text: string; tone: string } {
     case "leave-now":
       return { text: "Sal ya", tone: "font-semibold text-accent" };
     case "tight":
-      return { text: "Vas justo: date prisa", tone: "font-semibold text-amber" };
+      return {
+        text: "Vas justo: date prisa",
+        tone: "font-semibold text-amber",
+      };
     case "miss":
       return { text: "No llegas", tone: "text-ink-3" };
   }
 }
 
 /** Advice for one line at this stop: the first bus you can still make. */
-function catchFor(items: StopArrival[], walk: number, now: number): { text: string; tone: string } | null {
+function catchFor(
+  items: StopArrival[],
+  walk: number,
+  now: number,
+): { text: string; tone: string } | null {
   const usable = items.filter((a) => !a.cancelled);
   if (usable.length === 0) return null;
   const first = canCatch(minutesUntil(usable[0].expectedAt, now), walk);
   let { text, tone } = catchCopy(first);
   // This one is gone: point at the next one you can make instead.
   if (first.kind === "miss" && usable[1]) {
-    const next = catchCopy(canCatch(minutesUntil(usable[1].expectedAt, now), walk));
+    const next = catchCopy(
+      canCatch(minutesUntil(usable[1].expectedAt, now), walk),
+    );
     if (next.text !== "No llegas") {
       text = `Siguiente: ${next.text.charAt(0).toLowerCase()}${next.text.slice(1)}`;
       tone = next.tone;
@@ -121,13 +165,28 @@ function Subline({ parts }: { parts: { text: string; tone: string }[] }) {
 const ARRIVALS_POLL_MS = 20_000;
 
 export function useArrivals(stopId: string | null) {
-  return useApi<StopArrivals>(stopId ? `arrivals:${stopId}` : null, ARRIVALS_POLL_MS);
+  return useApi<StopArrivals>(
+    stopId ? `arrivals:${stopId}` : null,
+    ARRIVALS_POLL_MS,
+  );
 }
 
 /** The first arrival of a line reads big; the ones after it stay quiet beside it. */
-function Minutes({ a, now, lead }: { a: StopArrival; now: number; lead: boolean }) {
+function Minutes({
+  a,
+  now,
+  lead,
+}: {
+  a: StopArrival;
+  now: number;
+  lead: boolean;
+}) {
   if (a.cancelled) {
-    return <span className="text-[14px] font-medium text-amber line-through">{formatClock(a.scheduledAt)}</span>;
+    return (
+      <span className="text-[14px] font-medium text-amber line-through">
+        {formatClock(a.scheduledAt)}
+      </span>
+    );
   }
   const m = minutesUntil(a.expectedAt, now);
   const live = a.kind === "live";
@@ -136,7 +195,10 @@ function Minutes({ a, now, lead }: { a: StopArrival; now: number; lead: boolean 
     : `a las ${formatClock(a.scheduledAt)}, según horario`;
   if (!live) {
     return (
-      <span aria-label={label} className={`tnum font-medium text-ink-2 ${lead ? "text-[16px]" : "text-[14px]"}`}>
+      <span
+        aria-label={label}
+        className={`tnum font-medium text-ink-2 ${lead ? "text-[16px]" : "text-[14px]"}`}
+      >
         {formatClock(a.scheduledAt)}
       </span>
     );
@@ -155,7 +217,9 @@ function Minutes({ a, now, lead }: { a: StopArrival; now: number; lead: boolean 
   return (
     <span aria-label={label} className="tnum inline-flex items-baseline">
       {m === 0 ? (
-        <span className="live-chip brand-title text-[20px] leading-none">ya</span>
+        <span className="live-chip brand-title text-[20px] leading-none">
+          ya
+        </span>
       ) : (
         <span className="live-chip">
           <span className="brand-title text-[20px] leading-none">
@@ -181,19 +245,31 @@ function group(arrivals: StopArrival[]): Group[] {
   const map = new Map<string, Group>();
   for (const a of arrivals) {
     const key = `${a.lineId}|${a.direction ?? "?"}`;
-    const g = map.get(key) ?? { key, lineId: a.lineId, direction: a.direction, headsign: a.headsign, items: [] };
+    const g = map.get(key) ?? {
+      key,
+      lineId: a.lineId,
+      direction: a.direction,
+      headsign: a.headsign,
+      items: [],
+    };
     g.items.push(a);
     map.set(key, g);
   }
   return [...map.values()].sort(
-    (x, y) => Date.parse(x.items[0].expectedAt) - Date.parse(y.items[0].expectedAt),
+    (x, y) =>
+      Date.parse(x.items[0].expectedAt) - Date.parse(y.items[0].expectedAt),
   );
 }
 
 /** Today's timetable of every line at the stop (one request per line and day, shared cache). */
 /** Line id → its timetable, or null when it could not be loaded (so callers know it has answered). */
-function useStopTimetables(stop: BusStop | undefined, date?: string | null): Map<string, LineTimetable | null> {
-  const [tables, setTables] = useState<Map<string, LineTimetable | null>>(new Map());
+function useStopTimetables(
+  stop: BusStop | undefined,
+  date?: string | null,
+): Map<string, LineTimetable | null> {
+  const [tables, setTables] = useState<Map<string, LineTimetable | null>>(
+    new Map(),
+  );
   // date === null: not wanted (yet); undefined: today.
   const ids = date === null ? "" : (stop?.lineIds.join(",") ?? "");
   useEffect(() => {
@@ -202,7 +278,8 @@ function useStopTimetables(stop: BusStop | undefined, date?: string | null): Map
     for (const id of ids ? ids.split(",") : []) {
       request(date ? `timetable:${id}:${date}` : `timetable:${id}`)
         .then((env) => {
-          if (alive) setTables((m) => new Map(m).set(id, env.data as LineTimetable));
+          if (alive)
+            setTables((m) => new Map(m).set(id, env.data as LineTimetable));
         })
         .catch(() => {
           // No timetable: no last-bus warning or first-bus time for that line.
@@ -229,7 +306,9 @@ function lastFor(
 ) {
   if (!line || !direction || !stop) return null;
   const dir = line.directions.find((d) => d.id === direction);
-  const tdir = tables.get(line.id)?.directions.find((d) => d.direction === direction);
+  const tdir = tables
+    .get(line.id)
+    ?.directions.find((d) => d.direction === direction);
   if (!dir || !tdir) return null;
   return lastBusAtStop(tdir, dir, stop, items, nowMin, toLocal);
 }
@@ -257,7 +336,13 @@ function Alternatives({ stop }: { stop: BusStop }) {
         {TAXIS.map((t) => (
           <li key={t.tel}>
             <a href={`tel:${t.tel}`} className={row}>
-              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden className="shrink-0 text-accent">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                aria-hidden
+                className="shrink-0 text-accent"
+              >
                 <path
                   d="M5 16v-4l2-5h10l2 5v4M5 16h14M5 16v2m14-2v2M7.5 13.5h.01M16.5 13.5h.01M10 7V5h4v2"
                   fill="none"
@@ -279,13 +364,38 @@ function Alternatives({ stop }: { stop: BusStop }) {
             rel="noopener noreferrer"
             className={row}
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden className="shrink-0 text-accent">
-              <path d="M12 21s-6-5.5-6-11a6 6 0 1112 0c0 5.5-6 11-6 11z" fill="none" stroke="currentColor" strokeWidth="1.8" />
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              aria-hidden
+              className="shrink-0 text-accent"
+            >
+              <path
+                d="M12 21s-6-5.5-6-11a6 6 0 1112 0c0 5.5-6 11-6 11z"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+              />
               <circle cx="12" cy="10" r="2.2" fill="currentColor" />
             </svg>
-            <span className="min-w-0 flex-1">Cómo llegar desde aquí en Google Maps</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden className="shrink-0 text-ink-3">
-              <path d="M8 16L16 8M9 8h7v7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            <span className="min-w-0 flex-1">
+              Cómo llegar desde aquí en Google Maps
+            </span>
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              aria-hidden
+              className="shrink-0 text-ink-3"
+            >
+              <path
+                d="M8 16L16 8M9 8h7v7"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
             </svg>
           </a>
         </li>
@@ -314,7 +424,10 @@ export function ArrivalsBoard({
 }) {
   // A favourite can keep just some lines and directions ("lineId|direction").
   const keep = (lineId: string, direction: DirectionId | null) =>
-    !only || only.length === 0 || only.includes(`${lineId}|${direction}`) || (direction === null && only.some((k) => k.startsWith(`${lineId}|`)));
+    !only ||
+    only.length === 0 ||
+    only.includes(`${lineId}|${direction}`) ||
+    (direction === null && only.some((k) => k.startsWith(`${lineId}|`)));
   const { lineById, stopById, now } = useTransit();
   const res = useArrivals(stopId);
   const geo = useLocation();
@@ -325,18 +438,31 @@ export function ArrivalsBoard({
   const nowMin = rawNowMin < 4 * 60 ? rawNowMin + 24 * 60 : rawNowMin;
   // The next service day, asked for only in the evening and at night (when lines start to finish).
   const afterMidnight = rawNowMin < 4 * 60;
-  const nextDay = afterMidnight ? serviceDate(new Date(now)) : serviceDate(new Date(now + 24 * 3_600_000));
-  const nextTables = useStopTimetables(stop, rawNowMin >= 19 * 60 || afterMidnight ? nextDay : null);
+  const nextDay = afterMidnight
+    ? serviceDate(new Date(now))
+    : serviceDate(new Date(now + 24 * 3_600_000));
+  const nextTables = useStopTimetables(
+    stop,
+    rawNowMin >= 19 * 60 || afterMidnight ? nextDay : null,
+  );
   const nextWord = afterMidnight ? "hoy" : "mañana";
   const metres = geo.status === "ok" && stop ? distanceM(geo, stop) : null;
   const walk = metres !== null ? walkMinutes(metres) : null;
   // Per-bus advice only when walking there makes sense.
-  const advise = walk !== null && metres !== null && metres >= AT_STOP_M && walk <= MAX_WALK_MIN ? walk : null;
+  const advise =
+    walk !== null &&
+    metres !== null &&
+    metres >= AT_STOP_M &&
+    walk <= MAX_WALK_MIN
+      ? walk
+      : null;
 
   if (res.loading && !res.data) return <Skeleton rows={3} />;
-  if (res.error && !res.data) return <ErrorNote onRetry={res.refresh}>{res.error}</ErrorNote>;
+  if (res.error && !res.data)
+    return <ErrorNote onRetry={res.refresh}>{res.error}</ErrorNote>;
   const upcoming = (res.data?.arrivals ?? []).filter(
-    (a) => Date.parse(a.expectedAt) >= now - 60_000 && keep(a.lineId, a.direction),
+    (a) =>
+      Date.parse(a.expectedAt) >= now - 60_000 && keep(a.lineId, a.direction),
   );
   const allGroups = group(upcoming);
   // Lines that will not pass again today (their last bus has gone, or no service at all).
@@ -346,11 +472,20 @@ export function ArrivalsBoard({
       const line = lineById.get(id);
       const t = tables.get(id);
       if (!line || !t || allGroups.some((g) => g.lineId === id)) continue;
-      if (only && only.length > 0 && !only.some((k) => k.startsWith(`${id}|`))) continue;
+      if (only && only.length > 0 && !only.some((k) => k.startsWith(`${id}|`)))
+        continue;
       const lasts = line.directions
-        .filter((d) => d.stopIds.includes(stop.id) && d.stopIds[d.stopIds.length - 1] !== stop.id)
+        .filter(
+          (d) =>
+            d.stopIds.includes(stop.id) &&
+            d.stopIds[d.stopIds.length - 1] !== stop.id,
+        )
         .map((d) => lastFor(line, d.id, stop, tables, [], nowMin));
-      if (lasts.length > 0 && lasts.every((l) => l === null || l.at < nowMin - 3)) finished.push(line);
+      if (
+        lasts.length > 0 &&
+        lasts.every((l) => l === null || l.at < nowMin - 3)
+      )
+        finished.push(line);
     }
   }
   // First bus of the next service day for each finished line (approximate: distance-based).
@@ -360,7 +495,11 @@ export function ArrivalsBoard({
       const t = nextTables.get(line.id);
       if (!t) continue;
       const times = line.directions
-        .filter((d) => d.stopIds.includes(stop.id) && d.stopIds[d.stopIds.length - 1] !== stop.id)
+        .filter(
+          (d) =>
+            d.stopIds.includes(stop.id) &&
+            d.stopIds[d.stopIds.length - 1] !== stop.id,
+        )
         .map((d) => {
           const td = t.directions.find((x) => x.direction === d.id);
           return td ? firstBusAtStop(td, d, stop) : null;
@@ -381,7 +520,9 @@ export function ArrivalsBoard({
           .map((l) => (
             <span key={l.id} className="inline-flex items-center gap-1">
               <LineBadge line={l} size={11} />
-              <span className="tnum font-medium text-ink">{displayClock(minutesToClock(firstNext.get(l.id)!))}</span>
+              <span className="tnum font-medium text-ink">
+                {displayClock(minutesToClock(firstNext.get(l.id)!))}
+              </span>
             </span>
           ))}
       </p>
@@ -398,9 +539,14 @@ export function ArrivalsBoard({
         {firstRow}
       </div>
     ) : null;
-  const earliest = nextReady ? [...firstNext.entries()].sort((a, b) => a[1] - b[1])[0] : undefined;
+  const earliest = nextReady
+    ? [...firstNext.entries()].sort((a, b) => a[1] - b[1])[0]
+    : undefined;
   if (upcoming.length === 0) {
-    const watched = only && only.length > 0 ? new Set(only.map((k) => k.split("|")[0])).size : stop?.lineIds.length;
+    const watched =
+      only && only.length > 0
+        ? new Set(only.map((k) => k.split("|")[0])).size
+        : stop?.lineIds.length;
     const allDone = stop && finished.length === watched;
     return (
       <>
@@ -420,7 +566,13 @@ export function ArrivalsBoard({
             : "Puede que el servicio haya terminado por hoy. Consulta el horario de cada línea."}
         </Empty>
         {/* Everything has finished: the title says so; only the next day's first buses remain. */}
-        {allDone ? firstRow && <div className="mt-2 px-1 text-[12.5px] text-ink-2">{firstRow}</div> : finishedNote}
+        {allDone
+          ? firstRow && (
+              <div className="mt-2 px-1 text-[12.5px] text-ink-2">
+                {firstRow}
+              </div>
+            )
+          : finishedNote}
         {stop && alternatives && <Alternatives stop={stop} />}
       </>
     );
@@ -434,13 +586,32 @@ export function ArrivalsBoard({
         {groups.map((g) => {
           const line = lineById.get(g.lineId);
           const parts: { text: string; tone: string }[] = [];
-          const last = lastFor(line, g.direction, stop, tables, g.items, nowMin);
-          if (last && last.at - nowMin <= LAST_WARN_MIN && last.at >= nowMin - 3) {
+          const last = lastFor(
+            line,
+            g.direction,
+            stop,
+            tables,
+            g.items,
+            nowMin,
+          );
+          if (
+            last &&
+            last.at - nowMin <= LAST_WARN_MIN &&
+            last.at >= nowMin - 3
+          ) {
             // Is one of the buses on screen the last one? Learnt times match to the minute.
             const tol = last.learnt ? 2 : 6;
-            const shown = g.items.slice(0, 2).map((a) => localMinutes(a.scheduledAt, nowMin, toLocal));
-            const latest = Math.max(...g.items.map((a) => localMinutes(a.scheduledAt, nowMin, toLocal)));
-            const match = shown.findIndex((m) => Math.abs(m - last.at) <= tol && m >= latest - tol);
+            const shown = g.items
+              .slice(0, 2)
+              .map((a) => localMinutes(a.scheduledAt, nowMin, toLocal));
+            const latest = Math.max(
+              ...g.items.map((a) =>
+                localMinutes(a.scheduledAt, nowMin, toLocal),
+              ),
+            );
+            const match = shown.findIndex(
+              (m) => Math.abs(m - last.at) <= tol && m >= latest - tol,
+            );
             const when = displayClock(minutesToClock(last.at));
             const text =
               match === 0
@@ -450,12 +621,20 @@ export function ArrivalsBoard({
                   : `Último: ${last.learnt ? "" : "≈ "}${when}`;
             parts.push({ text, tone: "font-semibold text-amber" });
           }
-          const advice = advise !== null ? catchFor(g.items, advise, now) : null;
+          const advice =
+            advise !== null ? catchFor(g.items, advise, now) : null;
           if (advice) parts.push(advice);
           return (
-            <li key={g.key} className="flex min-h-[56px] items-center gap-3 px-3.5 py-2.5">
+            <li
+              key={g.key}
+              className="flex min-h-[56px] items-center gap-3 px-3.5 py-2.5"
+            >
               {line ? (
-                <Link href={lineHref(line.id)} aria-label={`Línea ${line.code}`} className="shrink-0">
+                <Link
+                  href={lineHref(line.id)}
+                  aria-label={`Línea ${line.code}`}
+                  className="shrink-0"
+                >
                   <LineBadge line={line} size={15} />
                 </Link>
               ) : (
@@ -469,7 +648,10 @@ export function ArrivalsBoard({
               </span>
               <span className="flex shrink-0 items-baseline gap-3.5">
                 {g.items.slice(0, 2).map((a, i) => (
-                  <span key={`${a.expectedAt}-${i}`} className={i === 1 ? "min-w-[26px] text-right" : ""}>
+                  <span
+                    key={`${a.expectedAt}-${i}`}
+                    className={i === 1 ? "min-w-[26px] text-right" : ""}
+                  >
                     <Minutes a={a} now={now} lead={i === 0} />
                   </span>
                 ))}
@@ -480,11 +662,15 @@ export function ArrivalsBoard({
       </ul>
       {finishedNote}
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 text-[12px] text-ink-2">
-        {legend && <span>Minutos: autobús localizado. Hora: según horario.</span>}
+        {legend && (
+          <span>Minutos: autobús localizado. Hora: según horario.</span>
+        )}
         <Updated iso={res.data?.fetchedAt ?? null} now={now} />
       </div>
       {res.stale && (
-        <p className="mt-2 text-[12px] text-amber">El servicio municipal no responde; se muestran los últimos datos.</p>
+        <p className="mt-2 text-[12px] text-amber">
+          El servicio municipal no responde; se muestran los últimos datos.
+        </p>
       )}
     </div>
   );

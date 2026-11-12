@@ -1,6 +1,7 @@
 // Roboto for Android and other systems. Served from this site and only downloaded where the
 // system font is not San Francisco (see --font-sans in globals.css).
 import "@fontsource-variable/roboto";
+import { ServiceWorker } from "@/components/service-worker";
 // Brand face, used only by the wordmark and the about page title.
 import "@fontsource-variable/geist";
 import type { Metadata, Viewport } from "next";
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="es">
       <body>
+        <ServiceWorker />
         <TransitProvider>
           <AppShell>{children}</AppShell>
         </TransitProvider>
