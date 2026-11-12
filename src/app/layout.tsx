@@ -1,0 +1,38 @@
+// Roboto for Android and other systems. Served from this site and only downloaded where the
+// system font is not San Francisco (see --font-sans in globals.css).
+import "@fontsource-variable/roboto";
+import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
+import { AppShell } from "@/components/app-shell";
+import { TransitProvider } from "@/components/transit-context";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: { default: "Logroño Bus", template: "%s · Logroño Bus" },
+  description: "Autobuses urbanos de Logroño en tiempo real: mapa, líneas, paradas y próximas llegadas.",
+  applicationName: "Logroño Bus",
+  // Installed on the home screen it opens full screen, like a native app.
+  appleWebApp: { capable: true, title: "Logroño Bus", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  // The keyboard shrinks the layout instead of covering the search results.
+  interactiveWidget: "resizes-content",
+  themeColor: "#e9ebe6",
+};
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="es">
+      <body>
+        <TransitProvider>
+          <AppShell>{children}</AppShell>
+        </TransitProvider>
+      </body>
+    </html>
+  );
+}

@@ -1,0 +1,321 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { type ReactNode, useEffect, useRef } from "react";
+import { BottomSheet } from "./bottom-sheet";
+import { sheet } from "./sheet-store";
+import { useTransit } from "./transit-context";
+import { DemoBanner, StatusPill } from "./ui";
+import { mapActions, setQuery, useQuery } from "./ui-store";
+import { VehiclePanel } from "./vehicle-panel";
+
+const MapView = dynamic(() => import("./map-view").then((m) => m.MapView), {
+  ssr: false,
+  loading: () => <div className="absolute inset-0 animate-pulse bg-rule/40" aria-label="Cargando mapa" />,
+});
+
+const ICONS = {
+  map: "M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14",
+  lines: "M5 7h14M5 12h14M5 17h9",
+  stops: "M12 21s-6-5.5-6-11a6 6 0 1112 0c0 5.5-6 11-6 11zm0-8.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z",
+  route: "M6 19a2 2 0 100-4 2 2 0 000 4zM18 9a2 2 0 100-4 2 2 0 000 4zM6 15V9a3 3 0 013-3h7M18 9v6a3 3 0 01-3 3H8",
+};
+
+const NAV = [
+  { href: "/", label: "Mapa", icon: ICONS.map },
+  { href: "/lineas", label: "Líneas", icon: ICONS.lines },
+  { href: "/paradas", label: "Paradas", icon: ICONS.stops },
+  { href: "/planificar", label: "Ruta", icon: ICONS.route },
+] as const;
+
+function isActive(pathname: string, href: string) {
+  return href === "/" ? pathname === "/" : pathname.startsWith(href);
+}
+
+function Icon({ d, size = 22, width = 1.8 }: { d: string; size?: number; width?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <path d={d} fill="none" stroke="currentColor" strokeWidth={width} strokeLinejoin="round" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function Wordmark() {
+  return (
+    <Link href="/" className="flex min-h-[40px] items-center gap-2" aria-label="Logroño Bus, inicio">
+      <svg width="32" height="32" viewBox="0 0 512 512" className="shrink-0 rounded-[9px]" aria-hidden>
+        <rect width="512" height="512" fill="var(--wine)" />
+        <path d="M176 136V336H312" fill="none" stroke="#fff" strokeWidth="56" strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx="176" cy="136" r="16" fill="var(--wine)" />
+        <circle cx="348" cy="336" r="46" fill="#fff" />
+        <circle cx="348" cy="336" r="20" fill="var(--wine)" />
+      </svg>
+      <span className="text-[17px] font-semibold tracking-[-0.02em]">Logroño Bus</span>
+    </Link>
+  );
+}
+
+function LiveStatus() {
+  const { vehiclesState, tick, mode, vehicles } = useTransit();
+  if (mode === "demo") return null;
+  const count = vehicles.filter((v) => v.state === "live").length;
+  return (
+    <div className="flex items-center gap-2">
+      <StatusPill state={vehiclesState} tick={tick} />
+      {vehiclesState === "live" && <span className="tnum text-[12px] text-ink-3">{count} autobuses</span>}
+    </div>
+  );
+}
+
+/** The live chip under the floating search: one line, one meaning. */
+function LiveChip() {
+  const { vehiclesState, tick, mode, vehicles } = useTransit();
+  if (mode === "demo") return null;
+  const count = vehicles.filter((v) => v.state === "live").length;
+  const copy = {
+    live: `En directo, ${count} autobuses`,
+    stale: "Posiciones sin actualizar",
+    unavailable: "Posiciones no disponibles",
+    scheduled: "Según horario",
+  }[vehiclesState];
+  return (
+    <div
+      role="status"
+      className={`glass tnum pointer-events-auto mx-auto flex h-[30px] w-max items-center gap-2 rounded-full px-3 text-[13px] font-medium ${
+        vehiclesState === "live" ? "text-ink" : "text-amber"
+      }`}
+    >
+      {vehiclesState === "live" ? (
+        <span key={tick} className="live-dot" data-tick={tick ? "true" : "false"} aria-hidden />
+      ) : (
+        <span className="h-[2px] w-2.5 bg-current" aria-hidden />
+      )}
+      {copy}
+    </div>
+  );
+}
+
+const roundButton =
+  "glass pointer-events-auto grid h-[50px] w-[50px] shrink-0 place-items-center rounded-full text-ink active:scale-95 transition-transform";
+
+/** Mobile top: search + locate on browse screens, back + favourite on detail screens. */
+function TopBar() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const q = useQuery();
+  const { stopById, lineById, favourites, toggleFavouriteStop, toggleFavouriteLine, selectVehicle } = useTransit();
+  const stopMatch = pathname.match(/^\/paradas\/([^/]+)/);
+  const lineMatch = pathname.match(/^\/lineas\/([^/]+)/);
+
+  if (stopMatch || lineMatch) {
+    const id = decodeURIComponent((stopMatch ?? lineMatch)![1]);
+    const stop = stopMatch ? stopById.get(id) : undefined;
+    const line = lineMatch ? lineById.get(id) : undefined;
+    const fav = stop ? favourites.stops.includes(stop.id) : line ? favourites.lines.includes(line.id) : false;
+    const name = stop ? `la parada ${stop.name}` : line ? `la línea ${line.code}` : "";
+    return (
+      <div className="flex items-center justify-between">
+        <button
+          type="button"
+          onClick={() => (window.history.length > 1 ? router.back() : router.push(stopMatch ? "/paradas" : "/lineas"))}
+          aria-label="Volver"
+          className={roundButton}
+        >
+          <Icon d="M15 5l-7 7 7 7" size={20} width={2.2} />
+        </button>
+        {(stop || line) && (
+          <button
+            type="button"
+            aria-pressed={fav}
+            aria-label={fav ? `Quitar ${name} de favoritos` : `Guardar ${name} en favoritos`}
+            onClick={() => (stop ? toggleFavouriteStop(stop.id) : line && toggleFavouriteLine(line.id))}
+            className={roundButton}
+          >
+            <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden>
+              <path
+                d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8L3.5 9.7l5.9-.8z"
+                fill={fav ? "var(--wine)" : "none"}
+                stroke={fav ? "var(--wine)" : "currentColor"}
+                strokeWidth="1.7"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center gap-2.5">
+        <label className="glass pointer-events-auto flex h-[50px] min-w-0 flex-1 items-center gap-2.5 rounded-full pl-[18px] pr-2 focus-within:ring-2 focus-within:ring-ink/70">
+          <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden className="shrink-0">
+            <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.9" />
+            <path d="M16 16l4.5 4.5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+          </svg>
+          <span className="sr-only">Buscar parada o línea</span>
+          <input
+            type="search"
+            value={q}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              if (pathname !== "/" && pathname !== "/paradas") router.push("/");
+            }}
+            onFocus={() => {
+              selectVehicle(null);
+              sheet.request("full");
+            }}
+            placeholder="Parada o línea"
+            autoComplete="off"
+            enterKeyHint="search"
+            // 17px: iOS never zooms a field at 16px or more.
+            className="h-full min-w-0 flex-1 bg-transparent text-[17px] text-ink outline-none placeholder:text-ink-2 focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden"
+          />
+          {q && (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              aria-label="Borrar búsqueda"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink-2"
+            >
+              <Icon d="M7 7l10 10M17 7L7 17" size={16} width={2} />
+            </button>
+          )}
+        </label>
+        <button type="button" onClick={() => mapActions.locate()} aria-label="Mi ubicación" className={roundButton}>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden>
+            <path d="M20 4L4 11l7 2 2 7z" fill="currentColor" />
+          </svg>
+        </button>
+      </div>
+      <LiveChip />
+    </div>
+  );
+}
+
+/** iOS 26 tab bar: a glass capsule for the three places, route planning split out as a circle. */
+function TabBar({ innerRef }: { innerRef: React.RefObject<HTMLElement | null> }) {
+  const pathname = usePathname();
+  const [route, ...places] = [NAV[3], NAV[0], NAV[1], NAV[2]];
+  const routeActive = isActive(pathname, route.href);
+  return (
+    <nav
+      ref={innerRef}
+      aria-label="Principal"
+      className="absolute inset-x-4 z-20 flex items-center gap-2.5 md:hidden"
+      style={{ bottom: "max(var(--tab-gap), calc(env(safe-area-inset-bottom) + 8px))" }}
+    >
+      <ul className="glass grid h-[var(--tab-h)] flex-1 grid-cols-3 gap-1 rounded-full p-1">
+        {places.map((item) => {
+          const active = isActive(pathname, item.href);
+          return (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={`flex h-full flex-col items-center justify-center gap-0.5 rounded-full text-[11px] transition-colors ${
+                  active ? "bg-wine/12 font-semibold text-wine" : "font-medium text-ink active:bg-white/50"
+                }`}
+              >
+                <Icon d={item.icon} />
+                {item.label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+      <Link
+        href={route.href}
+        aria-label="Planificar ruta"
+        aria-current={routeActive ? "page" : undefined}
+        className={`glass grid h-[var(--tab-h)] w-[var(--tab-h)] shrink-0 place-items-center rounded-full ${
+          routeActive ? "text-wine" : "text-ink"
+        }`}
+      >
+        <Icon d={route.icon} size={24} />
+      </Link>
+    </nav>
+  );
+}
+
+export function AppShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const { mode, referenceTime, selectedVehicleId, selectVehicle } = useTransit();
+  const navRef = useRef<HTMLElement>(null);
+
+  // A new screen starts with the sheet at mid height and no bus selected.
+  useEffect(() => {
+    sheet.request("half");
+    selectVehicle(null);
+  }, [pathname, selectVehicle]);
+
+  // A tapped bus opens its card at mid height.
+  useEffect(() => {
+    if (selectedVehicleId) sheet.request("half");
+  }, [selectedVehicleId]);
+
+  return (
+    <div className="flex h-dvh flex-col">
+      {mode === "demo" && <DemoBanner referenceTime={referenceTime} />}
+      <div className="relative flex min-h-0 flex-1">
+        {/* Desktop sidebar (on the roadmap: it will take the glass language after mobile) */}
+        <aside className="relative z-10 hidden w-[var(--sidebar)] shrink-0 flex-col border-r border-rule bg-paper-raised md:flex">
+          <header className="flex items-center justify-between px-5 pb-3 pt-4">
+            <Wordmark />
+            <LiveStatus />
+          </header>
+          <nav aria-label="Principal" className="px-3">
+            <ul className="flex gap-1">
+              {NAV.map((item) => {
+                const active = isActive(pathname, item.href);
+                return (
+                  <li key={item.href} className="flex-1">
+                    <Link
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      className={`flex items-center justify-center gap-1.5 rounded-[var(--radius-s)] px-2 py-2 text-[14px] font-medium ${
+                        active ? "bg-ink text-white" : "text-ink-2 hover:bg-white/60"
+                      }`}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+          <div className="scroll-thin min-h-0 flex-1 overflow-y-auto px-5 pb-6 pt-5">{children}</div>
+          <footer className="flex gap-4 border-t border-rule px-5 py-2.5 text-[12px] text-ink-3">
+            <Link href="/avisos" className="hover:text-ink">
+              Avisos del servicio
+            </Link>
+            <Link href="/acerca" className="hover:text-ink">
+              Sobre los datos
+            </Link>
+          </footer>
+        </aside>
+
+        {/* Map */}
+        <main className="relative min-w-0 flex-1">
+          <MapView />
+          <div className="pointer-events-none absolute inset-x-4 top-0 z-10 md:hidden" style={{ paddingTop: "var(--top-inset)" }}>
+            <TopBar />
+          </div>
+          {/* Selected bus: floating card on desktop */}
+          {selectedVehicleId && (
+            <div className="pointer-events-none absolute bottom-6 left-6 hidden md:block">
+              <VehiclePanel />
+            </div>
+          )}
+        </main>
+
+        {/* Mobile: floating glass sheet over the floating tab bar */}
+        <BottomSheet navRef={navRef}>{selectedVehicleId ? <VehiclePanel /> : children}</BottomSheet>
+        <TabBar innerRef={navRef} />
+      </div>
+    </div>
+  );
+}

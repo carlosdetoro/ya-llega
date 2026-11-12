@@ -1,93 +1,123 @@
-# LogroBus
+# Logroño Bus
 
+Autobuses urbanos de Logroño en tiempo real: mapa con la posición de cada autobús, recorridos reales de las 13 líneas, paradas con próximas llegadas y horarios del día. App no oficial.
 
+## Arrancar
 
-## Getting started
+Requisitos: Node 20 o superior.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin https://gitlab.com/carlosdetoro/logrobus.git
-git branch -M main
-git push -uf origin main
+```bash
+npm install
+npm run dev          # http://localhost:3000, datos en directo
+DATA_MODE=demo npm run dev   # respuestas reales grabadas, con etiqueta DEMO
+npm run build && npm start   # producción
 ```
 
-## Integrate with your tools
+Copia `.env.example` a `.env.local` para fijar el modo o el User-Agent con el que te identificas ante el servicio municipal.
 
-* [Set up project integrations](https://gitlab.com/carlosdetoro/logrobus/-/settings/integrations)
+## Despliegue
 
-## Collaborate with your team
+Pensado para Vercel: importa el repositorio y despliega. Sin variables, arranca en modo en directo. Las rutas `/api/*` se ejecutan en el servidor y cachean al origen; las cabeceras `s-maxage` permiten además caché en la CDN.
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+## Datos
 
-## Test and Deploy
+Origen: la API JSON que usa la web oficial `transporteurbano.logrono.es/api/` (Indra para el Ayuntamiento). Es pública, sin autenticación y con CORS abierto, pero **no está documentada ni tiene licencia publicada**. Antes de lanzarla en abierto conviene pedir permiso al Ayuntamiento.
 
-Use the built-in continuous integration in GitLab.
+| Endpoint | Uso | Caché del servidor |
+| --- | --- | --- |
+| `linesDiscovery/lines` | Líneas, colores, paradas por sentido y geometría (`onwardShape`) | 6 h |
+| `linesDiscovery/stops` | Paradas con coordenadas | 6 h |
+| `vehicleMonitoring/all` | Posición de todos los autobuses | 10 s |
+| `estimatedTimetable/byStop/{id}?lines=…` | Próximas llegadas | 15 s |
+| `productionTimetable/byLine/{id}` | Salidas del día y frecuencias | 1 petición por línea y día |
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+Reglas de confianza (en `src/lib/providers/normalize.ts`):
 
-***
+- Posición con más de 2 min: **sin actualizar** (STALE). Con más de 30 min o línea desconocida: descartada. La API mantiene autobuses fantasma con meses de antigüedad.
+- Llegada con autobús asignado: **en directo**. Sin autobús: **según horario**. `predictionInaccurate` se muestra con ≈.
+- El sentido de una llegada se deduce por la posición de la parada en el recorrido; si hay duda, se dice «sentido desconocido».
+- Ida = lista `asc` de la API, Vuelta = `desc` (comprobado con las posiciones en vivo).
+- Los campos `nextStop*ArrivalTime` de las posiciones vienen en hora de Logroño etiquetada como UTC; se corrigen (`madridWallClockToIso`, probado también en los cambios de hora).
+- Un autobús a más de 150 m de su recorrido se marca como fuera de recorrido (desvío o cocheras) y no se le estima llegada.
 
-# Editing this README
+### Prueba de campo (1 nov 2026)
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+Siguiendo 5 autobuses hasta que pasaban por su próxima parada:
 
-## Suggestions for a good README
+| Fuente | Error frente a la realidad |
+| --- | --- |
+| Hora de llegada en la posición del autobús (corregida) | entre −30 y +25 s |
+| Lista de llegadas de la parada | omitía el autobús inminente en 4 de 5 casos (mostraba el siguiente, a 20–30 min) |
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+Por eso las llegadas de cada parada se completan con los autobuses que el mapa ve acercarse (`mergeApproachingVehicles`), sin peticiones extra: comparten la caché de posiciones.
 
-## Name
-Choose a self-explaining name for your project.
+Posiciones ese día: antigüedad de 2 a 6 s; distancia al recorrido, mediana 3 m y p90 11 m.
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+### Avance entre lecturas (2 nov 2026, hora punta, 44 autobuses)
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+Cada autobús avanza por su recorrido a la velocidad medida entre sus dos últimas lecturas, con tope en la siguiente parada del trazado y 20 s como máximo (`src/lib/motion.ts`). Distancia entre el autobús dibujado y su posición real en la lectura siguiente:
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+| Método | Mediana | p90 |
+| --- | --- | --- |
+| Última lectura, sin estimar | 34 m | 98 m |
+| Avance estimado (el que se usa) | 22 m | 63 m |
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+Se probaron y descartaron: velocidad suavizada, velocidad derivada de la hora de llegada y tope en la «próxima parada» del servicio (ese dato va con retraso respecto a la posición; con él la estimación no mejoraba nada). En uno de cada cinco casos el estimado queda algo peor (sobre todo al frenar ante un semáforo). No se aplica en modo demo ni con movimiento reducido.
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+## Arquitectura
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+```
+src/
+  lib/
+    domain.ts              modelo interno (BusLine, BusStop, BusVehicle, StopArrival…)
+    providers/
+      types.ts             interfaz TransitProvider
+      normalize.ts         API municipal → modelo interno
+      logrono.ts           proveedor en directo
+      demo.ts              proveedor demo (src/data/demo, respuestas reales grabadas)
+    server.ts              selección de proveedor, caché con single-flight y stale-if-error
+    colour.ts              colores oficiales + variante accesible para texto
+    service.ts             estado de la línea (en servicio, terminado…)
+  app/
+    api/…                  rutas propias que cachean al origen
+    page.tsx               mapa: búsqueda, favoritas, cerca de ti, leyenda
+    lineas/, paradas/      listados y detalle
+    planificar/, avisos/   estados vacíos honestos (ver pendientes)
+  components/
+    transit-context.tsx    red, posiciones (cada 10 s, pausa con la pestaña oculta), favoritos
+    map-view.tsx           MapLibre + teselas OpenFreeMap
+```
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+Un origen nuevo (por ejemplo GTFS-RT si el Ayuntamiento lo publica tras la nueva concesión de 2027) es otro `TransitProvider`; la interfaz no cambia.
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+## Móvil
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+- Hoja inferior con tres alturas (asomada, media, completa): se arrastra, se toca o se mueve con las flechas. Tocar el mapa la baja; buscar la sube; tocar un autobús la deja a media altura.
+- El mapa encuadra líneas y paradas en la parte que queda visible sobre la hoja.
+- Sin botones +/− ni rotación en móvil: se usa el pellizco.
+- Objetivos táctiles de 44 px o más, búsqueda a 16 px (iOS no hace zoom), márgenes seguros para el notch.
+- La red se guarda en el dispositivo (7 días) y el mapa aparece al instante en la siguiente visita; las posiciones se piden solo con la app visible.
+- Instalable en la pantalla de inicio (manifiesto, iconos, modo pantalla completa en iOS).
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+## Diseño
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+Ruta A, «Cristal», elegida entre tres exploraciones (lienzo de diseño «Logroño Bus · Rutas de diseño móvil»). En el móvil todo flota sobre el mapa en un material de cristal claro, al estilo de Liquid Glass en iOS 26:
 
-## License
-For open source projects, say how it is licensed.
+- Buscador en cápsula y botón de ubicación arriba; debajo, el estado en directo.
+- Hoja inferior separada de los bordes (radio 34 px), con tres alturas.
+- Barra de pestañas en cápsula (Mapa, Líneas, Paradas) con «Ruta» como círculo aparte.
+- En las fichas, volver y favorito flotan sobre el mapa.
+- Autobuses como cápsulas del color oficial con borde de cristal; los búho llevan un anillo oscuro.
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+Tokens en `src/app/globals.css` (`--glass`, `--glass-strong`, `--glass-blur`, utilidades `glass` y `glass-strong`). Sin `backdrop-filter`, o con «reducir transparencia», el cristal pasa a ser opaco.
+
+Tipografía: San Francisco en dispositivos Apple (solo puede usarse como fuente del sistema, no se descarga), Roboto en Android (la del sistema) y Roboto servida desde la propia web en el resto (`@fontsource-variable/roboto`, que solo se descarga donde hace falta). Cifras tabulares en tiempos y números. Acento vino `#7B1E3A`, reservado para «en directo» y la selección.
+
+## Pendiente
+
+**Prioridad actual: la versión móvil.** Se está rediseñando con un lenguaje visual nuevo (materiales tipo glass de iOS).
+
+- **Versión de escritorio**: aparcada hasta cerrar el rediseño móvil. Funciona hoy, pero heredará el nuevo lenguaje visual cuando esté definido (barra lateral, ficha flotante, atajos de teclado).
+- **Planificador de rutas**: necesita el horario completo; la API solo da el del día por línea. Opción: construir un GTFS propio cada noche y usar un motor como OpenTripPlanner o un RAPTOR en TypeScript.
+- **Avisos**: no hay fuente legible; la página lo dice en vez de inventar.
+- Tema oscuro, inglés, funcionamiento sin conexión con service worker.

@@ -1,0 +1,273 @@
+@import "tailwindcss";
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+/*
+ * Logroño Bus tokens · route A "Cristal".
+ * Everything floats over the map in a light glass material (iOS 26 Liquid Glass): search, sheet and
+ * tab bar. Ink is charcoal; the single accent is a Rioja wine red, reserved for "live" and for
+ * selection. Line colours come from the operator, untouched on fills.
+ */
+:root {
+  --paper: #eef0ec;
+  --paper-raised: #f8f9f6;
+  --surface: #ffffff;
+  --rule: #d6d9d3;
+  --rule-strong: #b9bdb6;
+  --ink: #1c2023;
+  --ink-2: #4a5056;
+  --ink-3: #6b7177;
+  --wine: #7b1e3a;
+  --wine-soft: #f3e4e8;
+  --amber: #8a5a00;
+  --amber-soft: #f6ecd6;
+  --focus: #1f5fbf;
+
+  --radius-s: 6px;
+  --radius-m: 12px;
+  --radius-l: 20px;
+
+  --sidebar: 400px;
+
+  /* Glass */
+  --glass: rgba(250, 251, 249, 0.5);
+  --glass-strong: rgba(250, 251, 249, 0.66);
+  --glass-edge: rgba(255, 255, 255, 0.72);
+  --glass-blur: 22px;
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 10px 30px rgba(20, 24, 27, 0.15);
+
+  /* Floating mobile chrome */
+  --tab-h: 62px;
+  --tab-gap: 30px;
+  --tab-total: calc(var(--tab-h) + max(var(--tab-gap), env(safe-area-inset-bottom) + 8px));
+  --top-inset: calc(env(safe-area-inset-top) + 12px);
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-raised: var(--paper-raised);
+  --color-surface: var(--surface);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-wine: var(--wine);
+  --color-wine-soft: var(--wine-soft);
+  --color-amber: var(--amber);
+  --color-amber-soft: var(--amber-soft);
+  /*
+   * San Francisco on Apple devices (it can only be used as the system font, never downloaded),
+   * Roboto on Android (its system font) and, served from this site, everywhere else.
+   */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Roboto, "Roboto Variable",
+    "Helvetica Neue", Arial, sans-serif;
+}
+
+html,
+body {
+  height: 100%;
+  /* A full-screen map app: no page bounce, no pull-to-refresh fighting the map or the sheet. */
+  overscroll-behavior: none;
+}
+
+body {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Glass material ---------- */
+/* Tailwind utilities, so they also work with variants (md:glass-strong). */
+@utility glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+}
+@utility glass-strong {
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+}
+/* Without backdrop blur (older Android browsers, reduced transparency) glass turns solid. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .glass-strong {
+    background: rgba(248, 249, 246, 0.96);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-strong {
+    background: rgba(248, 249, 246, 0.97);
+  }
+}
+
+/* Rows that sit on glass: a lighter frosted plate, no hard border. */
+.list-card {
+  border-radius: 16px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.58);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+}
+.list-card > li + li {
+  border-top: 1px solid rgba(28, 32, 35, 0.07);
+}
+
+/* Times, counts and stop numbers always align in columns. */
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* In the base layer, so a component can replace it with its own focus style (the search pill). */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- Line badge: the identity of the system ---------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.1em;
+  height: 1.65em;
+  padding: 0 0.42em;
+  border-radius: 0.38em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+}
+/* Night lines (búhos) are pill-shaped, so the difference does not rest on colour. */
+.badge[data-night="true"] {
+  border-radius: 999px;
+}
+
+/* ---------- Map vehicle marker ---------- */
+.bus-marker {
+  /* MapLibre positions the marker with position + transform: never override either here. */
+  cursor: pointer;
+}
+.bus-marker .badge {
+  font-size: 13px;
+  border-radius: 999px;
+  padding: 0 0.6em;
+  height: 24px;
+  transition: transform 160ms ease;
+  box-shadow:
+    0 0 0 2.5px rgba(255, 255, 255, 0.88),
+    0 3px 10px rgba(0, 0, 0, 0.25);
+}
+.bus-marker .badge[data-night="true"] {
+  box-shadow:
+    0 0 0 2.5px rgba(255, 255, 255, 0.88),
+    0 0 0 4px var(--ink),
+    0 3px 10px rgba(0, 0, 0, 0.25);
+}
+.bus-marker .heading {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.bus-marker .heading::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: -24px;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-bottom: 7px solid var(--ink);
+}
+/* MapLibre writes `opacity` inline on the marker itself, so dimming goes on the children. */
+.bus-marker[data-stale="true"] > * {
+  opacity: 0.55;
+}
+.bus-marker[data-stale="true"] .badge {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 3.5px var(--ink-3);
+}
+.bus-marker[data-selected="true"] {
+  z-index: 5;
+}
+.bus-marker[data-selected="true"] .badge {
+  transform: scale(1.25);
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--wine);
+}
+.bus-marker[data-dimmed="true"] > * {
+  opacity: 0.3;
+}
+
+/* The live dot pulses once per data refresh, never continuously. */
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--wine);
+  display: inline-block;
+}
+.live-dot[data-tick="true"] {
+  animation: tick 900ms ease-out;
+}
+@keyframes tick {
+  0% {
+    box-shadow: 0 0 0 0 rgb(123 30 58 / 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 9px rgb(123 30 58 / 0);
+  }
+}
+
+.maplibregl-ctrl-group {
+  border-radius: var(--radius-m) !important;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.18) !important;
+}
+@media (max-width: 767px) {
+  /* The floating glass button replaces MapLibre's own; only the map credit stays, under the status. */
+  .maplibregl-ctrl-top-right {
+    top: calc(env(safe-area-inset-top) + 108px);
+  }
+  .maplibregl-ctrl-top-right .maplibregl-ctrl-group {
+    display: none;
+  }
+  html[data-sheet="full"] .maplibregl-ctrl-top-right {
+    visibility: hidden;
+  }
+}
+.maplibregl-ctrl-attrib {
+  font-size: 11px;
+}
+
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule-strong) transparent;
+}

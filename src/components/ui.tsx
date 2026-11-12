@@ -1,0 +1,149 @@
+"use client";
+
+import Link from "next/link";
+import type { ReactNode } from "react";
+import type { BusLine, DataState } from "@/lib/domain";
+import { ago } from "@/lib/time";
+
+export function LineBadge({ line, size = 14 }: { line: BusLine; size?: number }) {
+  return (
+    <span
+      className="badge"
+      data-night={line.isNight}
+      style={{ background: line.colour.fill, color: line.colour.onFill, fontSize: size }}
+      aria-label={`Línea ${line.code}`}
+    >
+      {line.code}
+    </span>
+  );
+}
+
+const STATE_COPY: Record<DataState, string> = {
+  live: "En directo",
+  scheduled: "Programado",
+  stale: "Sin actualizar",
+  unavailable: "No disponible",
+};
+
+/**
+ * The one indicator that says how much to trust what is on screen. Shape and words carry the
+ * meaning as well as colour: a filled dot for live, a ring for scheduled, a dash for stale.
+ */
+export function StatusPill({ state, tick }: { state: DataState; tick?: number }) {
+  const tone = {
+    live: "bg-wine-soft text-wine",
+    scheduled: "bg-paper text-ink-2 ring-1 ring-rule-strong",
+    stale: "bg-amber-soft text-amber",
+    unavailable: "bg-paper text-ink-3 ring-1 ring-rule",
+  }[state];
+  return (
+    <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[12px] font-medium ${tone}`}>
+      {state === "live" && <span key={tick} className="live-dot" data-tick={tick ? "true" : "false"} aria-hidden />}
+      {state === "scheduled" && <span className="h-2 w-2 rounded-full ring-[1.5px] ring-current" aria-hidden />}
+      {state === "stale" && <span className="h-[2px] w-2.5 bg-current" aria-hidden />}
+      {STATE_COPY[state]}
+    </span>
+  );
+}
+
+export function DemoTag() {
+  return (
+    <span className="rounded bg-amber px-1.5 py-px text-[11px] font-bold tracking-wide text-white">DEMO</span>
+  );
+}
+
+export function DemoBanner({ referenceTime }: { referenceTime: string | null }) {
+  const when = referenceTime
+    ? new Date(referenceTime).toLocaleString("es-ES", {
+        timeZone: "Europe/Madrid",
+        day: "numeric",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : "";
+  return (
+    <div role="status" className="flex items-center gap-2 bg-amber-soft px-4 py-2 text-[13px] text-amber">
+      <strong className="rounded bg-amber px-1.5 py-px text-[11px] font-bold tracking-wide text-white">DEMO</strong>
+      <span>Datos reales grabados el {when}. Nada se mueve ni es en directo.</span>
+    </div>
+  );
+}
+
+export function Updated({ iso, now }: { iso: string | null; now: number }) {
+  if (!iso) return null;
+  return <span className="tnum text-[12px] text-ink-3">Actualizado {ago(iso, now)}</span>;
+}
+
+export function SectionTitle({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
+  return (
+    <div className="mb-2 mt-6 flex items-baseline justify-between gap-3 px-1 first:mt-0">
+      <h2 className="text-[15px] font-semibold text-ink">{children}</h2>
+      {aside}
+    </div>
+  );
+}
+
+export function Empty({ title, children }: { title: string; children?: ReactNode }) {
+  return (
+    <div className="rounded-[var(--radius-m)] border border-dashed border-rule-strong px-4 py-5 text-[14px]">
+      <p className="font-medium text-ink">{title}</p>
+      {children && <div className="mt-1 text-ink-2">{children}</div>}
+    </div>
+  );
+}
+
+export function ErrorNote({ children, onRetry }: { children: ReactNode; onRetry?: () => void }) {
+  return (
+    <div role="alert" className="rounded-[var(--radius-m)] bg-amber-soft px-4 py-3 text-[14px] text-amber">
+      {children}
+      {onRetry && (
+        <button onClick={onRetry} className="ml-2 font-semibold underline underline-offset-2">
+          Reintentar
+        </button>
+      )}
+    </div>
+  );
+}
+
+export function Skeleton({ rows = 4 }: { rows?: number }) {
+  return (
+    <div className="space-y-2" aria-busy="true" aria-label="Cargando">
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} className="h-11 animate-pulse rounded-[var(--radius-s)] bg-rule/50" />
+      ))}
+    </div>
+  );
+}
+
+export function FavouriteButton({ active, onClick, label }: { active: boolean; onClick: () => void; label: string }) {
+  return (
+    <button
+      onClick={onClick}
+      aria-pressed={active}
+      aria-label={active ? `Quitar ${label} de favoritos` : `Guardar ${label} en favoritos`}
+      className="-mr-2 grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink-2 hover:bg-white/60 active:bg-white/60"
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden>
+        <path
+          d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8L3.5 9.7l5.9-.8z"
+          fill={active ? "var(--wine)" : "none"}
+          stroke={active ? "var(--wine)" : "currentColor"}
+          strokeWidth="1.6"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </button>
+  );
+}
+
+export function BackLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link href={href} className="-ml-1 mb-1 inline-flex min-h-[44px] items-center gap-1 px-1 text-[14px] text-ink-2 hover:text-ink md:mb-2 md:min-h-0 md:text-[13px]">
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden>
+        <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      </svg>
+      {children}
+    </Link>
+  );
+}
