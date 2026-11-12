@@ -125,15 +125,8 @@ function TopBar() {
     const fav = stop ? favourites.stops.includes(stop.id) : line ? favourites.lines.includes(line.id) : false;
     const name = stop ? `la parada ${stop.name}` : line ? `la línea ${line.code}` : "";
     return (
-      <div className="flex items-center justify-between">
-        <button
-          type="button"
-          onClick={() => (window.history.length > 1 ? router.back() : router.push(detail.kind === "stop" ? "/paradas" : "/lineas"))}
-          aria-label="Volver"
-          className={roundButton}
-        >
-          <Icon d="M15 5l-7 7 7 7" size={20} width={2.2} />
-        </button>
+      // Leaving a card is the sheet's X (or a swipe down); no second "back" with another destination.
+      <div className="flex items-center justify-end">
         {(stop || line) && (
           <button
             type="button"

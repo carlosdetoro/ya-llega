@@ -117,7 +117,7 @@ El mapa base se calma para que las líneas manden (`refineBaseMap` en `map-view.
 
 | Componente | Archivo | Regla |
 | --- | --- | --- |
-| Barra superior | `app-shell.tsx` · `TopBar` | Explorar: Trazo, buscador, ubicación. Ficha: volver, favorito |
+| Barra superior | `app-shell.tsx` · `TopBar` | Explorar: Trazo, buscador, ubicación. Ficha: solo favorito (se sale con la X de la hoja) |
 | Estado en directo | `app-shell.tsx` · `LiveChip` | Punto lima con borde; late una vez por actualización |
 | Hoja | `bottom-sheet.tsx` | 3 alturas: 148 px, media, completa. Con `onClose`: X y cerrar deslizando |
 | Pestañas | `app-shell.tsx` · `TabBar` | Cápsula Mapa / Líneas / Paradas + «Favoritas» (estrella y texto) aparte, en cápsula de 78 px. Activa: blanco y azul ruta; la estrella se rellena |
@@ -166,6 +166,7 @@ Objetivos táctiles de 44 px o más. Márgenes seguros con `env(safe-area-inset-
 
 | Fecha | Cambio |
 | --- | --- |
+| 12 nov 2026 | Fichas sin flecha «‹» en el móvil: una sola salida, la X. |
 | 12 nov 2026 | Todas las hojas se cierran (explorar se oculta, con «Mostrar panel»). Llegadas sin «≈», destino en dos líneas, leyenda solo en la parada. |
 | 12 nov 2026 | «Favoritas» con texto bajo la estrella, como el resto de pestañas. Controles del mapa en español. |
 | 12 nov 2026 | Atajos del icono con iconos propios (azul ruta, glifo blanco; 96 px en `public/shortcuts/`). Interruptor «Abrir la app en esta parada» en el editor de favorita. |

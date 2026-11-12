@@ -149,7 +149,7 @@ Del [informe de usabilidad](USABILITY.md) (los arreglos rápidos, U1, U3, U4, U7
 | --- | --- | --- | --- |
 | 7 | Sustituir la pestaña «Ruta» por «Favoritas» (paradas con llegadas, más cercana primero, y líneas con su estado) | [U2](USABILITY.md#u2) | ✅ |
 | 8 | Agrupar autobuses solapados en el mapa | [U5](USABILITY.md#u5) | ⬜ |
-| 9 | Una sola forma de cerrar las fichas | [U6](USABILITY.md#u6) | ⬜ |
+| 9 | Una sola forma de cerrar las fichas: la X de la hoja (sin flecha «‹» en el móvil) | [U6](USABILITY.md#u6) | ✅ |
 | 10 | Llegadas más legibles: destino en dos líneas, sin el «≈» que la API pone a todo, leyenda solo en la ficha de parada | [U9](USABILITY.md#u9), [U13](USABILITY.md#u13), [U14](USABILITY.md#u14) | ✅ |
 | 11 | Buscar calles y lugares | [U10](USABILITY.md#u10) | ⬜ |
 | 12 | Probar en el iPhone al sol y con 5 personas | [U12](USABILITY.md#u12), [U17](USABILITY.md#u17) | ⬜ |

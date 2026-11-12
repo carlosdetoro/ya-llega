@@ -39,7 +39,7 @@ Gravedad: **Alta** impide o confunde una tarea principal · **Media** la entorpe
 | <a id="u3"></a>U3 | Alta | Inicio, primera vez | Sin favoritas, el inicio solo ofrecía un botón y la leyenda de líneas | La app abre con las llegadas de la parada más cercana (hoja de ruta 2) | ✅ Arreglado |
 | <a id="u4"></a>U4 | Media | Mapa | Los autobuses eran objetivos de 27 × 24 px | Zona táctil invisible de 44 × 44 px alrededor de cada cápsula | ✅ Arreglado |
 | <a id="u5"></a>U5 | Media | Mapa | En cabeceras y paradas concurridas los autobuses se solapan y no se puede elegir uno | Agrupar los solapados en un contador que se abre al tocarlo | [Hoja de ruta 8](README.md#hoja-de-ruta) |
-| <a id="u6"></a>U6 | Media | Fichas | Dos formas de salir con resultado distinto: «‹» arriba vuelve atrás; la X de la hoja vuelve al mapa | Todas las hojas tienen X (también la de explorar, que se oculta). Queda unificar con «‹» | Parcial: [hoja de ruta 9](README.md#hoja-de-ruta) |
+| <a id="u6"></a>U6 | Media | Fichas | Dos formas de salir con resultado distinto: «‹» arriba vuelve atrás; la X de la hoja vuelve al mapa | Todas las hojas tienen X (también la de explorar, que se oculta) y se quita la flecha «‹» | ✅ Arreglado |
 | <a id="u7"></a>U7 | Media | Ubicación | El botón de ubicación del mapa y «¿Me da tiempo?» pedían la ubicación por separado | El botón del mapa activa también «¿Me da tiempo?» y la parada más cercana | ✅ Arreglado |
 | <a id="u8"></a>U8 | Media | Mapa | Con los trazados más finos, las líneas claras (2 amarilla, 11) casi desaparecían sobre el fondo | Borde oscuro suave solo en las líneas claras | ✅ Arreglado |
 | <a id="u9"></a>U9 | Media | Llegadas | El destino se corta cuando hay chip de minutos («Palacio de Con…») | Destino en dos líneas | ✅ Arreglado |
@@ -80,3 +80,4 @@ El mapa no es navegable con lector de pantalla, pero todo lo que muestra está t
 | 12 nov 2026 | Primera evaluación. Arreglados U1, U3, U4, U7, U8 y U15. |
 | 12 nov 2026 | Arreglado U2: la pestaña «Ruta» pasa a ser «Favoritas». |
 | 12 nov 2026 | Arreglados U9, U13 y U14. U6 en parte: todas las hojas se pueden cerrar. |
+| 12 nov 2026 | Arreglado U6: fuera la flecha «‹»; se sale con la X. |
