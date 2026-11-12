@@ -23,9 +23,31 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: `${base}/icon-512.png`, sizes: "512x512", type: "image/png", purpose: "any" },
       { src: `${base}/icon-512.png`, sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
+    // Long-press the icon (Android, desktop). iPhone does not show web-app shortcuts.
     shortcuts: [
-      { name: "Paradas", url: `${base}/paradas/` },
-      { name: "Líneas", url: `${base}/lineas/` },
+      {
+        name: "Mi parada",
+        short_name: "Mi parada",
+        description: "Tu parada de inicio o tu primera favorita",
+        url: `${base}/?abrir=favorita`,
+        icons: [{ src: `${base}/shortcuts/parada.png`, sizes: "96x96", type: "image/png" }],
+      },
+      {
+        name: "Parada más cercana",
+        short_name: "Cerca de ti",
+        url: `${base}/?abrir=cerca`,
+        icons: [{ src: `${base}/shortcuts/cerca.png`, sizes: "96x96", type: "image/png" }],
+      },
+      {
+        name: "Favoritas",
+        url: `${base}/favoritas/`,
+        icons: [{ src: `${base}/shortcuts/favoritas.png`, sizes: "96x96", type: "image/png" }],
+      },
+      {
+        name: "Líneas",
+        url: `${base}/lineas/`,
+        icons: [{ src: `${base}/shortcuts/lineas.png`, sizes: "96x96", type: "image/png" }],
+      },
     ],
   };
 }

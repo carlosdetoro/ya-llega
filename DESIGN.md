@@ -166,6 +166,7 @@ Objetivos táctiles de 44 px o más. Márgenes seguros con `env(safe-area-inset-
 
 | Fecha | Cambio |
 | --- | --- |
+| 12 nov 2026 | Atajos del icono con iconos propios (azul ruta, glifo blanco; 96 px en `public/shortcuts/`). Interruptor «Abrir la app en esta parada» en el editor de favorita. |
 | 12 nov 2026 | Favoritas con nombre y sentido: editor al guardar, chip «★ Casa · Editar» en la parada, títulos con nombre y filtro de líneas en Inicio y Favoritas. |
 | 12 nov 2026 | Pestaña «Favoritas» en el círculo que ocupaba «Ruta». |
 | 12 nov 2026 | Aviso del último autobús en las llegadas y nota «Ya no pasan hoy». |

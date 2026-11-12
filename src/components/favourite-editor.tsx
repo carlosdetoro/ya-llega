@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { sheet } from "./sheet-store";
 import type { BusStop } from "@/lib/domain";
 import { useTransit } from "./transit-context";
 import { LineBadge } from "./ui";
@@ -27,16 +28,21 @@ const SUGGESTIONS = ["Casa", "Trabajo", "Clase", "Gimnasio"];
 
 /** Name a favourite stop and pick the buses that matter there. */
 export function FavouriteEditor({ stop, onDone }: { stop: BusStop; onDone: () => void }) {
-  const { lineById, favourites, setFavouriteLabel } = useTransit();
+  const { lineById, favourites, setFavouriteLabel, setStartStop } = useTransit();
+  const [opensHere, setOpensHere] = useState(favourites.startStop === stop.id);
   const current = favourites.labels?.[stop.id] ?? {};
   const [name, setName] = useState(current.name ?? "");
   const [only, setOnly] = useState<string[]>(current.only ?? []);
   const services = stopServices(stop, lineById);
+  // The editor needs room: open the sheet fully.
+  useEffect(() => sheet.request("full"), []);
 
   const toggle = (key: string) => setOnly((o) => (o.includes(key) ? o.filter((k) => k !== key) : [...o, key]));
   const save = () => {
     // Choosing every option is the same as choosing none: all buses.
     setFavouriteLabel(stop.id, { name, only: only.length === services.length ? [] : only });
+    if (opensHere) setStartStop(stop.id);
+    else if (favourites.startStop === stop.id) setStartStop(null);
     onDone();
   };
 
@@ -113,6 +119,34 @@ export function FavouriteEditor({ stop, onDone }: { stop: BusStop; onDone: () =>
           </div>
         </fieldset>
       )}
+
+      <label className="flex min-h-[44px] cursor-pointer items-center gap-3">
+        <span className="min-w-0 flex-1">
+          <span className="block text-[14.5px] font-medium">Abrir la app en esta parada</span>
+          <span className="block text-[12.5px] leading-snug text-ink-2">
+            Con la app en la pantalla de inicio, al abrirla irás directo aquí.
+          </span>
+        </span>
+        <input
+          type="checkbox"
+          role="switch"
+          checked={opensHere}
+          onChange={(e) => setOpensHere(e.target.checked)}
+          className="peer sr-only"
+        />
+        <span
+          aria-hidden
+          className={`relative h-[30px] w-[50px] shrink-0 rounded-full transition-colors peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-[var(--focus)] ${
+            opensHere ? "bg-accent" : "bg-ink/[0.16]"
+          }`}
+        >
+          <span
+            className={`absolute top-[3px] h-6 w-6 rounded-full bg-white shadow-[0_2px_4px_rgb(0_0_0/0.2)] transition-[left] ${
+              opensHere ? "left-[23px]" : "left-[3px]"
+            }`}
+          />
+        </span>
+      </label>
 
       <div className="flex justify-end gap-2">
         <button type="button" onClick={onDone} className="min-h-[44px] rounded-full px-4 text-[15px] font-medium text-ink-2">

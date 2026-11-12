@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { ArrivalsBoard } from "@/components/arrivals";
 import { NearbyStops, SearchField, StopList, searchStops } from "@/components/stops";
 import { useTransit } from "@/components/transit-context";
@@ -18,6 +20,65 @@ const NEAREST_MAX_M = 1200;
 const ALSO_NEAR_M = 200;
 /** A stop this much further but with more lines is the better pick (about two minutes' walk). */
 const CHOICE_SLACK_M = 150;
+
+/** The stop to send someone to: closest, or one a couple of minutes further with more lines. */
+function pickNearest(stops: BusStop[], here: { lat: number; lon: number }) {
+  const ranked = stops.map((s) => ({ s, d: distanceM(here, s) })).sort((a, b) => a.d - b.d);
+  const closest = ranked[0];
+  const pick = closest
+    ? ranked.filter((r) => r.d - closest.d <= CHOICE_SLACK_M).sort((a, b) => b.s.lineIds.length - a.s.lineIds.length || a.d - b.d)[0]
+    : undefined;
+  return { ranked, closest, pick };
+}
+
+const LAUNCH_KEY = "logrono-bus:launched";
+
+/**
+ * Where the app opens: shortcuts from the icon (?abrir=favorita, ?abrir=cerca) and, for the
+ * installed app, the stop chosen with "Abrir la app en esta parada" (once per launch).
+ */
+function useLaunchTarget() {
+  const { network, favourites, favouritesReady } = useTransit();
+  const geo = useLocation();
+  const router = useRouter();
+  const [wantNearest, setWantNearest] = useState(false);
+  const handled = useRef(false);
+
+  useEffect(() => {
+    if (handled.current || !network || !favouritesReady) return;
+    handled.current = true;
+    const ask = new URLSearchParams(window.location.search).get("abrir");
+    const nav = navigator as Navigator & { standalone?: boolean };
+    const standalone = window.matchMedia("(display-mode: standalone)").matches || nav.standalone === true;
+    let firstOpen = false;
+    try {
+      firstOpen = !sessionStorage.getItem(LAUNCH_KEY);
+      sessionStorage.setItem(LAUNCH_KEY, "1");
+    } catch {
+      /* ignore */
+    }
+    if (ask === "favorita" || (!ask && standalone && firstOpen && favourites.startStop)) {
+      const target = favourites.startStop ?? favourites.stops[0];
+      router.replace(target ? stopHref(target) : "/favoritas/");
+    } else if (ask === "cerca") {
+      requestLocation();
+      setWantNearest(true);
+    }
+  }, [network, favourites, favouritesReady, router]);
+
+  useEffect(() => {
+    if (!wantNearest || !network) return;
+    if (geo.status === "ok") {
+      setWantNearest(false);
+      const { pick } = pickNearest(network.stops, geo);
+      if (pick && pick.d <= NEAREST_MAX_M) router.replace(stopHref(pick.s.id));
+      else router.replace("/");
+    } else if (geo.status === "denied" || geo.status === "error" || geo.status === "unsupported") {
+      setWantNearest(false);
+      router.replace("/");
+    }
+  }, [wantNearest, geo, network, router]);
+}
 
 function formatDistance(m: number): string {
   return m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1).replace(".", ",")} km`;
@@ -129,6 +190,7 @@ function LineLegend() {
 
 export default function HomePage() {
   const { network, networkError, stopById, favourites } = useTransit();
+  useLaunchTarget();
   const geo = useLocation();
   // Typed in the floating search on phones, in the field below on desktop.
   const q = useQuery();
@@ -147,16 +209,8 @@ export default function HomePage() {
     const here = { lat: geo.lat, lon: geo.lon };
     favStops = [...favStops].sort((a, b) => distanceM(here, a) - distanceM(here, b));
     const atFavourite = favStops.length > 0 && distanceM(here, favStops[0]) <= NEAR_FAVOURITE_M;
-    const ranked = network.stops
-      .map((s) => ({ s, d: distanceM(here, s) }))
-      .sort((a, b) => a.d - b.d);
     // Among the stops a couple of minutes' walk apart, the one with most lines is the useful one.
-    const closest = ranked[0];
-    const pick = closest
-      ? ranked
-          .filter((r) => r.d - closest.d <= CHOICE_SLACK_M)
-          .sort((a, b) => b.s.lineIds.length - a.s.lineIds.length || a.d - b.d)[0]
-      : undefined;
+    const { ranked, closest, pick } = pickNearest(network.stops, here);
     if (!atFavourite && pick && pick.d <= NEAREST_MAX_M && !favourites.stops.includes(pick.s.id)) {
       const also = ranked
         .filter((r) => r.s.id !== pick.s.id && r.d - closest.d <= ALSO_NEAR_M && !favourites.stops.includes(r.s.id))

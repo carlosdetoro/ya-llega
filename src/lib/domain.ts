@@ -144,6 +144,8 @@ export interface Favourites {
   lines: string[];
   /** Optional per-stop details: a name ("Casa") and the lines and directions that matter there. */
   labels?: Record<string, FavouriteLabel>;
+  /** Stop the installed app opens on. */
+  startStop?: string;
 }
 
 export interface FavouriteLabel {

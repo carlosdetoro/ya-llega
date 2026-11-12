@@ -104,6 +104,7 @@ Un origen nuevo (por ejemplo GTFS-RT si el Ayuntamiento lo publica tras la nueva
 - Objetivos táctiles de 44 px o más, búsqueda a 16 px (iOS no hace zoom), márgenes seguros para el notch.
 - La red se guarda en el dispositivo (7 días) y el mapa aparece al instante en la siguiente visita; las posiciones se piden solo con la app visible.
 - Instalable en la pantalla de inicio (manifiesto, iconos, modo pantalla completa en iOS).
+- Atajos del icono (`?abrir=favorita`, `?abrir=cerca`) y parada de inicio para la app instalada: solo redirige la primera vez que se abre en cada sesión y nunca en la web normal.
 
 ## Diseño
 
@@ -139,7 +140,7 @@ La hora del último autobús en cada parada sale de la última salida de cabecer
 | 2 | Parada más cercana al abrir | Sin favoritas, o lejos de ellas, la app abre con las llegadas de la parada que tienes al lado (entre las que están a dos minutos, la que tiene más líneas) y las de enfrente | ✅ |
 | 3 | Aviso del último autobús | En las llegadas, desde 90 min antes: «Último: 22:53», «Último del día» o «El siguiente es el último». Debajo, «Ya no pasan hoy» con las líneas terminadas | ✅ |
 | 4 | Favoritas con nombre y sentido | Al guardar una parada: nombre («Casa», «Trabajo»…) y qué líneas y sentidos te interesan. Inicio y Favoritas muestran solo esos autobuses | ✅ |
-| 5 | Accesos directos desde el icono | Al mantener pulsado el icono, abrir paradas favoritas (Android; en iPhone es limitado) | ⬜ |
+| 5 | Accesos directos desde el icono | Android: al mantener pulsado el icono, «Mi parada», «Parada más cercana», «Favoritas» y «Líneas». iPhone (no admite atajos en apps web): «Abrir la app en esta parada» en el editor de favorita | ✅ |
 | 6 | Mapa más fino | Trazados de línea más finos y elegantes, mapa base más sobrio | ✅ |
 
 Del [informe de usabilidad](USABILITY.md) (los arreglos rápidos, U1, U3, U4, U7, U8 y U15, ya están hechos):

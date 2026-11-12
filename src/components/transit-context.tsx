@@ -52,6 +52,9 @@ interface TransitValue {
   toggleFavouriteStop: (id: string) => void;
   toggleFavouriteLine: (id: string) => void;
   setFavouriteLabel: (stopId: string, label: FavouriteLabel) => void;
+  setStartStop: (stopId: string | null) => void;
+  /** Favourites have been read from the device (they start empty until then). */
+  favouritesReady: boolean;
 }
 
 const TransitContext = createContext<TransitValue | null>(null);
@@ -105,6 +108,7 @@ export function TransitProvider({ children }: { children: ReactNode }) {
   const [selectedVehicleId, selectVehicle] = useState<string | null>(null);
   const [lineDirection, setLineDirection] = useState<DirectionId>("ida");
   const [favourites, setFavourites] = useState<Favourites>({ stops: [], lines: [] });
+  const [favouritesReady, setFavouritesReady] = useState(false);
 
   useEffect(() => {
     try {
@@ -113,6 +117,7 @@ export function TransitProvider({ children }: { children: ReactNode }) {
     } catch {
       /* private mode: favourites live only in memory */
     }
+    setFavouritesReady(true);
   }, []);
 
   const saveFavourites = useCallback((next: Favourites) => {
@@ -176,8 +181,11 @@ export function TransitProvider({ children }: { children: ReactNode }) {
       const removing = favourites.stops.includes(id);
       const labels = { ...(favourites.labels ?? {}) };
       if (removing) delete labels[id];
-      saveFavourites({ ...favourites, stops: toggleIn(favourites.stops, id), labels });
+      const startStop = removing && favourites.startStop === id ? undefined : favourites.startStop;
+      saveFavourites({ ...favourites, stops: toggleIn(favourites.stops, id), labels, startStop });
     },
+    favouritesReady,
+    setStartStop: (stopId) => saveFavourites({ ...favourites, startStop: stopId ?? undefined }),
     setFavouriteLabel: (stopId, label) => {
       const clean: FavouriteLabel = {};
       const name = label.name?.trim();
