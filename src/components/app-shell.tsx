@@ -352,7 +352,7 @@ function Shell({ children }: { children: ReactNode }) {
         </main>
 
         {/* Mobile: floating glass sheet over the floating tab bar */}
-        <BottomSheet navRef={navRef} onClose={closeCard} closeLabel={closeLabel}>
+        <BottomSheet navRef={navRef} onClose={closeCard} closeLabel={closeLabel} tone={selectedVehicleId ? "brand" : undefined}>
           {selectedVehicleId ? <VehiclePanel /> : children}
         </BottomSheet>
         <TabBar innerRef={navRef} />

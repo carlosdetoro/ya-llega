@@ -7,6 +7,96 @@ import { useTransit } from "./transit-context";
 import { useApi } from "./use-api";
 import { Empty, ErrorNote, LineBadge, Skeleton, Updated } from "./ui";
 import { lineHref } from "@/lib/routes";
+import { type Catch, canCatch, distanceM, requestLocation, useLocation, walkMinutes } from "./location-store";
+
+/** Beyond this, walking is not the plan: no per-bus advice. */
+const MAX_WALK_MIN = 25;
+/** Closer than this, you are at the stop. */
+const AT_STOP_M = 60;
+
+function WalkIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden className="shrink-0">
+      <circle cx="13.5" cy="4.5" r="2" fill="currentColor" />
+      <path
+        d="M10 21l2-6 3 3v3M8.5 12.5l1.5-4.5 4 1.5 2 3.5M10 8l-2.5 1.5-1 3"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function formatDistance(m: number): string {
+  return m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1).replace(".", ",")} km`;
+}
+
+/** The strip above the list: how far the stop is, or the button that turns this on. */
+function WalkStrip({ walk, metres, status }: { walk: number | null; metres: number | null; status: string }) {
+  if (status === "ok" && metres !== null && walk !== null) {
+    const text =
+      metres < AT_STOP_M
+        ? "Estás en la parada"
+        : walk > MAX_WALK_MIN
+          ? `Estás a ${formatDistance(metres)}: demasiado lejos para ir andando`
+          : `${walk} min andando · ${formatDistance(metres)}`;
+    return (
+      <p className="mb-2 flex items-center gap-1.5 px-1 text-[13px] font-medium text-ink-2">
+        <WalkIcon />
+        {text}
+      </p>
+    );
+  }
+  if (status === "idle" || status === "error") {
+    return (
+      <button
+        type="button"
+        onClick={requestLocation}
+        className="mb-2 inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-1 text-[13px] font-semibold text-accent"
+      >
+        <WalkIcon />
+        ¿Me da tiempo? Usar mi ubicación
+      </button>
+    );
+  }
+  if (status === "asking") {
+    return <p className="mb-2 flex items-center gap-1.5 px-1 text-[13px] text-ink-3"><WalkIcon />Buscando tu ubicación…</p>;
+  }
+  return null;
+}
+
+function catchCopy(c: Catch): { text: string; tone: string } {
+  switch (c.kind) {
+    case "leave-in":
+      return { text: `Sal en ${c.minutes} min`, tone: "text-ink-2" };
+    case "leave-now":
+      return { text: "Sal ya", tone: "font-semibold text-accent" };
+    case "tight":
+      return { text: "Vas justo: date prisa", tone: "font-semibold text-amber" };
+    case "miss":
+      return { text: "No llegas", tone: "text-ink-3" };
+  }
+}
+
+/** Advice for one line at this stop: the first bus you can still make. */
+function CatchHint({ items, walk, now }: { items: StopArrival[]; walk: number; now: number }) {
+  const usable = items.filter((a) => !a.cancelled);
+  if (usable.length === 0) return null;
+  const first = canCatch(minutesUntil(usable[0].expectedAt, now), walk);
+  let { text, tone } = catchCopy(first);
+  // This one is gone: point at the next one you can make instead.
+  if (first.kind === "miss" && usable[1]) {
+    const next = catchCopy(canCatch(minutesUntil(usable[1].expectedAt, now), walk));
+    if (next.text !== "No llegas") {
+      text = `Al siguiente: ${next.text.charAt(0).toLowerCase()}${next.text.slice(1)}`;
+      tone = next.tone;
+    }
+  }
+  return <span className={`block truncate text-[12.5px] leading-tight ${tone}`}>{text}</span>;
+}
 
 const ARRIVALS_POLL_MS = 20_000;
 
@@ -78,8 +168,14 @@ function group(arrivals: StopArrival[]): Group[] {
 }
 
 export function ArrivalsBoard({ stopId, limit }: { stopId: string; limit?: number }) {
-  const { lineById, now } = useTransit();
+  const { lineById, stopById, now } = useTransit();
   const res = useArrivals(stopId);
+  const geo = useLocation();
+  const stop = stopById.get(stopId);
+  const metres = geo.status === "ok" && stop ? distanceM(geo, stop) : null;
+  const walk = metres !== null ? walkMinutes(metres) : null;
+  // Per-bus advice only when walking there makes sense.
+  const advise = walk !== null && metres !== null && metres >= AT_STOP_M && walk <= MAX_WALK_MIN ? walk : null;
 
   if (res.loading && !res.data) return <Skeleton rows={3} />;
   if (res.error && !res.data) return <ErrorNote onRetry={res.refresh}>{res.error}</ErrorNote>;
@@ -95,6 +191,7 @@ export function ArrivalsBoard({ stopId, limit }: { stopId: string; limit?: numbe
 
   return (
     <div>
+      <WalkStrip walk={walk} metres={metres} status={geo.status} />
       <ul className="list-card">
         {groups.map((g) => {
           const line = lineById.get(g.lineId);
@@ -107,8 +204,11 @@ export function ArrivalsBoard({ stopId, limit }: { stopId: string; limit?: numbe
               ) : (
                 <span className="badge bg-rule text-ink">{g.lineId}</span>
               )}
-              <span className="min-w-0 flex-1 truncate text-[16px] font-medium">
-                {g.headsign ? g.headsign : "Sentido desconocido"}
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[16px] font-medium">
+                  {g.headsign ? g.headsign : "Sentido desconocido"}
+                </span>
+                {advise !== null && <CatchHint items={g.items} walk={advise} now={now} />}
               </span>
               <span className="flex shrink-0 items-baseline gap-3.5">
                 {g.items.slice(0, 2).map((a, i) => (

@@ -34,12 +34,15 @@ export function BottomSheet({
   navRef,
   onClose,
   closeLabel = "Cerrar",
+  tone,
 }: {
   children: ReactNode;
   navRef: React.RefObject<HTMLElement | null>;
   /** Detail cards (a stop, a line, a bus) can be closed, as in Apple Maps; the browse sheet only shrinks. */
   onClose?: () => void;
   closeLabel?: string;
+  /** "brand": the blue panel, kept for following a bus. */
+  tone?: "brand";
 }) {
   const [snap, setSnap] = useState<Snap>(sheet.snap);
   const [sizes, setSizes] = useState<Record<Snap, number>>({ peek: PEEK, half: 360, full: 600 });
@@ -127,6 +130,7 @@ export function BottomSheet({
   return (
     <section
       aria-label="Información"
+      data-tone={tone}
       className="sheet glass-strong absolute inset-x-[10px] z-10 flex flex-col overflow-hidden rounded-[34px] md:hidden"
       style={{
         bottom,

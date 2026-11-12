@@ -31,7 +31,7 @@ const STATE_COPY: Record<DataState, string> = {
  */
 export function StatusPill({ state, tick }: { state: DataState; tick?: number }) {
   const tone = {
-    live: "bg-live text-ink",
+    live: "bg-live text-on-live",
     scheduled: "bg-paper text-ink-2 ring-1 ring-rule-strong",
     stale: "bg-amber-soft text-amber",
     unavailable: "bg-paper text-ink-3 ring-1 ring-rule",

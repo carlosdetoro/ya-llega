@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
+import { distanceM, requestLocation, useLocation } from "./location-store";
 import type { BusStop } from "@/lib/domain";
 import { sheet } from "./sheet-store";
 import { useTransit } from "./transit-context";
@@ -29,12 +30,7 @@ export function searchStops(stops: BusStop[], q: string, max = 12): BusStop[] {
     .slice(0, max);
 }
 
-export function distanceM(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
-  const r = Math.PI / 180;
-  const x = (b.lon - a.lon) * r * Math.cos(((a.lat + b.lat) / 2) * r);
-  const y = (b.lat - a.lat) * r;
-  return Math.sqrt(x * x + y * y) * 6_371_000;
-}
+export { distanceM } from "./location-store";
 
 export function StopRow({ stop, detail }: { stop: BusStop; detail?: string }) {
   const { lineById } = useTransit();
@@ -107,20 +103,9 @@ export function SearchField({
   );
 }
 
-type GeoState = { status: "idle" | "asking" | "denied" | "error" } | { status: "ok"; lat: number; lon: number };
-
 export function useNearby() {
-  const [geo, setGeo] = useState<GeoState>({ status: "idle" });
-  const locate = () => {
-    if (!("geolocation" in navigator)) return setGeo({ status: "error" });
-    setGeo({ status: "asking" });
-    navigator.geolocation.getCurrentPosition(
-      (p) => setGeo({ status: "ok", lat: p.coords.latitude, lon: p.coords.longitude }),
-      (e) => setGeo({ status: e.code === e.PERMISSION_DENIED ? "denied" : "error" }),
-      { enableHighAccuracy: true, timeout: 10_000, maximumAge: 60_000 },
-    );
-  };
-  return { geo, locate };
+  const geo = useLocation();
+  return { geo, locate: requestLocation };
 }
 
 export function NearbyStops({ max = 5 }: { max?: number }) {

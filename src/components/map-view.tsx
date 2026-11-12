@@ -18,6 +18,50 @@ maplibregl.setWorkerUrl(asset(`/maplibre/maplibre-gl-worker.js?v=${maplibregl.ge
 
 /** Free vector tiles built from OpenStreetMap, no key needed. */
 const STYLE = process.env.NEXT_PUBLIC_MAP_STYLE ?? "https://tiles.openfreemap.org/styles/positron";
+
+/**
+ * Quiet the base map so the bus lines lead: paper ground, white streets, soft water and parks,
+ * Spanish names, no road shields. Only touches layers that exist, so another style still works.
+ */
+function refineBaseMap(map: maplibregl.Map) {
+  const paint: Record<string, Record<string, string>> = {
+    background: { "background-color": "#eef0ec" },
+    landuse_residential: { "fill-color": "#eef0ec" },
+    park: { "fill-color": "#e2e8de" },
+    landcover_wood: { "fill-color": "#dfe6db" },
+    water: { "fill-color": "#cdd8e1" },
+    waterway: { "line-color": "#c6d2dc" },
+    building: { "fill-color": "#e5e7e2", "fill-outline-color": "#d9dcd6" },
+    highway_path: { "line-color": "#f7f8f5" },
+    highway_minor: { "line-color": "#ffffff" },
+    highway_major_casing: { "line-color": "#e1e4de" },
+    highway_major_inner: { "line-color": "#ffffff" },
+    highway_motorway_casing: { "line-color": "#dcdfd9" },
+    railway: { "line-color": "#d9dcd6" },
+    railway_transit: { "line-color": "#d9dcd6" },
+    "highway-name-minor": { "text-color": "#8a9096" },
+    "highway-name-major": { "text-color": "#7a8087" },
+    water_name_line_label: { "text-color": "#7b8c9c" },
+    water_name_point_label: { "text-color": "#7b8c9c" },
+    label_village: { "text-color": "#4a5056" },
+    label_town: { "text-color": "#4a5056" },
+    label_city: { "text-color": "#1c2023" },
+    label_other: { "text-color": "#6b7177" },
+  };
+  for (const [id, props] of Object.entries(paint)) {
+    if (!map.getLayer(id)) continue;
+    for (const [k, v] of Object.entries(props)) map.setPaintProperty(id, k as keyof maplibregl.AllPaintProperties, v);
+  }
+  const hide = ["highway-shield-non-us", "highway-shield-us-interstate", "road_shield_us", "highway-name-path", "airport"];
+  for (const id of hide) if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", "none");
+  // Spanish names where OpenStreetMap has them ("río Ebro", not "Ebro river").
+  for (const layer of map.getStyle().layers ?? []) {
+    if (layer.type !== "symbol" || !layer.layout || !("text-field" in layer.layout)) continue;
+    if (JSON.stringify(layer.layout["text-field"]).includes("name")) {
+      map.setLayoutProperty(layer.id, "text-field", ["coalesce", ["get", "name:es"], ["get", "name"]]);
+    }
+  }
+}
 const LOGRONO: LngLat = [-2.4449, 42.4627];
 
 function routeFeatures(lines: BusLine[]): FeatureCollection {
@@ -106,6 +150,7 @@ export function MapView() {
     mapActions.locate = () => geolocate.trigger();
     map.addControl(new maplibregl.AttributionControl({ compact: true }), isMobile() ? "top-right" : "bottom-right");
     map.on("load", () => {
+      refineBaseMap(map);
       // The compact credit starts unfolded; on a phone that covers the top of the map.
       container.current?.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
       setReady(true);
@@ -147,7 +192,8 @@ export function MapView() {
       type: "line",
       source: "routes",
       layout: { "line-join": "round", "line-cap": "round" },
-      paint: { "line-color": "#ffffff", "line-width": ["interpolate", ["linear"], ["zoom"], 11, 3, 16, 9] },
+      // A thin paper-coloured edge so crossing lines stay apart without a heavy white halo.
+      paint: { "line-color": "#f6f7f4", "line-width": ["interpolate", ["linear"], ["zoom"], 11, 2, 13, 3, 16, 5.4] },
     });
     map.addLayer({
       id: "route-line",
@@ -156,8 +202,8 @@ export function MapView() {
       layout: { "line-join": "round", "line-cap": "round" },
       paint: {
         "line-color": ["get", "colour"],
-        "line-width": ["interpolate", ["linear"], ["zoom"], 11, 1.5, 16, 5],
-        "line-dasharray": ["case", ["get", "night"], ["literal", [2, 1.2]], ["literal", [1, 0]]],
+        "line-width": ["interpolate", ["linear"], ["zoom"], 11, 1, 13, 1.6, 16, 3.2],
+        "line-dasharray": ["case", ["get", "night"], ["literal", [2.2, 1.8]], ["literal", [1, 0]]],
       },
     });
     map.addLayer({
@@ -166,10 +212,10 @@ export function MapView() {
       source: "stops",
       minzoom: 13.5,
       paint: {
-        "circle-radius": ["interpolate", ["linear"], ["zoom"], 13.5, 2.5, 17, 6],
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 13.5, 2, 17, 4.5],
         "circle-color": "#ffffff",
-        "circle-stroke-color": "#1c2023",
-        "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 13.5, 1, 17, 2],
+        "circle-stroke-color": "rgba(28, 32, 35, 0.7)",
+        "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 13.5, 1, 17, 1.6],
       },
     });
     map.addLayer({
@@ -192,10 +238,10 @@ export function MapView() {
       source: "stops",
       filter: ["==", ["get", "id"], ""],
       paint: {
-        "circle-radius": 9,
+        "circle-radius": 8,
         "circle-color": "#ffffff",
         "circle-stroke-color": "#2e47e8",
-        "circle-stroke-width": 4,
+        "circle-stroke-width": 3.5,
       },
     });
 
@@ -231,16 +277,16 @@ export function MapView() {
         ["==", ["get", "lineId"], line.id],
         ["==", ["get", "dir"], lineDirection],
       ];
-      map.setPaintProperty("route-line", "line-opacity", ["case", isFocus, 1, 0.12]);
+      map.setPaintProperty("route-line", "line-opacity", ["case", isFocus, 1, 0.1]);
       map.setPaintProperty("route-casing", "line-opacity", ["case", isFocus, 1, 0]);
       map.setPaintProperty("route-line", "line-width", [
         "interpolate",
         ["linear"],
         ["zoom"],
         11,
-        ["case", isFocus, 3, 1.5],
+        ["case", isFocus, 2.4, 1],
         16,
-        ["case", isFocus, 7, 4],
+        ["case", isFocus, 5.5, 2.6],
       ]);
       const dir = line.directions.find((d) => d.id === lineDirection) ?? line.directions[0];
       const stopIds = dir?.stopIds ?? [];
@@ -249,9 +295,9 @@ export function MapView() {
       const b = bounds(dir?.shape ?? []);
       if (b) map.fitBounds(b, { padding: padding(), maxZoom: 15.5, duration: 600 });
     } else {
-      map.setPaintProperty("route-line", "line-opacity", selectedStopId ? 0.55 : 0.9);
+      map.setPaintProperty("route-line", "line-opacity", selectedStopId ? 0.5 : 0.85);
       map.setPaintProperty("route-casing", "line-opacity", 1);
-      map.setPaintProperty("route-line", "line-width", ["interpolate", ["linear"], ["zoom"], 11, 1.5, 16, 5]);
+      map.setPaintProperty("route-line", "line-width", ["interpolate", ["linear"], ["zoom"], 11, 1, 13, 1.6, 16, 3.2]);
       map.setFilter("stops-dot", null);
       map.setLayerZoomRange("stops-dot", 13.5, 24);
     }

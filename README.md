@@ -125,11 +125,24 @@ Tokens en `src/app/globals.css` (`--glass`, `--glass-strong`, `--glass-blur`, ut
 
 Tipografía: San Francisco en dispositivos Apple (solo puede usarse como fuente del sistema, no se descarga), Roboto en Android (la del sistema) y Roboto servida desde la propia web en el resto (`@fontsource-variable/roboto`, que solo se descarga donde hace falta). Cifras tabulares en tiempos y números. 
 
-## Pendiente
+## Hoja de ruta
 
-**Prioridad actual: la versión móvil.** Se está rediseñando con un lenguaje visual nuevo (materiales tipo glass de iOS).
+**Prioridad actual: la versión móvil.** Las funcionalidades se hacen una a una, en este orden. Estado: ⏳ en curso · ⬜ pendiente · ✅ hecha.
 
-- **Versión de escritorio**: aparcada hasta cerrar el rediseño móvil. Funciona hoy, pero heredará el nuevo lenguaje visual cuando esté definido (barra lateral, ficha flotante, atajos de teclado).
-- **Planificador de rutas**: necesita el horario completo; la API solo da el del día por línea. Opción: construir un GTFS propio cada noche y usar un motor como OpenTripPlanner o un RAPTOR en TypeScript.
-- **Avisos**: no hay fuente legible; la página lo dice en vez de inventar.
-- Tema oscuro, inglés, funcionamiento sin conexión con service worker.
+«¿Me da tiempo?» cuenta la distancia en línea recta × 1,3 (las calles no son rectas) a 4,5 km/h, con un minuto de margen. Solo pide la ubicación tras un toque; después la recuerda y la sigue mientras la app está a la vista.
+
+| # | Funcionalidad | Qué hace | Estado |
+| --- | --- | --- | --- |
+| 1 | ¿Me da tiempo? | Tiempo andando desde tu ubicación hasta la parada frente a cada llegada: «Sal en 4 min», «Sal ya», «Vas justo», «No llegas» | ✅ |
+| 2 | Parada más cercana al abrir | Sin favoritas, o lejos de ellas, la app abre con las llegadas de la parada que tienes al lado | ⬜ |
+| 3 | Aviso del último autobús | «El último 3 hacia El Campillo pasa a las 22:30», a partir del horario del día | ⬜ |
+| 4 | Favoritas con nombre y sentido | «Casa: línea 3 hacia el centro» en vez de la parada entera | ⬜ |
+| 5 | Accesos directos desde el icono | Al mantener pulsado el icono, abrir paradas favoritas (Android; en iPhone es limitado) | ⬜ |
+| 6 | Mapa más fino | Trazados de línea más finos y elegantes, mapa base más sobrio | ✅ |
+
+Más adelante:
+
+- **Versión de escritorio**: aparcada hasta cerrar el móvil. Funciona hoy, pero heredará el lenguaje visual nuevo (barra lateral, ficha flotante, atajos de teclado).
+- **Notificaciones con la app cerrada** («avísame cuando falten 5 minutos»): necesitan un pequeño servidor aparte; GitLab Pages no puede enviarlas.
+- **Avisos del servicio**: no hay fuente legible; la página lo dice en vez de inventar.
+- Inglés, funcionamiento sin conexión con service worker.
