@@ -1,7 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import type { StopArrival, StopArrivals } from "@/lib/domain";
+import type { BusLine, BusStop, DirectionId, LineTimetable, StopArrival, StopArrivals } from "@/lib/domain";
+import { useEffect, useState } from "react";
+import { request } from "@/lib/client-data";
+import { lastBusAtStop, localMinutes } from "@/lib/last-bus";
+import { displayClock, nowMinutesLocal } from "@/lib/time";
+import { minutesToClock } from "@/lib/service";
 import { formatClock, minutesUntil } from "@/lib/time";
 import { useTransit } from "./transit-context";
 import { useApi } from "./use-api";
@@ -82,7 +87,7 @@ function catchCopy(c: Catch): { text: string; tone: string } {
 }
 
 /** Advice for one line at this stop: the first bus you can still make. */
-function CatchHint({ items, walk, now }: { items: StopArrival[]; walk: number; now: number }) {
+function catchFor(items: StopArrival[], walk: number, now: number): { text: string; tone: string } | null {
   const usable = items.filter((a) => !a.cancelled);
   if (usable.length === 0) return null;
   const first = canCatch(minutesUntil(usable[0].expectedAt, now), walk);
@@ -95,7 +100,22 @@ function CatchHint({ items, walk, now }: { items: StopArrival[]; walk: number; n
       tone = next.tone;
     }
   }
-  return <span className={`block truncate text-[12.5px] leading-tight ${tone}`}>{text}</span>;
+  return { text, tone };
+}
+
+/** What sits under the destination: last-bus warning first, then walking advice. */
+function Subline({ parts }: { parts: { text: string; tone: string }[] }) {
+  if (parts.length === 0) return null;
+  return (
+    <span className="block truncate text-[12.5px] leading-tight">
+      {parts.map((p, i) => (
+        <span key={i} className={p.tone}>
+          {i > 0 && <span className="text-ink-3"> · </span>}
+          {p.text}
+        </span>
+      ))}
+    </span>
+  );
 }
 
 const ARRIVALS_POLL_MS = 20_000;
@@ -150,6 +170,7 @@ function Minutes({ a, now, lead }: { a: StopArrival; now: number; lead: boolean 
 interface Group {
   key: string;
   lineId: string;
+  direction: DirectionId | null;
   headsign: string | null;
   items: StopArrival[];
 }
@@ -158,7 +179,7 @@ function group(arrivals: StopArrival[]): Group[] {
   const map = new Map<string, Group>();
   for (const a of arrivals) {
     const key = `${a.lineId}|${a.direction ?? "?"}`;
-    const g = map.get(key) ?? { key, lineId: a.lineId, headsign: a.headsign, items: [] };
+    const g = map.get(key) ?? { key, lineId: a.lineId, direction: a.direction, headsign: a.headsign, items: [] };
     g.items.push(a);
     map.set(key, g);
   }
@@ -167,11 +188,59 @@ function group(arrivals: StopArrival[]): Group[] {
   );
 }
 
+/** Today's timetable of every line at the stop (one request per line and day, shared cache). */
+function useStopTimetables(stop: BusStop | undefined): Map<string, LineTimetable> {
+  const [tables, setTables] = useState<Map<string, LineTimetable>>(new Map());
+  const ids = stop?.lineIds.join(",") ?? "";
+  useEffect(() => {
+    let alive = true;
+    setTables(new Map());
+    for (const id of ids ? ids.split(",") : []) {
+      request(`timetable:${id}`)
+        .then((env) => {
+          if (alive) setTables((m) => new Map(m).set(id, env.data as LineTimetable));
+        })
+        .catch(() => {
+          /* no timetable: no last-bus warning for that line */
+        });
+    }
+    return () => {
+      alive = false;
+    };
+  }, [ids]);
+  return tables;
+}
+
+const toLocal = (iso: string) => nowMinutesLocal(new Date(iso));
+
+/** When the last bus of a line and direction passes this stop today, if known. */
+function lastFor(
+  line: BusLine | undefined,
+  direction: DirectionId | null,
+  stop: BusStop | undefined,
+  tables: Map<string, LineTimetable>,
+  items: StopArrival[],
+  nowMin: number,
+) {
+  if (!line || !direction || !stop) return null;
+  const dir = line.directions.find((d) => d.id === direction);
+  const tdir = tables.get(line.id)?.directions.find((d) => d.direction === direction);
+  if (!dir || !tdir) return null;
+  return lastBusAtStop(tdir, dir, stop, items, nowMin, toLocal);
+}
+
+/** How long before the last bus the warning appears. */
+const LAST_WARN_MIN = Number(process.env.NEXT_PUBLIC_LAST_WARN_MIN) || 90;
+
 export function ArrivalsBoard({ stopId, limit }: { stopId: string; limit?: number }) {
   const { lineById, stopById, now } = useTransit();
   const res = useArrivals(stopId);
   const geo = useLocation();
   const stop = stopById.get(stopId);
+  const tables = useStopTimetables(stop);
+  // Service-day frame: after midnight, keep counting from yesterday (24:xx) like the timetable does.
+  const rawNowMin = nowMinutesLocal(new Date(now));
+  const nowMin = rawNowMin < 4 * 60 ? rawNowMin + 24 * 60 : rawNowMin;
   const metres = geo.status === "ok" && stop ? distanceM(geo, stop) : null;
   const walk = metres !== null ? walkMinutes(metres) : null;
   // Per-bus advice only when walking there makes sense.
@@ -180,14 +249,41 @@ export function ArrivalsBoard({ stopId, limit }: { stopId: string; limit?: numbe
   if (res.loading && !res.data) return <Skeleton rows={3} />;
   if (res.error && !res.data) return <ErrorNote onRetry={res.refresh}>{res.error}</ErrorNote>;
   const upcoming = (res.data?.arrivals ?? []).filter((a) => Date.parse(a.expectedAt) >= now - 60_000);
+  const allGroups = group(upcoming);
+  // Lines that will not pass again today (their last bus has gone, or no service at all).
+  const finished: BusLine[] = [];
+  if (stop) {
+    for (const id of stop.lineIds) {
+      const line = lineById.get(id);
+      const t = tables.get(id);
+      if (!line || !t || allGroups.some((g) => g.lineId === id)) continue;
+      const lasts = line.directions
+        .filter((d) => d.stopIds.includes(stop.id) && d.stopIds[d.stopIds.length - 1] !== stop.id)
+        .map((d) => lastFor(line, d.id, stop, tables, [], nowMin));
+      if (lasts.length > 0 && lasts.every((l) => l === null || l.at < nowMin - 3)) finished.push(line);
+    }
+  }
+  const finishedNote =
+    finished.length > 0 ? (
+      <p className="mt-2 flex flex-wrap items-center gap-1.5 px-1 text-[12.5px] text-ink-2">
+        Ya no pasan hoy:
+        {finished.map((l) => (
+          <LineBadge key={l.id} line={l} size={11} />
+        ))}
+      </p>
+    ) : null;
   if (upcoming.length === 0) {
+    const allDone = stop && finished.length === stop.lineIds.length;
     return (
-      <Empty title="Sin autobuses en los próximos 90 minutos">
-        Puede que el servicio haya terminado por hoy. Consulta el horario de cada línea.
-      </Empty>
+      <>
+        <Empty title={allDone ? "Ya no pasan más autobuses hoy por esta parada" : "Sin autobuses en los próximos 90 minutos"}>
+          {allDone ? "Mañana vuelven a pasar; consulta el horario de cada línea." : "Puede que el servicio haya terminado por hoy. Consulta el horario de cada línea."}
+        </Empty>
+        {!allDone && finishedNote}
+      </>
     );
   }
-  const groups = group(upcoming).slice(0, limit);
+  const groups = allGroups.slice(0, limit);
 
   return (
     <div>
@@ -195,6 +291,25 @@ export function ArrivalsBoard({ stopId, limit }: { stopId: string; limit?: numbe
       <ul className="list-card">
         {groups.map((g) => {
           const line = lineById.get(g.lineId);
+          const parts: { text: string; tone: string }[] = [];
+          const last = lastFor(line, g.direction, stop, tables, g.items, nowMin);
+          if (last && last.at - nowMin <= LAST_WARN_MIN && last.at >= nowMin - 3) {
+            // Is one of the buses on screen the last one? Learnt times match to the minute.
+            const tol = last.learnt ? 2 : 6;
+            const shown = g.items.slice(0, 2).map((a) => localMinutes(a.scheduledAt, nowMin, toLocal));
+            const latest = Math.max(...g.items.map((a) => localMinutes(a.scheduledAt, nowMin, toLocal)));
+            const match = shown.findIndex((m) => Math.abs(m - last.at) <= tol && m >= latest - tol);
+            const when = displayClock(minutesToClock(last.at));
+            const text =
+              match === 0
+                ? "Último del día"
+                : match === 1
+                  ? "El siguiente es el último"
+                  : `Último: ${last.learnt ? "" : "≈ "}${when}`;
+            parts.push({ text, tone: "font-semibold text-amber" });
+          }
+          const advice = advise !== null ? catchFor(g.items, advise, now) : null;
+          if (advice) parts.push(advice);
           return (
             <li key={g.key} className="flex min-h-[56px] items-center gap-3 px-3.5 py-2.5">
               {line ? (
@@ -208,7 +323,7 @@ export function ArrivalsBoard({ stopId, limit }: { stopId: string; limit?: numbe
                 <span className="block truncate text-[16px] font-medium">
                   {g.headsign ? g.headsign : "Sentido desconocido"}
                 </span>
-                {advise !== null && <CatchHint items={g.items} walk={advise} now={now} />}
+                <Subline parts={parts} />
               </span>
               <span className="flex shrink-0 items-baseline gap-3.5">
                 {g.items.slice(0, 2).map((a, i) => (
@@ -221,6 +336,7 @@ export function ArrivalsBoard({ stopId, limit }: { stopId: string; limit?: numbe
           );
         })}
       </ul>
+      {finishedNote}
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 text-[12px] text-ink-2">
         <span>Minutos en directo; horas, según horario; ≈, aproximado.</span>
         <Updated iso={res.data?.fetchedAt ?? null} now={now} />

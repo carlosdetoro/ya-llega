@@ -121,7 +121,7 @@ El mapa base se calma para que las líneas manden (`refineBaseMap` en `map-view.
 | Estado en directo | `app-shell.tsx` · `LiveChip` | Punto lima con borde; late una vez por actualización |
 | Hoja | `bottom-sheet.tsx` | 3 alturas: 148 px, media, completa. Con `onClose`: X y cerrar deslizando |
 | Pestañas | `app-shell.tsx` · `TabBar` | Cápsula + «Ruta» aparte. Activa: blanco y azul ruta |
-| Llegadas | `arrivals.tsx` | Primera de cada línea grande: directo en chip lima (`live-chip`), horario en gris. Con ubicación: tiempo andando arriba y consejo por línea («Sal ya» en azul, «Vas justo» en ámbar) |
+| Llegadas | `arrivals.tsx` | Primera de cada línea grande: directo en chip lima (`live-chip`), horario en gris. Con ubicación: tiempo andando arriba y consejo por línea («Sal ya» en azul, «Vas justo» en ámbar). Último autobús en ámbar seminegrita («Último: 22:53»), antes que el consejo; «Ya no pasan hoy» con insignias debajo |
 | Insignia de línea | `ui.tsx` · `LineBadge` | Radio 0,5 em; búho en cápsula con anillo |
 | Estados | `ui.tsx` · `StatusPill` | Directo, programado, sin actualizar, no disponible |
 | Autobús | `vehicle-panel.tsx` | Panel con tinte azul; próxima parada con minutos en Geist; «Ver línea» en azul ruta |
@@ -165,6 +165,7 @@ Objetivos táctiles de 44 px o más. Márgenes seguros con `env(safe-area-inset-
 
 | Fecha | Cambio |
 | --- | --- |
+| 12 nov 2026 | Aviso del último autobús en las llegadas y nota «Ya no pasan hoy». |
 | 12 nov 2026 | Usabilidad ([informe](USABILITY.md)): paradas que se abren con un toque cercano, zona táctil de 44 px en autobuses y controles, borde oscuro en líneas claras. Inicio con la parada más cercana. Lámina de color con los colores reales de las líneas. |
 | 12 nov 2026 | Mapa más fino: base más sobria (papel, calles blancas, agua y parques suaves, nombres en español, sin escudos) y trazados más finos. «¿Me da tiempo?» en las llegadas: tiempo andando y «Sal en N min», «Sal ya», «Vas justo», «No llegas». |
 | 12 nov 2026 | Panel del autobús: de azul sólido a cristal claro con tinte azul sutil; texto en tinta, «Ver línea» en azul ruta. Cristal por defecto más transparente (velo 10 % y 26 %, desenfoque 10 y 18 px). |

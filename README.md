@@ -129,13 +129,15 @@ Tipografía: San Francisco en dispositivos Apple (solo puede usarse como fuente 
 
 **Prioridad actual: la versión móvil.** Las funcionalidades se hacen una a una, en este orden. Estado: ⏳ en curso · ⬜ pendiente · ✅ hecha.
 
+La hora del último autobús en cada parada sale de la última salida de cabecera más lo que tarda el autobús en llegar a esa parada, aprendido de las llegadas del día (en la prueba, todas las llegadas de una misma línea daban el mismo tiempo, al minuto). Sin llegadas de las que aprender, se estima por la distancia a 14 km/h y se marca con «≈».
+
 «¿Me da tiempo?» cuenta la distancia en línea recta × 1,3 (las calles no son rectas) a 4,5 km/h, con un minuto de margen. Solo pide la ubicación tras un toque; después la recuerda y la sigue mientras la app está a la vista.
 
 | # | Funcionalidad | Qué hace | Estado |
 | --- | --- | --- | --- |
 | 1 | ¿Me da tiempo? | Tiempo andando desde tu ubicación hasta la parada frente a cada llegada: «Sal en 4 min», «Sal ya», «Vas justo», «No llegas» | ✅ |
 | 2 | Parada más cercana al abrir | Sin favoritas, o lejos de ellas, la app abre con las llegadas de la parada que tienes al lado (entre las que están a dos minutos, la que tiene más líneas) y las de enfrente | ✅ |
-| 3 | Aviso del último autobús | «El último 3 hacia El Campillo pasa a las 22:30», a partir del horario del día | ⬜ |
+| 3 | Aviso del último autobús | En las llegadas, desde 90 min antes: «Último: 22:53», «Último del día» o «El siguiente es el último». Debajo, «Ya no pasan hoy» con las líneas terminadas | ✅ |
 | 4 | Favoritas con nombre y sentido | «Casa: línea 3 hacia el centro» en vez de la parada entera | ⬜ |
 | 5 | Accesos directos desde el icono | Al mantener pulsado el icono, abrir paradas favoritas (Android; en iPhone es limitado) | ⬜ |
 | 6 | Mapa más fino | Trazados de línea más finos y elegantes, mapa base más sobrio | ✅ |
