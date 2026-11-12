@@ -140,7 +140,7 @@ export function NearbyStops({ max = 5 }: { max?: number }) {
         <button
           onClick={locate}
           disabled={geo.status === "asking"}
-          className="-my-2 inline-flex min-h-[44px] items-center gap-2 text-[15px] font-medium text-ink hover:text-wine disabled:opacity-60"
+          className="-my-2 inline-flex min-h-[44px] items-center gap-2 text-[15px] font-medium text-ink hover:text-accent disabled:opacity-60"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
             <circle cx="12" cy="12" r="3.5" fill="currentColor" />

@@ -1,6 +1,8 @@
 // Roboto for Android and other systems. Served from this site and only downloaded where the
 // system font is not San Francisco (see --font-sans in globals.css).
 import "@fontsource-variable/roboto";
+// Brand face, used only by the wordmark and the about page title.
+import "@fontsource-variable/geist";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/app-shell";

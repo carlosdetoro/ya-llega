@@ -194,7 +194,7 @@ export function MapView() {
       paint: {
         "circle-radius": 9,
         "circle-color": "#ffffff",
-        "circle-stroke-color": "#7b1e3a",
+        "circle-stroke-color": "#2e47e8",
         "circle-stroke-width": 4,
       },
     });

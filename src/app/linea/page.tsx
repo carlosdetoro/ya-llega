@@ -141,7 +141,7 @@ function Timetable({ timetable, direction }: { timetable: LineTimetable; directi
             const past = clockToMinutes(t) < nowMin;
             const next = !showAll ? i === 0 : i === nextIdx;
             return (
-              <li key={`${t}-${i}`} className={`${past ? "text-ink-3" : ""} ${next ? "font-semibold text-wine" : ""}`}>
+              <li key={`${t}-${i}`} className={`${past ? "text-ink-3" : ""} ${next ? "font-semibold text-accent" : ""}`}>
                 {displayClock(t)}
               </li>
             );

@@ -31,7 +31,7 @@ const STATE_COPY: Record<DataState, string> = {
  */
 export function StatusPill({ state, tick }: { state: DataState; tick?: number }) {
   const tone = {
-    live: "bg-wine-soft text-wine",
+    live: "bg-live text-ink",
     scheduled: "bg-paper text-ink-2 ring-1 ring-rule-strong",
     stale: "bg-amber-soft text-amber",
     unavailable: "bg-paper text-ink-3 ring-1 ring-rule",
@@ -127,8 +127,8 @@ export function FavouriteButton({ active, onClick, label }: { active: boolean; o
       <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden>
         <path
           d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8L3.5 9.7l5.9-.8z"
-          fill={active ? "var(--wine)" : "none"}
-          stroke={active ? "var(--wine)" : "currentColor"}
+          fill={active ? "var(--accent)" : "none"}
+          stroke={active ? "var(--accent)" : "currentColor"}
           strokeWidth="1.6"
           strokeLinejoin="round"
         />

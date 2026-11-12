@@ -43,7 +43,7 @@ function Minutes({ a, now, lead }: { a: StopArrival; now: number; lead: boolean 
   return (
     <span aria-label={label} className="tnum inline-flex items-baseline">
       {m === 0 ? (
-        <span className="text-[22px] font-bold leading-none tracking-[-0.02em] text-wine">Ya</span>
+        <span className="text-[22px] font-bold leading-none tracking-[-0.02em] text-accent">Ya</span>
       ) : (
         <>
           <span className="text-[22px] font-bold leading-none tracking-[-0.02em]">

@@ -115,9 +115,13 @@ Ruta A, «Cristal», elegida entre tres exploraciones (lienzo de diseño «Logro
 - En las fichas, volver y favorito flotan sobre el mapa.
 - Autobuses como cápsulas del color oficial con borde de cristal; los búho llevan un anillo oscuro.
 
+Marca «Trazo» (elegida entre tres rutas, lienzo «Logroño Bus · Rutas de marca»): la virgulilla de la ñ dibujada como un recorrido con un autobús en la punta. Logotipo «logroño» en minúsculas con Geist (solo en la marca), azul ruta `#2E47E8` para selección y enlaces, verde lima `#C7F34A` para lo que va en directo (siempre con texto oscuro encima). Piezas en `src/components/brand.tsx`; iconos en `src/app/icon.svg`, `src/app/apple-icon.png` y `public/icon-*.png`.
+
+Estilos de cristal para probar en el móvil: añade `?glass=transparente`, `?glass=lente`, `?glass=iris` o `?glass=cristal` (el de siempre) a la dirección. El dispositivo lo recuerda.
+
 Tokens en `src/app/globals.css` (`--glass`, `--glass-strong`, `--glass-blur`, utilidades `glass` y `glass-strong`). Sin `backdrop-filter`, o con «reducir transparencia», el cristal pasa a ser opaco.
 
-Tipografía: San Francisco en dispositivos Apple (solo puede usarse como fuente del sistema, no se descarga), Roboto en Android (la del sistema) y Roboto servida desde la propia web en el resto (`@fontsource-variable/roboto`, que solo se descarga donde hace falta). Cifras tabulares en tiempos y números. Acento vino `#7B1E3A`, reservado para «en directo» y la selección.
+Tipografía: San Francisco en dispositivos Apple (solo puede usarse como fuente del sistema, no se descarga), Roboto en Android (la del sistema) y Roboto servida desde la propia web en el resto (`@fontsource-variable/roboto`, que solo se descarga donde hace falta). Cifras tabulares en tiempos y números. 
 
 ## Pendiente
 

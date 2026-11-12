@@ -2,7 +2,8 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { AppIcon, TrazoMark, Wordmark } from "./brand";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { type ReactNode, Suspense, useEffect, useRef } from "react";
 import { BottomSheet } from "./bottom-sheet";
 import { sheet } from "./sheet-store";
@@ -23,6 +24,8 @@ const ICONS = {
   stops: "M12 21s-6-5.5-6-11a6 6 0 1112 0c0 5.5-6 11-6 11zm0-8.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z",
   route: "M6 19a2 2 0 100-4 2 2 0 000 4zM18 9a2 2 0 100-4 2 2 0 000 4zM6 15V9a3 3 0 013-3h7M18 9v6a3 3 0 01-3 3H8",
 };
+
+const GLASS_STYLES = ["cristal", "transparente", "lente", "iris"];
 
 const NAV = [
   { href: "/", label: "Mapa", icon: ICONS.map },
@@ -47,17 +50,14 @@ function Icon({ d, size = 22, width = 1.8 }: { d: string; size?: number; width?:
   );
 }
 
-function Wordmark() {
+function HomeWordmark() {
   return (
-    <Link href="/" className="flex min-h-[40px] items-center gap-2" aria-label="Logroño Bus, inicio">
-      <svg width="32" height="32" viewBox="0 0 512 512" className="shrink-0 rounded-[9px]" aria-hidden>
-        <rect width="512" height="512" fill="var(--wine)" />
-        <path d="M176 136V336H312" fill="none" stroke="#fff" strokeWidth="56" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx="176" cy="136" r="16" fill="var(--wine)" />
-        <circle cx="348" cy="336" r="46" fill="#fff" />
-        <circle cx="348" cy="336" r="20" fill="var(--wine)" />
-      </svg>
-      <span className="text-[17px] font-semibold tracking-[-0.02em]">Logroño Bus</span>
+    <Link href="/" className="flex min-h-[40px] items-center gap-2.5" aria-label="Logroño Bus, inicio">
+      <AppIcon size={32} />
+      <span className="flex items-baseline gap-1.5">
+        <Wordmark size={21} />
+        <span className="font-brand text-[21px] font-medium tracking-[-0.04em] text-ink-3">bus</span>
+      </span>
     </Link>
   );
 }
@@ -140,8 +140,8 @@ function TopBar() {
             <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden>
               <path
                 d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8L3.5 9.7l5.9-.8z"
-                fill={fav ? "var(--wine)" : "none"}
-                stroke={fav ? "var(--wine)" : "currentColor"}
+                fill={fav ? "var(--accent)" : "none"}
+                stroke={fav ? "var(--accent)" : "currentColor"}
                 strokeWidth="1.7"
                 strokeLinejoin="round"
               />
@@ -155,6 +155,9 @@ function TopBar() {
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-2.5">
+        <Link href="/acerca" aria-label="Sobre la app y su autor" className={roundButton}>
+          <TrazoMark size={30} />
+        </Link>
         <label className="glass pointer-events-auto flex h-[50px] min-w-0 flex-1 items-center gap-2.5 rounded-full pl-[18px] pr-2 focus-within:ring-2 focus-within:ring-ink/70">
           <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden className="shrink-0">
             <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.9" />
@@ -221,7 +224,9 @@ function TabBar({ innerRef }: { innerRef: React.RefObject<HTMLElement | null> })
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={`flex h-full flex-col items-center justify-center gap-0.5 rounded-full text-[11px] transition-colors ${
-                  active ? "bg-wine/12 font-semibold text-wine" : "font-medium text-ink active:bg-white/50"
+                  active
+                    ? "bg-white/60 font-semibold text-accent shadow-[inset_0_1px_0_rgb(255_255_255/0.95),0_2px_10px_rgb(20_24_27/0.12)]"
+                    : "font-medium text-ink active:bg-white/40"
                 }`}
               >
                 <Icon d={item.icon} />
@@ -236,7 +241,7 @@ function TabBar({ innerRef }: { innerRef: React.RefObject<HTMLElement | null> })
         aria-label="Planificar ruta"
         aria-current={routeActive ? "page" : undefined}
         className={`glass grid h-[var(--tab-h)] w-[var(--tab-h)] shrink-0 place-items-center rounded-full ${
-          routeActive ? "text-wine" : "text-ink"
+          routeActive ? "text-accent" : "text-ink"
         }`}
       >
         <Icon d={route.icon} size={24} />
@@ -257,6 +262,22 @@ function Shell({ children }: { children: ReactNode }) {
     selectVehicle(null);
   }, [pathname, detail.id, selectVehicle]);
 
+  // Glass style: ?glass=transparente|lente|iris|cristal in the address, remembered on this device.
+  const params = useSearchParams();
+  useEffect(() => {
+    const KEY = "logrono-bus:glass";
+    const asked = params.get("glass");
+    let style = "cristal";
+    try {
+      if (asked && GLASS_STYLES.includes(asked)) localStorage.setItem(KEY, asked);
+      style = localStorage.getItem(KEY) ?? style;
+    } catch {
+      style = asked && GLASS_STYLES.includes(asked) ? asked : style;
+    }
+    if (style === "cristal") delete document.documentElement.dataset.glass;
+    else document.documentElement.dataset.glass = style;
+  }, [params]);
+
   // A tapped bus opens its card at mid height.
   useEffect(() => {
     if (selectedVehicleId) sheet.request("half");
@@ -269,7 +290,7 @@ function Shell({ children }: { children: ReactNode }) {
         {/* Desktop sidebar (on the roadmap: it will take the glass language after mobile) */}
         <aside className="relative z-10 hidden w-[var(--sidebar)] shrink-0 flex-col border-r border-rule bg-paper-raised md:flex">
           <header className="flex items-center justify-between px-5 pb-3 pt-4">
-            <Wordmark />
+            <HomeWordmark />
             <LiveStatus />
           </header>
           <nav aria-label="Principal" className="px-3">

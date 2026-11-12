@@ -45,7 +45,7 @@ export default function LinesPage() {
           </span>
           <span className="tnum shrink-0 text-right text-[12px] leading-snug text-ink-3">
             {n > 0 && (
-              <span className="block font-medium text-wine">
+              <span className="block font-medium text-accent">
                 {n} {n === 1 ? "bus" : "buses"}
               </span>
             )}
