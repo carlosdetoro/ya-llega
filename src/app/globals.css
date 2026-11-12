@@ -15,7 +15,7 @@
   --rule-strong: #b9bdb6;
   --ink: #1c2023;
   --ink-2: #4a5056;
-  --ink-3: #6b7177;
+  --ink-3: #63696f;
   --accent: #2e47e8;
   --accent-soft: #e4e8ff;
   --live: #c7f34a;
@@ -24,7 +24,7 @@
   --focus: #1f5fbf;
 
   --radius-s: 6px;
-  --radius-m: 12px;
+  --radius-m: 16px;
   --radius-l: 20px;
 
   --sidebar: 400px;
@@ -161,6 +161,50 @@ body {
   );
 }
 
+/* ---------- Brand in the interface ---------- */
+
+/* Titles and big numbers speak in the brand face: Geist, tight, lowercase-friendly. Body stays SF/Roboto. */
+@utility brand-title {
+  font-family: var(--font-brand);
+  font-weight: 650;
+  letter-spacing: -0.045em;
+}
+
+/* Live minutes sit on a lime chip, the way the brand marks "now". Dark text always. */
+@utility live-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  padding: 5px 11px 6px;
+  border-radius: 999px;
+  background: var(--live);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px rgb(14 17 22 / 0.08);
+}
+
+/* The Trazo loader: the route draws itself, the bus runs to its tip. */
+.trazo-loader path {
+  stroke-dasharray: 90;
+  stroke-dashoffset: 90;
+  animation: trazo-draw 1.4s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+}
+.trazo-loader circle {
+  animation: trazo-dot 1.4s ease-in-out infinite;
+}
+@keyframes trazo-draw {
+  0% { stroke-dashoffset: 90; }
+  55%, 100% { stroke-dashoffset: 0; }
+}
+@keyframes trazo-dot {
+  0%, 45% { opacity: 0; transform: scale(0.4); }
+  60%, 85% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; }
+}
+.trazo-loader circle { transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: reduce) {
+  .trazo-loader path, .trazo-loader circle { animation: none; stroke-dashoffset: 0; opacity: 1; }
+}
+
 /* ---------- Glass material ---------- */
 /* Tailwind utilities, so they also work with variants (md:glass-strong). */
 @utility glass {
@@ -200,7 +244,7 @@ body {
 
 /* Rows that sit on glass: a lighter frosted plate, no hard border. */
 .list-card {
-  border-radius: 18px;
+  border-radius: 22px;
   overflow: hidden;
   /* A thinner pane of glass inside the sheet: lighter than the sheet, with its own lit top edge. */
   background: rgba(255, 255, 255, 0.42);
@@ -243,7 +287,7 @@ body {
   min-width: 2.1em;
   height: 1.65em;
   padding: 0 0.42em;
-  border-radius: 0.38em;
+  border-radius: 0.5em;
   font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1;

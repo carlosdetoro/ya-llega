@@ -78,7 +78,7 @@ export function Updated({ iso, now }: { iso: string | null; now: number }) {
 export function SectionTitle({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
   return (
     <div className="mb-2 mt-6 flex items-baseline justify-between gap-3 px-1 first:mt-0">
-      <h2 className="text-[15px] font-semibold text-ink">{children}</h2>
+      <h2 className="brand-title text-[17px] text-ink">{children}</h2>
       {aside}
     </div>
   );

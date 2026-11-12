@@ -31,7 +31,7 @@ function Minutes({ a, now, lead }: { a: StopArrival; now: number; lead: boolean 
       </span>
     );
   }
-  const approx = a.predictionInaccurate && m > 0 ? <span className="mr-px font-normal text-ink-3">≈</span> : null;
+  const approx = a.predictionInaccurate && m > 0 ? <span className="mr-px font-normal opacity-60">≈</span> : null;
   if (!lead) {
     return (
       <span aria-label={label} className="tnum text-[15px] text-ink-2">
@@ -43,15 +43,15 @@ function Minutes({ a, now, lead }: { a: StopArrival; now: number; lead: boolean 
   return (
     <span aria-label={label} className="tnum inline-flex items-baseline">
       {m === 0 ? (
-        <span className="text-[22px] font-bold leading-none tracking-[-0.02em] text-accent">Ya</span>
+        <span className="live-chip brand-title text-[20px] leading-none">ya</span>
       ) : (
-        <>
-          <span className="text-[22px] font-bold leading-none tracking-[-0.02em]">
+        <span className="live-chip">
+          <span className="brand-title text-[20px] leading-none">
             {approx}
             {m}
           </span>
-          <span className="ml-0.5 text-[12px] font-medium text-ink-2">min</span>
-        </>
+          <span className="text-[12px] font-medium">min</span>
+        </span>
       )}
     </span>
   );

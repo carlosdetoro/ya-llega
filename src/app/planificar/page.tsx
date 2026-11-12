@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Planificar ruta" };
 export default function PlanPage() {
   return (
     <div>
-      <h1 className="mb-3 text-[22px] font-semibold tracking-[-0.02em]">Planificar ruta</h1>
+      <h1 className="mb-3 text-[22px] brand-title">Planificar ruta</h1>
       <Empty title="Todavía no disponible">
         <p>
           Calcular trayectos con transbordos exige un motor de rutas sobre el horario completo, y la API municipal solo

@@ -17,7 +17,7 @@ export default function StopsPage() {
 
   return (
     <div>
-      <h1 className="mb-3 px-1 text-[28px] font-bold tracking-[-0.025em]">Paradas</h1>
+      <h1 className="mb-3 px-1 text-[28px] brand-title">Paradas</h1>
       <div className="hidden md:block">
         <SearchField value={q} onChange={setQuery} placeholder="Nombre o número de parada" />
       </div>

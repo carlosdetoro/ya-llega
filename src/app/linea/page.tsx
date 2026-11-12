@@ -193,10 +193,10 @@ function LinePage() {
       <div className="hidden md:block">
         <BackLink href="/lineas">Líneas</BackLink>
       </div>
-      <div className="flex items-start gap-3 px-1">
+      <div className="flex items-start gap-3 px-1 pr-10 md:pr-1">
         <LineBadge line={line} size={26} />
         <div className="min-w-0 flex-1">
-          <h1 className="text-[24px] font-bold leading-[1.1] tracking-[-0.025em]">{line.name}</h1>
+          <h1 className="text-[24px] brand-title leading-[1.1]">{line.name}</h1>
           <p className="tnum mt-1 text-[13px] text-ink-2">
             {status ? statusCopy(status) : timetable.loading ? "Consultando horario…" : "Horario no disponible"}
           </p>

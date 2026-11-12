@@ -107,6 +107,8 @@ Un origen nuevo (por ejemplo GTFS-RT si el Ayuntamiento lo publica tras la nueva
 
 ## Diseño
 
+El sistema de diseño completo (marca, color, tipografía, cristal, componentes y registro de cambios) está en [DESIGN.md](DESIGN.md).
+
 Ruta A, «Cristal», elegida entre tres exploraciones (lienzo de diseño «Logroño Bus · Rutas de diseño móvil»). En el móvil todo flota sobre el mapa en un material de cristal claro, al estilo de Liquid Glass en iOS 26:
 
 - Buscador en cápsula y botón de ubicación arriba; debajo, el estado en directo.

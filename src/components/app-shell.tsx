@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { AppIcon, TrazoMark, Wordmark } from "./brand";
+import { AppIcon, TrazoLoader, TrazoMark, Wordmark } from "./brand";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { type ReactNode, Suspense, useEffect, useRef } from "react";
 import { BottomSheet } from "./bottom-sheet";
@@ -15,7 +15,11 @@ import { VehiclePanel } from "./vehicle-panel";
 
 const MapView = dynamic(() => import("./map-view").then((m) => m.MapView), {
   ssr: false,
-  loading: () => <div className="absolute inset-0 animate-pulse bg-rule/40" aria-label="Cargando mapa" />,
+  loading: () => (
+    <div className="absolute inset-0 grid place-items-center bg-paper">
+      <TrazoLoader label="Cargando mapa" />
+    </div>
+  ),
 });
 
 const ICONS = {
@@ -278,6 +282,15 @@ function Shell({ children }: { children: ReactNode }) {
     else document.documentElement.dataset.glass = style;
   }, [params]);
 
+  // Cards (a bus, a stop, a line) close back to the map; the browse sheet can only shrink.
+  const router = useRouter();
+  const closeCard = selectedVehicleId
+    ? () => selectVehicle(null)
+    : detail.kind
+      ? () => router.push("/")
+      : undefined;
+  const closeLabel = selectedVehicleId ? "Cerrar autobús" : detail.kind === "stop" ? "Cerrar parada" : "Cerrar línea";
+
   // A tapped bus opens its card at mid height.
   useEffect(() => {
     if (selectedVehicleId) sheet.request("half");
@@ -339,7 +352,9 @@ function Shell({ children }: { children: ReactNode }) {
         </main>
 
         {/* Mobile: floating glass sheet over the floating tab bar */}
-        <BottomSheet navRef={navRef}>{selectedVehicleId ? <VehiclePanel /> : children}</BottomSheet>
+        <BottomSheet navRef={navRef} onClose={closeCard} closeLabel={closeLabel}>
+          {selectedVehicleId ? <VehiclePanel /> : children}
+        </BottomSheet>
         <TabBar innerRef={navRef} />
       </div>
     </div>

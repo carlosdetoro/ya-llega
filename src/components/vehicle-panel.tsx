@@ -19,7 +19,7 @@ function NextStopEta({ iso, now, rough }: { iso: string; now: number; rough: boo
   const label = m === 0 ? `Llegando, hacia las ${formatClock(iso)}` : `Llega en ${m} minutos, a las ${formatClock(iso)}`;
   return (
     <span className="shrink-0 text-right" aria-label={label}>
-      <span className="tnum block text-[22px] font-semibold leading-none tracking-[-0.02em]">
+      <span className="tnum brand-title block text-[24px] leading-none">
         {m === 0 ? "Ya" : `${rough ? "≈" : ""}${m}`}
         {m > 0 && <span className="ml-0.5 text-[12px] font-normal text-ink-2">min</span>}
       </span>
@@ -43,7 +43,7 @@ export function VehiclePanel() {
       aria-label={`Autobús de la línea ${line.code}`}
       className="pointer-events-auto w-full pt-1 md:glass-strong md:max-w-[360px] md:rounded-[28px] md:p-4"
     >
-      <div className="flex items-start gap-3">
+      <div className="flex items-start gap-3 pr-9 md:pr-0">
         <LineBadge line={line} size={18} />
         <div className="min-w-0 flex-1">
           <p className="text-[18px] font-bold leading-tight tracking-[-0.01em]">
@@ -54,7 +54,7 @@ export function VehiclePanel() {
         <button
           onClick={() => selectVehicle(null)}
           aria-label="Cerrar"
-          className="-mr-2 -mt-2 grid h-11 w-11 place-items-center rounded-full text-ink-2 hover:bg-white/60"
+          className="-mr-2 -mt-2 hidden h-11 w-11 place-items-center rounded-full text-ink-2 hover:bg-white/60 md:grid"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
             <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.8" />

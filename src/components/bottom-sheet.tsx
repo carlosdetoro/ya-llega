@@ -29,7 +29,18 @@ function safeTopPx(): number {
  * Mobile bottom sheet with three resting heights. Drag the grabber (or tap it, or use the arrow
  * keys on it) to move between them; the map keeps everything above the sheet in view.
  */
-export function BottomSheet({ children, navRef }: { children: ReactNode; navRef: React.RefObject<HTMLElement | null> }) {
+export function BottomSheet({
+  children,
+  navRef,
+  onClose,
+  closeLabel = "Cerrar",
+}: {
+  children: ReactNode;
+  navRef: React.RefObject<HTMLElement | null>;
+  /** Detail cards (a stop, a line, a bus) can be closed, as in Apple Maps; the browse sheet only shrinks. */
+  onClose?: () => void;
+  closeLabel?: string;
+}) {
   const [snap, setSnap] = useState<Snap>(sheet.snap);
   const [sizes, setSizes] = useState<Record<Snap, number>>({ peek: PEEK, half: 360, full: 600 });
   const [dragH, setDragH] = useState<number | null>(null);
@@ -74,7 +85,7 @@ export function BottomSheet({ children, navRef }: { children: ReactNode; navRef:
     if (!d) return;
     const dy = e.clientY - d.y;
     if (Math.abs(dy) > 6) d.moved = true;
-    if (d.moved) setDragH(Math.min(sizes.full, Math.max(sizes.peek - 24, d.h - dy)));
+    if (d.moved) setDragH(Math.min(sizes.full, Math.max(sizes.peek - (onClose ? 110 : 24), d.h - dy)));
   };
   const onPointerUp = (e: React.PointerEvent) => {
     const d = drag.current;
@@ -89,6 +100,11 @@ export function BottomSheet({ children, navRef }: { children: ReactNode; navRef:
     const dy = e.clientY - d.y;
     const velocity = dy / Math.max(1, performance.now() - d.t); // px per ms, + is down
     const target = d.h - dy;
+    // A closable card pulled well below its smallest height, or flicked down from it, closes.
+    if (onClose && (target < sizes.peek - 60 || (snap === "peek" && velocity > 0.45))) {
+      onClose();
+      return;
+    }
     let next: Snap;
     if (Math.abs(velocity) > 0.45) {
       const i = ORDER.indexOf(snap) + (velocity < 0 ? 1 : -1);
@@ -133,6 +149,20 @@ export function BottomSheet({ children, navRef }: { children: ReactNode; navRef:
       >
         <span className="h-[5px] w-9 rounded-full bg-ink/20" />
       </button>
+      {onClose && (
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={closeLabel}
+          className="absolute right-1.5 top-1 z-10 grid h-11 w-11 place-items-center rounded-full"
+        >
+          <span className="grid h-[30px] w-[30px] place-items-center rounded-full bg-ink/[0.08] text-ink-2">
+            <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden>
+              <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+            </svg>
+          </span>
+        </button>
+      )}
       <div className="scroll-thin min-h-0 flex-1 overflow-y-auto overscroll-contain px-[18px] pb-5">{children}</div>
     </section>
   );

@@ -115,7 +115,7 @@ export default function HomePage() {
             favStops.map((s, i) => (
               <section key={s.id} className={i > 0 ? "mt-6" : ""}>
                 <div className="mb-2.5 flex items-baseline justify-between gap-3 px-1">
-                  <h2 className="text-[22px] font-bold tracking-[-0.02em]">
+                  <h2 className="text-[22px] brand-title">
                     <Link href={stopHref(s.id)}>{s.name}</Link>
                   </h2>
                   <span className="text-[13px] text-ink-2">{i === 0 ? "Tu parada favorita" : "Favorita"}</span>

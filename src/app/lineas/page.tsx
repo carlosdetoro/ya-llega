@@ -61,13 +61,13 @@ export default function LinesPage() {
 
   return (
     <div>
-      <h1 className="mb-3 px-1 text-[28px] font-bold tracking-[-0.025em]">Líneas</h1>
+      <h1 className="mb-3 px-1 text-[28px] brand-title">Líneas</h1>
       <ul className="list-card">
         {day.map(row)}
       </ul>
       {night.length > 0 && (
         <>
-          <h2 className="mb-2 mt-6 px-1 text-[15px] font-semibold">Líneas búho (nocturnas)</h2>
+          <h2 className="brand-title mb-2 mt-6 px-1 text-[17px]">Líneas búho (nocturnas)</h2>
           <ul className="list-card">
             {night.map(row)}
           </ul>

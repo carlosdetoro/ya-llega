@@ -38,8 +38,8 @@ function StopPage() {
       <div className="hidden md:block">
         <BackLink href="/paradas">Paradas</BackLink>
       </div>
-      <div className="flex items-start gap-3 px-1">
-        <h1 className="min-w-0 flex-1 text-[30px] font-bold leading-[1.05] tracking-[-0.025em]">{stop.name}</h1>
+      <div className="flex items-start gap-3 px-1 pr-10 md:pr-1">
+        <h1 className="min-w-0 flex-1 text-[30px] brand-title leading-[1.05]">{stop.name}</h1>
         <div className="hidden md:block">
           <FavouriteButton
             active={favourites.stops.includes(stop.id)}

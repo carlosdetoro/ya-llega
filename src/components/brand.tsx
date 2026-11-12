@@ -55,3 +55,13 @@ export function Wordmark({ size = 20, className = "" }: { size?: number; classNa
     </span>
   );
 }
+
+/** Loading state in the brand: the route draws itself and the bus appears at its tip. */
+export function TrazoLoader({ size = 56, label = "Cargando" }: { size?: number; label?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-label={label} className="trazo-loader">
+      <path d={TRAZO} pathLength={90} fill="none" stroke="var(--accent)" strokeWidth="11" strokeLinecap="round" />
+      <circle cx="80" cy="44" r="10" fill="var(--live)" stroke="var(--ink)" strokeWidth="4" />
+    </svg>
+  );
+}
