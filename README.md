@@ -158,6 +158,8 @@ Del [informe de usabilidad](USABILITY.md) (los arreglos rápidos, U1, U3, U4, U7
 
 Más adelante:
 
+- **Estado de la red**: un panel con toda la red de un vistazo (autobuses circulando frente a previstos por línea, retraso medio, líneas terminadas o sin servicio, avisos).
+
 - **Versión de escritorio**: aparcada hasta cerrar el móvil. Funciona hoy, pero heredará el lenguaje visual nuevo (barra lateral, ficha flotante, atajos de teclado).
 - **Notificaciones con la app cerrada** («avísame cuando falten 5 minutos»): necesitan un pequeño servidor aparte; GitLab Pages no puede enviarlas.
 - **Avisos del servicio**: no hay fuente legible; la página lo dice en vez de inventar.

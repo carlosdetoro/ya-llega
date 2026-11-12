@@ -9,7 +9,7 @@ import { BottomSheet } from "./bottom-sheet";
 import { sheet } from "./sheet-store";
 import { useTransit } from "./transit-context";
 import { DemoBanner, StatusPill } from "./ui";
-import { editFavourite, mapActions, setQuery, useQuery } from "./ui-store";
+import { editFavourite, isSearching, mapActions, setQuery, setSearching, useQuery } from "./ui-store";
 import { useDetail } from "@/lib/routes";
 import { VehiclePanel } from "./vehicle-panel";
 
@@ -178,7 +178,14 @@ function TopBar() {
             }}
             onFocus={() => {
               selectVehicle(null);
+              setSearching(true);
+              // Searching happens on the map tab, with the whole sheet for results.
+              if (pathname !== "/") router.push("/");
               sheet.request("full");
+            }}
+            onBlur={() => {
+              // Let a tap on a suggestion land before the start view goes away.
+              window.setTimeout(() => setSearching(false), 200);
             }}
             placeholder="Parada o línea"
             autoComplete="off"
@@ -266,7 +273,7 @@ function Shell({ children }: { children: ReactNode }) {
 
   // A new screen starts with the sheet at mid height and no bus selected.
   useEffect(() => {
-    sheet.request("half");
+    sheet.request(isSearching() ? "full" : "half");
     selectVehicle(null);
   }, [pathname, detail.id, selectVehicle]);
 

@@ -191,8 +191,9 @@ function group(arrivals: StopArrival[]): Group[] {
 }
 
 /** Today's timetable of every line at the stop (one request per line and day, shared cache). */
-function useStopTimetables(stop: BusStop | undefined, date?: string | null): Map<string, LineTimetable> {
-  const [tables, setTables] = useState<Map<string, LineTimetable>>(new Map());
+/** Line id → its timetable, or null when it could not be loaded (so callers know it has answered). */
+function useStopTimetables(stop: BusStop | undefined, date?: string | null): Map<string, LineTimetable | null> {
+  const [tables, setTables] = useState<Map<string, LineTimetable | null>>(new Map());
   // date === null: not wanted (yet); undefined: today.
   const ids = date === null ? "" : (stop?.lineIds.join(",") ?? "");
   useEffect(() => {
@@ -204,7 +205,8 @@ function useStopTimetables(stop: BusStop | undefined, date?: string | null): Map
           if (alive) setTables((m) => new Map(m).set(id, env.data as LineTimetable));
         })
         .catch(() => {
-          /* no timetable: no last-bus warning for that line */
+          // No timetable: no last-bus warning or first-bus time for that line.
+          if (alive) setTables((m) => new Map(m).set(id, null));
         });
     }
     return () => {
@@ -221,7 +223,7 @@ function lastFor(
   line: BusLine | undefined,
   direction: DirectionId | null,
   stop: BusStop | undefined,
-  tables: Map<string, LineTimetable>,
+  tables: Map<string, LineTimetable | null>,
   items: StopArrival[],
   nowMin: number,
 ) {
@@ -232,6 +234,66 @@ function lastFor(
   return lastBusAtStop(tdir, dir, stop, items, nowMin, toLocal);
 }
 
+/**
+ * Taxi lines, listed in La Rioja's public directory of transport services and on Camino guides.
+ * Kept to the two city-wide dispatch numbers; a number that stops working is easy to swap here.
+ */
+const TAXIS = [
+  { name: "Radio Taxi", tel: "+34941222122", shown: "941 22 21 22" },
+  { name: "Tele Taxi", tel: "+34941505050", shown: "941 50 50 50" },
+];
+
+/** When no bus is coming: a taxi, or another way to get there. */
+function Alternatives({ stop }: { stop: BusStop }) {
+  const at = `${stop.lat},${stop.lon}`;
+  const row =
+    "flex min-h-[48px] items-center gap-3 px-4 text-[15px] font-medium text-ink active:bg-white/50";
+  return (
+    <section className="mt-4" aria-labelledby="alt-title">
+      <h3 id="alt-title" className="brand-title mb-2 px-1 text-[17px]">
+        Otras formas de ir
+      </h3>
+      <ul className="list-card">
+        {TAXIS.map((t) => (
+          <li key={t.tel}>
+            <a href={`tel:${t.tel}`} className={row}>
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden className="shrink-0 text-accent">
+                <path
+                  d="M5 16v-4l2-5h10l2 5v4M5 16h14M5 16v2m14-2v2M7.5 13.5h.01M16.5 13.5h.01M10 7V5h4v2"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <span className="min-w-0 flex-1">Llamar a {t.name}</span>
+              <span className="tnum text-[14px] text-ink-2">{t.shown}</span>
+            </a>
+          </li>
+        ))}
+        <li>
+          <a
+            href={`https://www.google.com/maps/dir/?api=1&origin=${at}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={row}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden className="shrink-0 text-accent">
+              <path d="M12 21s-6-5.5-6-11a6 6 0 1112 0c0 5.5-6 11-6 11z" fill="none" stroke="currentColor" strokeWidth="1.8" />
+              <circle cx="12" cy="10" r="2.2" fill="currentColor" />
+            </svg>
+            <span className="min-w-0 flex-1">Cómo llegar desde aquí en Google Maps</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden className="shrink-0 text-ink-3">
+              <path d="M8 16L16 8M9 8h7v7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+          </a>
+        </li>
+      </ul>
+    </section>
+  );
+}
+
 /** How long before the last bus the warning appears. */
 const LAST_WARN_MIN = Number(process.env.NEXT_PUBLIC_LAST_WARN_MIN) || 90;
 
@@ -240,12 +302,15 @@ export function ArrivalsBoard({
   limit,
   only,
   legend = false,
+  alternatives = true,
 }: {
   stopId: string;
   limit?: number;
   only?: string[];
   /** How to read the times; shown once, on the stop page, not under every board. */
   legend?: boolean;
+  /** Taxis and Google Maps when no bus is coming; once per screen. */
+  alternatives?: boolean;
 }) {
   // A favourite can keep just some lines and directions ("lineId|direction").
   const keep = (lineId: string, direction: DirectionId | null) =>
@@ -304,8 +369,10 @@ export function ArrivalsBoard({
       if (times.length > 0) firstNext.set(line.id, Math.min(...times));
     }
   }
+  // Wait for every finished line's next-day timetable: a partial answer would name the wrong first bus.
+  const nextReady = finished.every((l) => nextTables.has(l.id));
   const firstRow =
-    firstNext.size > 0 ? (
+    nextReady && firstNext.size > 0 ? (
       <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
         <span>Primero {nextWord}, aprox.:</span>
         {finished
@@ -331,7 +398,7 @@ export function ArrivalsBoard({
         {firstRow}
       </div>
     ) : null;
-  const earliest = [...firstNext.entries()].sort((a, b) => a[1] - b[1])[0];
+  const earliest = nextReady ? [...firstNext.entries()].sort((a, b) => a[1] - b[1])[0] : undefined;
   if (upcoming.length === 0) {
     const watched = only && only.length > 0 ? new Set(only.map((k) => k.split("|")[0])).size : stop?.lineIds.length;
     const allDone = stop && finished.length === watched;
@@ -354,6 +421,7 @@ export function ArrivalsBoard({
         </Empty>
         {/* Everything has finished: the title says so; only the next day's first buses remain. */}
         {allDone ? firstRow && <div className="mt-2 px-1 text-[12.5px] text-ink-2">{firstRow}</div> : finishedNote}
+        {stop && alternatives && <Alternatives stop={stop} />}
       </>
     );
   }

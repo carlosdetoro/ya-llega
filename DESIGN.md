@@ -167,6 +167,7 @@ Objetivos táctiles de 44 px o más. Márgenes seguros con `env(safe-area-inset-
 
 | Fecha | Cambio |
 | --- | --- |
+| 12 nov 2026 | Buscador: al enfocarlo, la hoja muestra una vista de búsqueda (pista, favoritas y líneas) en vez de la página de debajo. Sin autobuses: «Otras formas de ir» con dos centralitas de taxi y Google Maps. |
 | 12 nov 2026 | Primer autobús del día siguiente en paradas y líneas terminadas. Mapa limitado al área de la red (más ~1 km) y sin alejarse más allá de verla entera. |
 | 12 nov 2026 | Cristal más transparente: velo 6 % y 14 %, desenfoque 8 y 14 px, reflejo más suave, tarjetas al 26 %, halo blanco suave en el texto de la hoja. Titulares a −0,02 em (antes −0,045, demasiado apretados). |
 | 12 nov 2026 | Barra de pestañas unificada en una cápsula. Hueco fijo de 14 px entre hoja y pestañas (en CSS, no medido). |

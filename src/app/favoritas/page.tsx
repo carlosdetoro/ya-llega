@@ -72,7 +72,7 @@ export default function FavouritesPage() {
         </div>
       )}
 
-      {stops.map((s) => {
+      {stops.map((s, i) => {
         const label = favourites.labels?.[s.id];
         return (
         <section key={s.id} className="mb-6">
@@ -99,7 +99,7 @@ export default function FavouritesPage() {
             <StarButton on label={`Quitar ${s.name} de favoritas`} onClick={() => toggleFavouriteStop(s.id)} />
           </div>
           {editing === s.id && <FavouriteEditor stop={s} onDone={() => editFavourite(null)} />}
-          <ArrivalsBoard stopId={s.id} limit={4} only={label?.only} />
+          <ArrivalsBoard stopId={s.id} limit={4} only={label?.only} alternatives={i === 0} />
         </section>
         );
       })}

@@ -26,6 +26,31 @@ export function useQuery(): string {
   );
 }
 
+/** The search field has focus: the sheet shows a search start view, not the page underneath. */
+let searching = false;
+const searchListeners = new Set<() => void>();
+
+export function setSearching(on: boolean) {
+  if (searching === on) return;
+  searching = on;
+  for (const l of searchListeners) l();
+}
+
+export function isSearching(): boolean {
+  return searching;
+}
+
+export function useSearching(): boolean {
+  return useSyncExternalStore(
+    (l) => {
+      searchListeners.add(l);
+      return () => searchListeners.delete(l);
+    },
+    () => searching,
+    () => false,
+  );
+}
+
 /** The stop whose favourite details are being edited (opened right after tapping the star). */
 let editing: string | null = null;
 const editListeners = new Set<() => void>();

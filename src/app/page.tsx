@@ -7,7 +7,7 @@ import { ArrivalsBoard } from "@/components/arrivals";
 import { NearbyStops, SearchField, StopList, searchStops } from "@/components/stops";
 import { useTransit } from "@/components/transit-context";
 import { ErrorNote, LineBadge, SectionTitle, Skeleton } from "@/components/ui";
-import { setQuery, useQuery } from "@/components/ui-store";
+import { setQuery, useQuery, useSearching } from "@/components/ui-store";
 import { stopHref, lineHref } from "@/lib/routes";
 import { distanceM, requestLocation, useLocation } from "@/components/location-store";
 import type { BusStop } from "@/lib/domain";
@@ -188,8 +188,59 @@ function LineLegend() {
   );
 }
 
+/** What the sheet shows while the search field is focused and still empty. */
+function SearchStart() {
+  const { network, stopById, favourites, lineById } = useTransit();
+  const router = useRouter();
+  if (!network) return null;
+  const favs = favourites.stops.map((id) => stopById.get(id)).filter((s) => s !== undefined);
+  const lines = [...network.lines].sort(
+    (a, b) => Number(a.isNight) - Number(b.isNight) || a.code.localeCompare(b.code, "es", { numeric: true }),
+  );
+  return (
+    <div className="pt-1">
+      <p className="px-1 text-[15px] text-ink-2">Escribe el nombre o el número de una parada, o el número de una línea.</p>
+      {favs.length > 0 && (
+        <>
+          <SectionTitle>Tus favoritas</SectionTitle>
+          <ul className="list-card">
+            {favs.map((s) => (
+              <li key={s.id}>
+                <Link
+                  href={stopHref(s.id)}
+                  onMouseDown={(e) => e.preventDefault()}
+                  className="flex min-h-[48px] items-center gap-3 px-4 text-[15px] font-medium"
+                >
+                  <span className="min-w-0 flex-1 truncate">{favourites.labels?.[s.id]?.name ?? s.name}</span>
+                  <span className="tnum text-[13px] text-ink-3">{s.id}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <SectionTitle>Líneas</SectionTitle>
+      <div className="flex flex-wrap gap-2 px-1">
+        {lines.map((l) => (
+          <button
+            key={l.id}
+            type="button"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => router.push(lineHref(l.id))}
+            aria-label={`Línea ${l.code}: ${lineById.get(l.id)?.name ?? ""}`}
+            className="grid min-h-[44px] min-w-[44px] place-items-center"
+          >
+            <LineBadge line={l} size={16} />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function HomePage() {
   const { network, networkError, stopById, favourites } = useTransit();
+  const searching = useSearching();
   useLaunchTarget();
   const geo = useLocation();
   // Typed in the floating search on phones, in the field below on desktop.
@@ -228,7 +279,9 @@ export default function HomePage() {
         <SearchField value={q} onChange={setQuery} placeholder="Busca una parada o su número" />
       </div>
 
-      {q.trim() ? (
+      {searching && !q.trim() ? (
+        <SearchStart />
+      ) : q.trim() ? (
         <div className="pt-1">
           {lineHits.map((l) => (
             <Link
@@ -265,7 +318,12 @@ export default function HomePage() {
                         : "Favorita"}
                   </span>
                 </div>
-                <ArrivalsBoard stopId={s.id} limit={4} only={favourites.labels?.[s.id]?.only} />
+                <ArrivalsBoard
+                  stopId={s.id}
+                  limit={4}
+                  only={favourites.labels?.[s.id]?.only}
+                  alternatives={i === 0 && !nearest}
+                />
               </section>
             ))
           ) : nearest ? (
