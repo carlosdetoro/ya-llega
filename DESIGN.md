@@ -173,6 +173,7 @@ Objetivos táctiles de 44 px o más. Márgenes seguros con `env(safe-area-inset-
 
 | Fecha | Cambio |
 | --- | --- |
+| 13 nov 2026 | Horario de hoy plegado en una fila (`details`) con primera y última salida y número de salidas. Aviso de instalación como tarjeta de lista con X, solo fuera de la app instalada. La leyenda de la parada cita el acierto medido. |
 | 13 nov 2026 | Estado de la red (`/red/`): cuatro cifras en tarjetas (directo, líneas con autobuses, retraso típico, sin actualizar), líneas con autobuses por sentido y aviso ámbar si debería haber uno en marcha y no se localiza, y «¿Acierta la app?» con la última medición. El chip «En directo» lleva una flecha y abre esta página. La pestaña activa abre y cierra el panel. |
 | 13 nov 2026 | Modo daltónicos: patrón de trazo por línea (10 patrones), líneas ×1,6 y número sobre el recorrido; insignias con contorno de 2 px. Introducción de tres pasos la primera vez. Los paneles cerrados ya no dejan píldora: se reabren desde cualquier pestaña. |
 | 13 nov 2026 | Introducción de tres pasos la primera vez (ubicación con su motivo). Al cerrar el panel de explorar queda solo el mapa, sin botón: lo reabre cualquier pestaña. |

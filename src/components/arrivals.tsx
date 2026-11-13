@@ -1,5 +1,6 @@
 "use client";
 
+import { headlineRate, loadAccuracy } from "@/lib/accuracy";
 import Link from "next/link";
 import type {
   BusLine,
@@ -404,6 +405,20 @@ function Alternatives({ stop }: { stop: BusStop }) {
   );
 }
 
+/** The measured hit rate, loaded only where the legend is shown. */
+function useHeadlineRate(on: boolean): number | null {
+  const [rate, setRate] = useState<number | null>(null);
+  useEffect(() => {
+    if (!on) return;
+    let alive = true;
+    void loadAccuracy().then((a) => alive && setRate(headlineRate(a)));
+    return () => {
+      alive = false;
+    };
+  }, [on]);
+  return rate;
+}
+
 /** How long before the last bus the warning appears. */
 const LAST_WARN_MIN = Number(process.env.NEXT_PUBLIC_LAST_WARN_MIN) || 90;
 
@@ -430,6 +445,7 @@ export function ArrivalsBoard({
     (direction === null && only.some((k) => k.startsWith(`${lineId}|`)));
   const { lineById, stopById, now } = useTransit();
   const res = useArrivals(stopId);
+  const rate = useHeadlineRate(legend);
   const geo = useLocation();
   const stop = stopById.get(stopId);
   const tables = useStopTimetables(stop);
@@ -663,7 +679,10 @@ export function ArrivalsBoard({
       {finishedNote}
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 text-[12px] text-ink-2">
         {legend && (
-          <span>Minutos: autobús localizado. Hora: según horario.</span>
+          <span>
+            Minutos: autobús localizado{rate !== null ? `, acierta al minuto el ${rate} % de las veces` : ""}. Hora: según
+            horario.
+          </span>
         )}
         <Updated iso={res.data?.fetchedAt ?? null} now={now} />
       </div>

@@ -7,30 +7,9 @@ import { LineStatus } from "@/components/line-status";
 import { useApi } from "@/components/use-api";
 import { ErrorNote, LineBadge, SectionTitle, Skeleton } from "@/components/ui";
 import type { BusLine, LineTimetable } from "@/lib/domain";
-import { asset, lineHref } from "@/lib/routes";
+import { lineHref } from "@/lib/routes";
+import { biasFor, headlineRate, loadAccuracy, type Accuracy } from "@/lib/accuracy";
 import { ago, clockToMinutes, nowMinutesLocal } from "@/lib/time";
-
-/** Shape of public/accuracy.json, written by scripts/measure-accuracy.ts. */
-interface Bucket {
-  horizon: string;
-  samples: number;
-  medianAbsSeconds: number;
-  p90AbsSeconds: number;
-  withinOneMinutePct: number;
-  biasSeconds: number;
-}
-interface Accuracy {
-  measuredFrom: string;
-  measuredTo: string;
-  minutes: number;
-  stops: number;
-  buses: number;
-  passings: number;
-  checkedPredictions: number;
-  app: Bucket[];
-  feed: Bucket[];
-  coverage: { app: { passings: number; shownPct: number }; feed: { passings: number; shownPct: number } };
-}
 
 function median(xs: number[]): number | null {
   if (xs.length === 0) return null;
@@ -123,10 +102,7 @@ function LineRow({ line, buses }: { line: BusLine; buses: PlacedVehicle[] }) {
 function AccuracySection() {
   const [acc, setAcc] = useState<Accuracy | null | "none">(null);
   useEffect(() => {
-    fetch(asset("/accuracy.json"), { cache: "no-cache" })
-      .then((r) => (r.ok ? r.json() : "none"))
-      .then(setAcc)
-      .catch(() => setAcc("none"));
+    void loadAccuracy().then((a) => setAcc(a ?? "none"));
   }, []);
 
   if (acc === null) return <Skeleton rows={2} />;
@@ -137,6 +113,9 @@ function AccuracySection() {
     new Intl.DateTimeFormat("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" }).format(new Date(iso));
   const rows = acc.app.filter((b) => b.samples >= 5);
   const headline = acc.app.find((b) => b.horizon === "2–5 min" && b.samples >= 5) ?? rows[0];
+  // Horizons where the app shifts its live minutes by the measured bias.
+  const mid: Record<string, number> = { "0–2 min": 1, "2–5 min": 3, "5–10 min": 7, "10–20 min": 15 };
+  const corrected = acc.app.filter((b) => biasFor(acc, mid[b.horizon] ?? -1) !== 0).sort((a) => (a.horizon === "2–5 min" ? -1 : 1));
 
   return (
     <div className="space-y-3">
@@ -144,7 +123,7 @@ function AccuracySection() {
         <div className="list-card px-4 py-3.5">
           <p className="text-[15px] leading-snug text-ink">
             Cuando la app dice que el autobús llega en {headline.horizon.replace("–", " a ")}, acierta al minuto en{" "}
-            <span className="tnum font-semibold">el {headline.withinOneMinutePct} %</span> de los casos.
+            <span className="tnum font-semibold">el {(headline.horizon === "2–5 min" && headlineRate(acc)) || headline.withinOneMinutePct} %</span> de los casos.
           </p>
           <p className="mt-1 text-[13px] text-ink-3">
             Medido el {day}, de {clock(acc.measuredFrom)} a {clock(acc.measuredTo)}: {acc.stops} paradas, {acc.buses} autobuses,{" "}
@@ -185,6 +164,16 @@ function AccuracySection() {
           <span className="tnum font-semibold text-ink">{acc.coverage.app.shownPct} %</span>; la lista municipal sola, en el{" "}
           <span className="tnum">{acc.coverage.feed.shownPct} %</span>. La diferencia son los autobuses que la app añade al
           verlos acercarse en el mapa.
+        </p>
+      )}
+      {corrected.length > 0 && (
+        <p className="px-1 text-[14px] leading-relaxed text-ink-2">
+          Los autobuses tienden a llegar {corrected[0].biasSeconds > 0 ? "algo más tarde" : "algo antes"} de lo que dice el servicio
+          municipal, así que la app ya corrige los minutos en directo con esta medición
+          {corrected[0].correctedWithinOneMinutePct !== undefined
+            ? ` (de 2 a 5 minutos vista, del ${corrected[0].withinOneMinutePct} % al ${corrected[0].correctedWithinOneMinutePct} % de aciertos al minuto)`
+            : ""}
+          .
         </p>
       )}
       <p className="px-1 text-[13px] leading-relaxed text-ink-3">

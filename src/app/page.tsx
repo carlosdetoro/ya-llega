@@ -14,6 +14,7 @@ import { useTransit } from "@/components/transit-context";
 import { ErrorNote, LineBadge, SectionTitle, Skeleton } from "@/components/ui";
 import { setQuery, useQuery, useSearching } from "@/components/ui-store";
 import { Onboarding } from "@/components/onboarding";
+import { InstallHint } from "@/components/install-hint";
 import { useSettings } from "@/components/settings-store";
 import { stopHref, lineHref } from "@/lib/routes";
 import {
@@ -421,6 +422,7 @@ export default function HomePage() {
       ) : (
         <>
           {!onboarded && <Onboarding />}
+          <InstallHint />
           {nearest && (
             <NearestStop
               stop={nearest.stop}

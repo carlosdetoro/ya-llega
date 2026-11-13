@@ -132,13 +132,16 @@ function summarise(errors: { horizon: number; error: number }[]) {
     const e = errors.filter((x) => x.horizon >= lo && x.horizon < hi).map((x) => x.error);
     const abs = e.map(Math.abs).sort((a, b) => a - b);
     const signed = [...e].sort((a, b) => a - b);
+    const bias = Math.round(quantile(signed, 0.5)) || 0;
     return {
       horizon: label,
       samples: e.length,
       medianAbsSeconds: Math.round(quantile(abs, 0.5)) || 0,
       p90AbsSeconds: Math.round(quantile(abs, 0.9)) || 0,
       withinOneMinutePct: e.length ? Math.round((100 * abs.filter((x) => x <= 60).length) / e.length) : 0,
-      biasSeconds: Math.round(quantile(signed, 0.5)) || 0,
+      biasSeconds: bias,
+      // Hit rate if every prediction were shifted by the bias (what the app does when it helps).
+      correctedWithinOneMinutePct: e.length ? Math.round((100 * e.filter((x) => Math.abs(x - bias) <= 60).length) / e.length) : 0,
     };
   });
 }
@@ -213,14 +216,16 @@ async function main() {
       }
       round++;
       if (round % 5 === 0) {
+        if (round >= 15) analyse(Date.now(), false);
         log(`${Math.round((Date.now() - start) / 60_000)} min · ${predictions.length} predicciones · ${tracks.size} autobuses · ${errors} errores`);
       }
       await sleep(Math.max(0, STOP_ROUND_MS - (Date.now() - t0)));
     }
   };
 
-  await Promise.all([pollVehicles(), pollStops()]);
-  const finishedAt = Date.now();
+  // Analysis of everything gathered so far. Written every 5 minutes as well as at the end, so an
+  // interrupted run still leaves a result.
+  const analyse = (finishedAt: number, final: boolean) => {
 
   // Passings of every bus at every sampled stop on its own direction.
   const passBy = new Map<string, number[]>(); // `${vehicleId}|${stopId}`
@@ -296,9 +301,15 @@ async function main() {
     coverage: { app: coverage("app"), feed: coverage("feed") },
   };
   writeFileSync(OUT, JSON.stringify(result, null, 2) + "\n");
-  if (RAW) writeFileSync(RAW, JSON.stringify({ stops: stops.map((s) => s.id), predictions, tracks: Object.fromEntries(tracks) }));
-  log("Hecho.");
-  console.log(JSON.stringify(result, null, 2));
+  if (RAW) writeFileSync(RAW, JSON.stringify({ stops: stops.map((s) => s.id), predictions, tracks: Object.fromEntries(tracks), vehicles: Object.fromEntries(vehicleInfo) }));
+  if (final) {
+    log("Hecho.");
+    console.log(JSON.stringify(result, null, 2));
+  }
+  };
+
+  await Promise.all([pollVehicles(), pollStops()]);
+  analyse(Date.now(), true);
 }
 
 void main();

@@ -6,10 +6,11 @@ import { useSyncExternalStore } from "react";
  * Small per-device settings: colour-blind mode and whether the first-run introduction was seen.
  * Kept in localStorage; every read is guarded (private mode, blocked storage).
  */
-type Settings = { colourBlind: boolean; onboarded: boolean };
+type Settings = { colourBlind: boolean; onboarded: boolean; installHidden: boolean };
+const SERVER: Settings = { colourBlind: false, onboarded: true, installHidden: true };
 const KEY = "logrono-bus:settings:v1";
 
-let state: Settings = { colourBlind: false, onboarded: true };
+let state: Settings = SERVER;
 let loaded = false;
 const listeners = new Set<() => void>();
 
@@ -19,9 +20,10 @@ function load() {
   try {
     const raw = localStorage.getItem(KEY);
     // No settings yet means a first visit: show the introduction.
-    state = raw ? { colourBlind: false, onboarded: false, ...JSON.parse(raw) } : { colourBlind: false, onboarded: false };
+    const fresh = { colourBlind: false, onboarded: false, installHidden: false };
+    state = raw ? { ...fresh, ...JSON.parse(raw) } : fresh;
   } catch {
-    state = { colourBlind: false, onboarded: true };
+    state = SERVER;
   }
   apply();
 }
@@ -51,7 +53,7 @@ export function useSettings(): Settings {
       return () => listeners.delete(l);
     },
     () => (load(), state),
-    () => ({ colourBlind: false, onboarded: true }),
+    () => SERVER,
   );
 }
 
@@ -59,4 +61,5 @@ export const settings = {
   setColourBlind: (on: boolean) => save({ colourBlind: on }),
   finishOnboarding: () => save({ onboarded: true }),
   replayOnboarding: () => save({ onboarded: false }),
+  hideInstall: () => save({ installHidden: true }),
 };

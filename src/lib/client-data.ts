@@ -7,6 +7,7 @@
 import type { DataMode, Envelope, LineTimetable, Network, StopArrivals, VehicleSnapshot } from "./domain";
 import { logronoProvider } from "./providers/logrono";
 import { mergeApproachingVehicles } from "./providers/normalize";
+import { correctArrivals, loadAccuracy } from "./accuracy";
 import type { TransitProvider } from "./providers/types";
 import { serviceDate } from "./time";
 
@@ -89,13 +90,16 @@ export async function request(key: string): Promise<Envelope<unknown>> {
   const [kind, id, date] = key.split(":");
   if (kind === "arrivals" && id) {
     const { value: net } = await network();
-    const [stop, fleet] = await Promise.all([
+    const [stop, fleet, accuracy] = await Promise.all([
       cached<StopArrivals>(`arrivals:${id}`, 15_000, 60_000, () => p.arrivals(net, id)),
       // The stop feed often misses the bus about to arrive; live positions fill it in.
       vehicles().catch(() => null),
+      // Measured bias, if the last measurement found one worth correcting.
+      MODE === "demo" ? null : loadAccuracy(),
     ]);
     const now = MODE === "demo" ? Date.parse(fleet?.value.fetchedAt ?? "") || Date.now() : Date.now();
-    const data = fleet ? mergeApproachingVehicles(stop.value, fleet.value.vehicles, net, now) : stop.value;
+    const merged = fleet ? mergeApproachingVehicles(stop.value, fleet.value.vehicles, net, now) : stop.value;
+    const data = correctArrivals(merged, accuracy, now);
     return envelope(data, stop.stale);
   }
   if (kind === "timetable" && id) {

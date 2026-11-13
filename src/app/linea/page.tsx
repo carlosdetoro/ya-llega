@@ -115,12 +115,14 @@ function Timetable({ timetable, direction }: { timetable: LineTimetable; directi
   const nextIdx = d.departures.findIndex((t) => clockToMinutes(t) >= nowMin);
   const upcoming = nextIdx === -1 ? [] : d.departures.slice(nextIdx);
   const shown = showAll ? d.departures : upcoming.slice(0, 12);
+  // The city timetable sometimes has 0-minute bands: leave them out.
+  const bands = d.frequencies.filter((f) => f.intervalMinutes > 0);
 
   return (
     <div>
-      {d.frequencies.length > 0 && (
+      {bands.length > 0 && (
         <ul className="mb-3 space-y-1 text-[14px]">
-          {d.frequencies.map((f, i) => (
+          {bands.map((f, i) => (
             <li key={i} className="tnum flex justify-between gap-3">
               <span className="text-ink-2">
                 {displayClock(f.first)}–{displayClock(f.last)}
@@ -158,6 +160,13 @@ function Timetable({ timetable, direction }: { timetable: LineTimetable; directi
       </div>
     </div>
   );
+}
+
+/** "112 salidas" for the summary row of the timetable. */
+function timetableSummary(timetable: LineTimetable, direction: DirectionId): string {
+  const d = timetable.directions.find((x) => x.direction === direction) ?? timetable.directions[0];
+  if (!d || d.departures.length === 0) return "Sin salidas";
+  return `${displayClock(d.departures[0])}–${displayClock(d.departures[d.departures.length - 1])} · ${d.departures.length} salidas`;
 }
 
 function LinePage() {
@@ -227,14 +236,27 @@ function LinePage() {
       </SectionTitle>
       <StopStrip line={line} direction={lineDirection} vehicles={mine} />
 
-      <SectionTitle>Horario de hoy</SectionTitle>
-      {timetable.loading ? (
-        <Skeleton rows={3} />
-      ) : timetable.data ? (
-        <Timetable timetable={timetable.data} direction={lineDirection} />
-      ) : (
-        <ErrorNote onRetry={timetable.refresh}>{timetable.error ?? "Horario no disponible"}</ErrorNote>
-      )}
+      {/* The full day stays one quiet row until asked for: the live strip above is what matters. */}
+      {timetable.data ? (
+        <details className="group mt-5 list-card">
+          <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-3 px-4 text-[15px] font-medium text-ink [&::-webkit-details-marker]:hidden">
+            <span>Horario de hoy</span>
+            <span className="tnum flex items-center gap-2 text-[13px] font-normal text-ink-3">
+              {timetableSummary(timetable.data, lineDirection)}
+              <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden className="transition-transform group-open:rotate-180">
+                <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+              </svg>
+            </span>
+          </summary>
+          <div className="border-t border-rule px-4 pb-4 pt-3">
+            <Timetable timetable={timetable.data} direction={lineDirection} />
+          </div>
+        </details>
+      ) : timetable.error ? (
+        <div className="mt-5">
+          <ErrorNote onRetry={timetable.refresh}>{timetable.error}</ErrorNote>
+        </div>
+      ) : null}
     </div>
   );
 }

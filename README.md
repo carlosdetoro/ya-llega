@@ -167,10 +167,10 @@ Del [informe de usabilidad](USABILITY.md) (los arreglos rápidos, U1, U3, U4, U7
 | # | Mejora | Hallazgo | Estado |
 | --- | --- | --- | --- |
 | 7 | Sustituir la pestaña «Ruta» por «Favoritas» (paradas con llegadas, más cercana primero, y líneas con su estado) | [U2](USABILITY.md#u2) | ✅ |
-| 8 | Agrupar autobuses solapados en el mapa | [U5](USABILITY.md#u5) | ⬜ |
+| 8 | Agrupar autobuses solapados en el mapa | [U5](USABILITY.md#u5) | Descartado |
 | 9 | Una sola forma de cerrar las fichas: la X de la hoja (sin flecha «‹» en el móvil) | [U6](USABILITY.md#u6) | ✅ |
 | 10 | Llegadas más legibles: destino en dos líneas, sin el «≈» que la API pone a todo, leyenda solo en la ficha de parada | [U9](USABILITY.md#u9), [U13](USABILITY.md#u13), [U14](USABILITY.md#u14) | ✅ |
-| 11 | Buscar calles y lugares | [U10](USABILITY.md#u10) | ⬜ |
+| 11 | Buscar calles y lugares | [U10](USABILITY.md#u10) | Descartado |
 | 12 | Probar en el iPhone al sol y con 5 personas | [U12](USABILITY.md#u12), [U17](USABILITY.md#u17) | ⬜ |
 
 | 13 | Modo oscuro (sigue el ajuste del móvil) | Petición | ✅ |
@@ -181,6 +181,9 @@ Del [informe de usabilidad](USABILITY.md) (los arreglos rápidos, U1, U3, U4, U7
 | 18 | Estado de la red (`/red/`, tocando el chip «En directo» o desde Líneas): autobuses por línea y sentido, retraso típico, líneas que deberían tener un autobús en marcha y no lo tienen, datos sin actualizar | Petición | ✅ |
 | 19 | Medir si la app acierta (`scripts/measure-accuracy.ts`) y publicar el resultado en el estado de la red | Petición | ✅ |
 | 20 | La pestaña de la pantalla en la que estás abre y cierra el panel | Petición | ✅ |
+| 21 | Corregir los minutos en directo con la medición: si los autobuses llegan siempre antes o después de lo dicho (sesgo de 30 s o más, con 30 muestras o más, y solo si la corrección mejora el acierto), la app lo compensa; la leyenda de la parada dice cuánto acierta | Petición | ✅ |
+| 22 | Horario de hoy discreto: una fila plegada al final de la ficha de línea (primera y última salida, número de salidas) | Petición | ✅ |
+| 23 | Aviso, una vez, para añadir la app a la pantalla de inicio (en iPhone explica Compartir; en Android, botón «Instalar») | Petición | ✅ |
 
 Más adelante:
 
