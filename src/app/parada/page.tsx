@@ -1,6 +1,7 @@
 "use client";
 
 import { sheet } from "@/components/sheet-store";
+import { ShareButton } from "@/components/share-button";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
@@ -53,6 +54,8 @@ function StopPage() {
             <LineBadge key={l.id} line={l} size={12} />
           ))}
         </div>
+        <div className="flex shrink-0 gap-2">
+          <ShareButton stop={stop} />
         <FavouriteButton
           active={favourites.stops.includes(stop.id)}
           onClick={() => {
@@ -64,6 +67,7 @@ function StopPage() {
           }}
           label={`la parada ${stop.name}`}
         />
+        </div>
       </div>
 
       {favourites.stops.includes(stop.id) && editing !== stop.id && (

@@ -6,6 +6,7 @@ import { TrazoMark } from "./brand";
 import { requestLocation, useLocation } from "./location-store";
 import { settings } from "./settings-store";
 import { ShareIcon, useInstall } from "./install-hint";
+import { Texture } from "./textures";
 
 /**
  * First visit: short steps inside the sheet, skippable, shown once. The location step is where the
@@ -50,7 +51,11 @@ export function Onboarding() {
   const secondary = "inline-flex min-h-[48px] items-center justify-center rounded-full px-4 text-[15px] font-medium text-ink-2";
 
   return (
-    <section ref={box} aria-label="Introducción" className="list-card mb-6 scroll-mt-3 px-5 pb-5 pt-5">
+    <section ref={box} aria-label="Introducción" className="list-card mb-6 scroll-mt-3 overflow-hidden px-5 pb-5 pt-0">
+      {/* Cover: the Trazo texture, a moment of brand before the explanations. */}
+      <div className="-mx-5 mb-4 h-[84px]">
+        <Texture id="trazo" />
+      </div>
       <div className="flex items-center justify-between">
         <Dots step={step} total={STEPS} />
         <button type="button" onClick={done} className="-mr-2 min-h-[44px] px-2 text-[14px] font-medium text-ink-2">

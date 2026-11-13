@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect } from "react";
 import { setSheetBack } from "./ui-store";
+import { Texture, type TextureId } from "./textures";
 import type { BusLine, DataState } from "@/lib/domain";
 import { ago } from "@/lib/time";
 
@@ -86,7 +87,21 @@ export function SectionTitle({ children, aside }: { children: ReactNode; aside?:
   );
 }
 
-export function Empty({ title, children }: { title: string; children?: ReactNode }) {
+export function Empty({ title, children, texture }: { title: string; children?: ReactNode; texture?: TextureId }) {
+  if (texture) {
+    // With a strip of texture on top: softens "no buses" without hiding the message.
+    return (
+      <div className="list-card overflow-hidden text-[14px]">
+        <div className="h-[34px]">
+          <Texture id={texture} />
+        </div>
+        <div className="px-4 py-3.5">
+          <p className="font-medium text-ink">{title}</p>
+          {children && <div className="mt-1 text-ink-2">{children}</div>}
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="rounded-[var(--radius-m)] border border-dashed border-rule-strong px-4 py-5 text-[14px]">
       <p className="font-medium text-ink">{title}</p>

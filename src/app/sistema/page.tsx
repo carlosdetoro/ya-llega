@@ -84,8 +84,12 @@ export default function DesignSystemPage() {
 
   return (
     <div className="min-h-full">
+      {/* A band of the Trazo texture above the hero. */}
+      <div className="h-[calc(env(safe-area-inset-top)+96px)]">
+        <Texture id="trazo" />
+      </div>
       {/* Hero in the brand: route blue, white route, lime bus */}
-      <header className="relative overflow-hidden bg-[#2e47e8] px-5 pb-12 pt-[calc(env(safe-area-inset-top)+20px)] text-[#fff] md:px-10">
+      <header className="relative overflow-hidden bg-[#2e47e8] px-5 pb-12 pt-4 text-[#fff] md:px-10">
         <svg viewBox="0 0 400 200" aria-hidden className="pointer-events-none absolute -right-16 bottom-0 w-[520px] opacity-[0.14]">
           <path d={TRAZO} transform="scale(4) translate(-10 -10)" fill="none" stroke="#fff" strokeWidth="12" strokeLinecap="round" />
         </svg>

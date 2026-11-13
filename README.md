@@ -209,6 +209,7 @@ Del [informe de usabilidad](USABILITY.md) (los arreglos rápidos, U1, U3, U4, U7
 | 30 | «De dónde salen los datos» en «Sobre la app»: fuente, frecuencia de cada dato, qué hace la app con ellos, privacidad | Petición | ✅ |
 | 31 | «Guardar» debajo del nombre, a la derecha (el nombre ocupa su propia línea). Botón de volver en Ajustes, Sobre la app, Daltonismo y Estado de la red (vuelve a la pantalla anterior; si se abrió directamente, a su sitio lógico) | Petición | ✅ |
 | 32 | Texturas de la marca (inspiradas en las telas de los asientos del metro de Londres) en el sistema de diseño, para decidir después dónde usarlas | Petición | ✅ |
+| 33 | Texturas en uso: portada de la introducción (Trazo) y franja sobre la portada del sistema de diseño (Trazo). Compartir una parada: botón junto a «Guardar» que genera una imagen 1080 × 1350 con la textura Cruces y el próximo autobús, y la manda con el menú de compartir del móvil (o copia el texto y el enlace) | Petición | ✅ |
 
 Más adelante:
 
