@@ -173,6 +173,7 @@ Objetivos táctiles de 44 px o más. Márgenes seguros con `env(safe-area-inset-
 
 | Fecha | Cambio |
 | --- | --- |
+| 13 nov 2026 | Texturas (`src/components/textures.tsx`, sección «Texturas» en `/sistema/`), inspiradas en el sistema de telas de los asientos del metro de Londres: Cruce de líneas, Trazo (virgulilla a 1,5×, filas alternas desplazadas), Cruces, Rombos y Cápsulas. Patrones SVG sobre rejilla con huecos iguales y sin cortes en las juntas. Aprobadas, todavía sin uso en la app. |
 | 13 nov 2026 | Ajustes (`/ajustes/`) tras el botón del logo: tema en control segmentado, modos daltónicos como lista de opciones con muestras de su paleta. Tema forzado con `html[data-theme]` (los tokens oscuros se aplican con la preferencia del sistema salvo `data-theme="light"`, o siempre con `data-theme="dark"`), aplicado antes del primer pintado. Modos con `html[data-cvd="deutan|protan|tritan"]`; las líneas se recolorean una vez en la red. Favorita: pastilla «Guardar / Guardada» junto al título. |
 | 13 nov 2026 | Paradas del mapa más grandes (3 → 8 px de radio según zoom, borde 1,4–2,4 px) y parada seleccionada a juego. Paso 4 de la introducción: instalar, con los pasos numerados en azul ruta. |
 | 13 nov 2026 | Horario de hoy plegado en una fila (`details`) con primera y última salida y número de salidas. Aviso de instalación como tarjeta de lista con X, solo fuera de la app instalada. La leyenda de la parada cita el acierto medido. |

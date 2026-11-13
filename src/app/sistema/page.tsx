@@ -4,6 +4,7 @@ import Link from "next/link";
 import { type ReactNode, useEffect, useState } from "react";
 import { AppIcon, TRAZO, TrazoLoader, TrazoMark, Wordmark } from "@/components/brand";
 import { useTransit } from "@/components/transit-context";
+import { Texture, TEXTURES } from "@/components/textures";
 import { LineBadge, StatusPill } from "@/components/ui";
 
 /**
@@ -64,6 +65,7 @@ const NAV = [
   ["color", "Color"],
   ["tipografia", "Tipografía"],
   ["cristal", "Cristal"],
+  ["texturas", "Texturas"],
   ["componentes", "Componentes"],
   ["estados", "Estados"],
 ] as const;
@@ -219,6 +221,39 @@ export default function DesignSystemPage() {
               <p className="brand-title text-[22px]">Olimpia</p>
               <p className="mt-1 text-[14px] text-ink-2">La hoja: velo más denso, para leer.</p>
             </div>
+          </div>
+        </Section>
+
+        <Section
+          id="texturas"
+          title="Texturas"
+          intro="Inspiradas en el sistema de telas de los asientos del metro de Londres: tramas pequeñas, densas y de muchos colores que dan identidad a la red y resisten el uso. Aquí con los colores de las líneas de Logroño y motivos propios de la app (la virgulilla, los cruces, las insignias), cada uno sobre una rejilla con los mismos huecos en las dos direcciones. Aprobadas; todavía sin uso en la app."
+        >
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
+            <figure>
+              <div
+                className="aspect-square overflow-hidden rounded-[20px]"
+                style={{
+                  background:
+                    "repeating-linear-gradient(115deg, #fd0200 0 14px, transparent 14px 40px), repeating-linear-gradient(25deg, #2e47e8 0 10px, transparent 10px 46px), repeating-linear-gradient(70deg, #c7f34a 0 8px, transparent 8px 52px), var(--paper)",
+                }}
+              />
+              <figcaption className="mt-2 text-[14px]">
+                <span className="font-medium text-ink">Cruce de líneas</span>
+                <span className="block text-[13px] text-ink-3">La de la muestra del cristal: tres franjas cruzadas</span>
+              </figcaption>
+            </figure>
+            {TEXTURES.map((t) => (
+              <figure key={t.id}>
+                <div className="aspect-square overflow-hidden rounded-[20px]">
+                  <Texture id={t.id} />
+                </div>
+                <figcaption className="mt-2 text-[14px]">
+                  <span className="font-medium text-ink">{t.name}</span>
+                  <span className="block text-[13px] text-ink-3">{t.note}</span>
+                </figcaption>
+              </figure>
+            ))}
           </div>
         </Section>
 

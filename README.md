@@ -208,6 +208,7 @@ Del [informe de usabilidad](USABILITY.md) (los arreglos rápidos, U1, U3, U4, U7
 | 29 | Favoritas: botón «Guardar» junto al nombre en las fichas de parada y línea (antes, una estrella suelta arriba a la derecha) | Petición | ✅ |
 | 30 | «De dónde salen los datos» en «Sobre la app»: fuente, frecuencia de cada dato, qué hace la app con ellos, privacidad | Petición | ✅ |
 | 31 | «Guardar» debajo del nombre, a la derecha (el nombre ocupa su propia línea). Botón de volver en Ajustes, Sobre la app, Daltonismo y Estado de la red (vuelve a la pantalla anterior; si se abrió directamente, a su sitio lógico) | Petición | ✅ |
+| 32 | Texturas de la marca (inspiradas en las telas de los asientos del metro de Londres) en el sistema de diseño, para decidir después dónde usarlas | Petición | ✅ |
 
 Más adelante:
 
