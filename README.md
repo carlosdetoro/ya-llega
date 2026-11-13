@@ -159,7 +159,7 @@ Del [informe de usabilidad](USABILITY.md) (los arreglos rápidos, U1, U3, U4, U7
 
 | 13 | Modo oscuro (sigue el ajuste del móvil) | Petición | ✅ |
 | 14 | Funcionar sin conexión, avisando claramente de que el móvil no está conectado | Petición | ✅ |
-| 15 | Página del sistema de diseño dentro de la app, con la marca | Petición | ⬜ |
+| 15 | Página del sistema de diseño dentro de la app (`/sistema/`, enlazada desde «Sobre la app»), con la marca y los componentes reales | Petición | ✅ |
 
 Más adelante:
 

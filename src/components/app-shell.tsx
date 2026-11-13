@@ -514,6 +514,11 @@ function Shell({ children }: { children: ReactNode }) {
 
 /** The shell reads the query string (which stop or line is open): a Suspense boundary is required. */
 export function AppShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  // The design system is a document, not a map screen: it gets the whole page.
+  if (/^\/sistema\/?$/.test(pathname)) {
+    return <div className="h-dvh overflow-y-auto bg-paper text-ink">{children}</div>;
+  }
   return (
     <Suspense>
       <Shell>{children}</Shell>

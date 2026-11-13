@@ -2,6 +2,8 @@
 
 ![Marca Trazo: icono, símbolo y logotipo](docs/design/brand.png)
 
+Versión visual en la propia app: **/sistema/** (enlazada desde «Sobre la app»), hecha con los tokens y componentes reales, en claro y oscuro.
+
 Documento vivo. Cuando cambie un token, un componente o una regla, se actualiza aquí y se apunta en el [registro de cambios](#registro-de-cambios). La fuente de verdad es el código: `src/app/globals.css` (tokens y materiales) y `src/components/` (componentes). Las imágenes viven en `docs/design/` y se regeneran a partir de la app.
 
 **Prioridad actual: móvil.** El escritorio funciona, pero aún no tiene este lenguaje.
@@ -171,6 +173,7 @@ Objetivos táctiles de 44 px o más. Márgenes seguros con `env(safe-area-inset-
 
 | Fecha | Cambio |
 | --- | --- |
+| 13 nov 2026 | Página del sistema de diseño en la app (`/sistema/`): portada con la marca Trazo, principios, marca, color en vivo, tipografía, cristal, componentes y estados. |
 | 12 nov 2026 | Sin conexión: aviso ámbar sólido (no cristal, para que se vea) en todas las pantallas con icono de wifi tachado; mensajes de error que dicen que el móvil no está conectado. |
 | 12 nov 2026 | Modo oscuro completo: tokens, cristal, tarjetas, panel del autobús, mapa base y capas propias; cambia en directo con el ajuste del móvil. Tokens `--on-accent`, `--on-amber`, `--halo`, `--marker-ring`. |
 | 12 nov 2026 | Buscador: al enfocarlo, la hoja muestra una vista de búsqueda (pista, favoritas y líneas) en vez de la página de debajo. Sin autobuses: «Otras formas de ir» con dos centralitas de taxi y Google Maps. |

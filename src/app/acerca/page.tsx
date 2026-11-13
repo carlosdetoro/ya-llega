@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { AppIcon, Wordmark } from "@/components/brand";
 
@@ -51,6 +52,15 @@ export default function AboutPage() {
           Los datos vienen del servicio de transporte urbano del Ayuntamiento de Logroño y se actualizan cada 10
           segundos. Es un proyecto personal y no oficial.
         </p>
+        <Link
+          href="/sistema"
+          className="list-card flex min-h-[48px] items-center justify-between gap-3 px-4 text-[15px] font-medium text-ink hover:bg-white/70"
+        >
+          Sistema de diseño
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden className="shrink-0 text-ink-3">
+            <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+          </svg>
+        </Link>
       </Section>
 
       <Section title="Sobre mí">
