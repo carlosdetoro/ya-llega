@@ -427,8 +427,31 @@ function Shell({ children }: { children: ReactNode }) {
         <aside className="relative z-10 hidden w-[var(--sidebar)] shrink-0 flex-col border-r border-rule bg-paper-raised md:flex">
           <header className="flex items-center justify-between px-5 pb-3 pt-4">
             <HomeWordmark />
-            <LiveStatus />
+            <div className="flex items-center gap-2">
+              {/* On desktop there is no logo button over the map: settings live here. */}
+              <Link
+                href="/ajustes"
+                aria-label="Ajustes"
+                title="Ajustes"
+                className="grid h-9 w-9 place-items-center rounded-full text-ink-2 hover:bg-white/60 hover:text-ink"
+              >
+                <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden>
+                  <path
+                    d="M4 7h10M18 7h2M4 17h4M12 17h8"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="16" cy="7" r="2.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+                  <circle cx="10" cy="17" r="2.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+                </svg>
+              </Link>
+            </div>
           </header>
+          <div className="whitespace-nowrap px-5 pb-3">
+            <LiveStatus />
+          </div>
           <nav aria-label="Principal" className="px-3">
             <ul className="flex gap-1">
               {NAV.map((item) => {
@@ -458,8 +481,11 @@ function Shell({ children }: { children: ReactNode }) {
             <Link href="/avisos" className="hover:text-ink">
               Avisos del servicio
             </Link>
+            <Link href="/ajustes" className="hover:text-ink">
+              Ajustes
+            </Link>
             <Link href="/acerca" className="hover:text-ink">
-              Sobre los datos
+              Sobre la app
             </Link>
           </footer>
         </aside>
