@@ -204,12 +204,13 @@ function LinePage() {
       </div>
       <div className="flex items-start gap-3 px-1 pr-10 md:pr-1">
         <LineBadge line={line} size={26} />
-        <div className="min-w-0 flex-1">
-          <h1 className="text-[24px] brand-title leading-[1.1]">{line.name}</h1>
-          <p className="tnum mt-1 text-[13px] text-ink-2">
-            {status ? statusCopy(status) : timetable.loading ? "Consultando horario…" : "Horario no disponible"}
-          </p>
-        </div>
+        <h1 className="min-w-0 flex-1 text-[24px] brand-title leading-[1.1]">{line.name}</h1>
+      </div>
+      {/* Name on its own line; service status and Guardar underneath, Guardar to the right. */}
+      <div className="mt-2 flex items-start justify-between gap-3 px-1">
+        <p className="tnum min-w-0 pt-2.5 text-[13px] text-ink-2">
+          {status ? statusCopy(status) : timetable.loading ? "Consultando horario…" : "Horario no disponible"}
+        </p>
         <FavouriteButton
           active={favourites.lines.includes(line.id)}
           onClick={() => toggleFavouriteLine(line.id)}

@@ -44,6 +44,15 @@ function StopPage() {
       </div>
       <div className="flex items-start gap-3 px-1 pr-10 md:pr-1">
         <h1 className="min-w-0 flex-1 text-[30px] brand-title leading-[1.05]">{stop.name}</h1>
+      </div>
+      {/* Name on its own line; number, lines and Guardar underneath, Guardar to the right. */}
+      <div className="mt-2 flex items-start justify-between gap-3 px-1">
+        <div className="flex min-w-0 flex-wrap items-center gap-1.5 pt-2">
+          <span className="tnum mr-1 text-[14px] text-ink-2">Parada {stop.id}</span>
+          {lines.map((l) => (
+            <LineBadge key={l.id} line={l} size={12} />
+          ))}
+        </div>
         <FavouriteButton
           active={favourites.stops.includes(stop.id)}
           onClick={() => {
@@ -55,12 +64,6 @@ function StopPage() {
           }}
           label={`la parada ${stop.name}`}
         />
-      </div>
-      <div className="mt-2 flex flex-wrap items-center gap-1.5 px-1">
-        <span className="tnum mr-1 text-[14px] text-ink-2">Parada {stop.id}</span>
-        {lines.map((l) => (
-          <LineBadge key={l.id} line={l} size={12} />
-        ))}
       </div>
 
       {favourites.stops.includes(stop.id) && editing !== stop.id && (

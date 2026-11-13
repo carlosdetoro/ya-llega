@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useTransit, type PlacedVehicle } from "@/components/transit-context";
 import { LineStatus } from "@/components/line-status";
 import { useApi } from "@/components/use-api";
-import { ErrorNote, LineBadge, SectionTitle, Skeleton } from "@/components/ui";
+import { ErrorNote, LineBadge, PageBack, SectionTitle, Skeleton } from "@/components/ui";
 import type { BusLine, LineTimetable } from "@/lib/domain";
 import { lineHref } from "@/lib/routes";
 import { biasFor, loadAccuracy, type Accuracy } from "@/lib/accuracy";
@@ -206,6 +206,7 @@ export default function NetworkPage() {
 
   return (
     <div>
+      <PageBack href="/">Volver</PageBack>
       <h1 className="mb-1 px-1 text-[28px] brand-title">Estado de la red</h1>
       <p className={`mb-4 px-1 text-[14px] ${vehiclesState === "live" ? "text-ink-2" : "font-medium text-amber"}`}>{dataCopy}</p>
 

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import type { BusLine, DataState } from "@/lib/domain";
 import { ago } from "@/lib/time";
@@ -123,7 +124,7 @@ export function FavouriteButton({ active, onClick, label }: { active: boolean; o
       aria-pressed={active}
       aria-label={active ? `Quitar ${label} de Favoritas` : `Guardar ${label} en Favoritas`}
       // Next to the title, with a word: a lone star in a corner went unnoticed.
-      className={`mt-0.5 inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-medium ${
+      className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-medium ${
         active ? "bg-accent-soft text-accent" : "border border-rule-strong text-ink hover:bg-white/60 active:bg-white/60"
       }`}
     >
@@ -138,6 +139,41 @@ export function FavouriteButton({ active, onClick, label }: { active: boolean; o
       </svg>
       {active ? "Guardada" : "Guardar"}
     </button>
+  );
+}
+
+/**
+ * Back for secondary pages (Ajustes, Sobre la app, Daltonismo, Estado de la red), so going one
+ * step back never means closing and reopening the panel. Goes back in history when the person
+ * got here from another screen of the app; opened directly (a link, a reload), it goes to `href`.
+ */
+let pagesSeen = 0;
+/** Called by the shell on every route change. */
+export function notePageView() {
+  pagesSeen++;
+}
+function navigatedInApp(): boolean {
+  return pagesSeen > 1;
+}
+
+export function PageBack({ href, children }: { href: string; children: ReactNode }) {
+  const router = useRouter();
+  return (
+    <Link
+      href={href}
+      onClick={(e) => {
+        if (navigatedInApp()) {
+          e.preventDefault();
+          router.back();
+        }
+      }}
+      className="-ml-1 mb-2 inline-flex min-h-[44px] items-center gap-1 px-1 text-[15px] font-medium text-ink-2 hover:text-ink"
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
+        <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      {children}
+    </Link>
   );
 }
 

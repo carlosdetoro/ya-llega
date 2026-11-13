@@ -9,7 +9,7 @@ import { BottomSheet } from "./bottom-sheet";
 import { useOnline } from "./online-store";
 import { sheet } from "./sheet-store";
 import { useTransit } from "./transit-context";
-import { DemoBanner, StatusPill } from "./ui";
+import { DemoBanner, StatusPill, notePageView } from "./ui";
 import {
   editFavourite,
   isSearching,
@@ -499,6 +499,8 @@ function Shell({ children }: { children: ReactNode }) {
 /** The shell reads the query string (which stop or line is open): a Suspense boundary is required. */
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  // Counts screens seen, so the back buttons know whether there is somewhere in the app to go back to.
+  useEffect(() => notePageView(), [pathname]);
   // The design system is a document, not a map screen: it gets the whole page.
   if (/^\/sistema\/?$/.test(pathname)) {
     return <div className="h-dvh overflow-y-auto bg-paper text-ink">{children}</div>;

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useTransit } from "@/components/transit-context";
+import { PageBack } from "@/components/ui";
 import { settings, useSettings } from "@/components/settings-store";
 import { CVD_MODES, CVD_PALETTES, simulate, type CvdMode } from "@/lib/cvd";
 
@@ -59,6 +60,7 @@ export default function ColourBlindPage() {
   return (
     <article className="space-y-8 pb-4 text-[15px] leading-relaxed text-ink-2">
       <header>
+        <PageBack href="/ajustes">Ajustes</PageBack>
         <h1 className="brand-title text-[28px] leading-tight text-ink">Daltonismo</h1>
         <p className="mt-2">
           Las 13 líneas de Logroño se distinguen por color. Para mucha gente, varios de esos colores se ven iguales. Así

@@ -84,7 +84,7 @@ export default function DesignSystemPage() {
           <path d={TRAZO} transform="scale(4) translate(-10 -10)" fill="none" stroke="#fff" strokeWidth="12" strokeLinecap="round" />
         </svg>
         <div className="relative mx-auto max-w-[980px]">
-          <Link href="/acerca" className="inline-flex min-h-[44px] items-center gap-1.5 text-[14px] font-medium text-[#fff]/85">
+          <Link href="/ajustes" className="inline-flex min-h-[44px] items-center gap-1.5 text-[14px] font-medium text-[#fff]/85">
             <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden>
               <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
             </svg>

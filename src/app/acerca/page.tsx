@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { AppIcon, Wordmark } from "@/components/brand";
+import { PageBack } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Sobre la app" };
 
@@ -32,6 +33,9 @@ function Out({ href, children }: { href: string; children: React.ReactNode }) {
 export default function AboutPage() {
   return (
     <article className="space-y-8 pb-4 text-[15px] leading-relaxed text-ink-2">
+      <div className="-mb-6">
+        <PageBack href="/ajustes">Ajustes</PageBack>
+      </div>
       <header className="flex items-center gap-4 pt-1">
         <AppIcon size={64} />
         <div>
