@@ -74,3 +74,25 @@ export function useEditingFavourite(): string | null {
 export const mapActions: { locate: () => void } = {
   locate: () => {},
 };
+
+/**
+ * "Back" for the sheet's top-left corner, set by secondary pages (Ajustes, Sobre la app…). The
+ * sheet draws it as a round button mirroring the close button, on the same row as the handle.
+ */
+export type SheetBack = { label: string; go: () => void } | null;
+let sheetBack: SheetBack = null;
+const backListeners = new Set<() => void>();
+export function setSheetBack(b: SheetBack) {
+  sheetBack = b;
+  for (const l of backListeners) l();
+}
+export function useSheetBack(): SheetBack {
+  return useSyncExternalStore(
+    (l) => {
+      backListeners.add(l);
+      return () => backListeners.delete(l);
+    },
+    () => sheetBack,
+    () => null,
+  );
+}

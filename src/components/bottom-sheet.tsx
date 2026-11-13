@@ -1,5 +1,6 @@
 "use client";
 
+import { useSheetBack } from "./ui-store";
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { type Snap, sheet } from "./sheet-store";
 
@@ -46,6 +47,7 @@ export function BottomSheet({
   /** "brand": the blue panel, kept for following a bus. */
   tone?: "brand";
 }) {
+  const back = useSheetBack();
   const [snap, setSnap] = useState<Snap>(sheet.snap);
   const [sizes, setSizes] = useState<Record<Snap, number>>({ hidden: 0, peek: PEEK, half: 360, full: 600 });
   const [dragH, setDragH] = useState<number | null>(null);
@@ -163,6 +165,20 @@ export function BottomSheet({
       >
         <span className="h-[5px] w-9 rounded-full bg-ink/20" />
       </button>
+      {back && (
+        <button
+          type="button"
+          onClick={back.go}
+          aria-label={`Volver a ${back.label}`}
+          className="absolute left-1.5 top-1 z-10 grid h-11 w-11 place-items-center rounded-full"
+        >
+          <span className="grid h-[30px] w-[30px] place-items-center rounded-full bg-ink/[0.08] text-ink-2">
+            <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden>
+              <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
+        </button>
+      )}
       {
         <button
           type="button"

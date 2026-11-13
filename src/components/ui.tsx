@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
+import { setSheetBack } from "./ui-store";
 import type { BusLine, DataState } from "@/lib/domain";
 import { ago } from "@/lib/time";
 
@@ -158,6 +159,15 @@ function navigatedInApp(): boolean {
 
 export function PageBack({ href, children }: { href: string; children: ReactNode }) {
   const router = useRouter();
+  const label = typeof children === "string" ? children : "Volver";
+  // On phones the sheet shows it in its top-left corner, mirroring the close button.
+  useEffect(() => {
+    setSheetBack({
+      label,
+      go: () => (navigatedInApp() ? router.back() : router.push(href)),
+    });
+    return () => setSheetBack(null);
+  }, [href, label, router]);
   return (
     <Link
       href={href}
@@ -167,10 +177,10 @@ export function PageBack({ href, children }: { href: string; children: ReactNode
           router.back();
         }
       }}
-      className="-ml-1 mb-2 inline-flex min-h-[44px] items-center gap-1 px-1 text-[15px] font-medium text-ink-2 hover:text-ink"
+      className="-ml-1 mb-2 hidden min-h-[44px] items-center gap-1 px-1 text-[14px] text-ink-2 hover:text-ink md:inline-flex"
     >
-      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
-        <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden>
+        <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="1.8" />
       </svg>
       {children}
     </Link>
