@@ -1,5 +1,7 @@
 "use client";
 
+import { recolour } from "@/lib/cvd";
+import { useSettings } from "./settings-store";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type {
   BusLine,
@@ -100,7 +102,10 @@ export function TransitProvider({ children }: { children: ReactNode }) {
       /* storage full or private mode */
     }
   }, [net.data, net.mode]);
-  const network = net.data ?? cachedNetwork;
+  // Colour-blind modes recolour the lines once, here, so map, badges and lists all follow.
+  const { cvd } = useSettings();
+  const rawNetwork = net.data ?? cachedNetwork;
+  const network = useMemo(() => (rawNetwork ? recolour(rawNetwork, cvd) : rawNetwork), [rawNetwork, cvd]);
   const veh = useApi<VehicleSnapshot>(net.data || cachedNetwork ? "vehicles" : null, VEHICLE_POLL_MS);
   const clock = useNow(5_000);
 

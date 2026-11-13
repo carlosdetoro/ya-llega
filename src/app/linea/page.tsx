@@ -210,13 +210,11 @@ function LinePage() {
             {status ? statusCopy(status) : timetable.loading ? "Consultando horario…" : "Horario no disponible"}
           </p>
         </div>
-        <div className="hidden md:block">
-          <FavouriteButton
-            active={favourites.lines.includes(line.id)}
-            onClick={() => toggleFavouriteLine(line.id)}
-            label={`la línea ${line.code}`}
-          />
-        </div>
+        <FavouriteButton
+          active={favourites.lines.includes(line.id)}
+          onClick={() => toggleFavouriteLine(line.id)}
+          label={`la línea ${line.code}`}
+        />
       </div>
 
       <DirectionSwitch line={line} />

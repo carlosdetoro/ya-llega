@@ -112,6 +112,15 @@ export function Onboarding() {
             Toca la estrella en una parada. Puedes llamarla «Casa» o «Trabajo» y quedarte solo con los autobuses que te
             interesan. Las tendrás en Favoritas y al abrir la app.
           </p>
+          <div className="mt-4 flex items-center gap-3 rounded-[var(--radius-m)] bg-ink/[0.04] px-3 py-2.5">
+            <span className="glass flex h-10 w-10 shrink-0 items-center justify-center rounded-full">
+              <TrazoMark size={24} />
+            </span>
+            <span className="text-[14px] leading-snug text-ink-2">
+              El botón del logo, arriba a la izquierda, son los <span className="font-medium text-ink">ajustes</span>: modo claro u
+              oscuro, modos para daltónicos y esta introducción.
+            </span>
+          </div>
         </div>
       )}
 

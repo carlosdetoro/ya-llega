@@ -169,8 +169,12 @@ function padding() {
   return { top: 88, bottom: Math.round(bottom), left: 28, right: 28 };
 }
 
+/** Dark when chosen in Ajustes, or when "auto" and the phone is in dark mode. */
 function prefersDark(): boolean {
-  return typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  if (typeof window === "undefined") return false;
+  const forced = document.documentElement.dataset.theme;
+  if (forced) return forced === "dark";
+  return window.matchMedia("(prefers-color-scheme: dark)").matches;
 }
 
 /** Our own layers' colours for each theme (routes, stops, stop names). */
@@ -186,7 +190,8 @@ function paintOwnLayers(map: maplibregl.Map, dark: boolean) {
 }
 
 export function MapView() {
-  const { colourBlind } = useSettings();
+  const { cvd, theme } = useSettings();
+  const colourBlind = cvd !== "off";
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MLMap | null>(null);
   const markers = useRef(new Map<string, { marker: Marker; el: HTMLDivElement }>());
@@ -431,18 +436,19 @@ export function MapView() {
     });
   }, [ready, network, router, selectVehicle]);
 
-  // Follow the phone's light/dark setting live, without rebuilding the map.
+  // Follow the theme live (phone setting or Ajustes), without rebuilding the map.
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !ready) return;
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     const apply = () => {
-      refineBaseMap(map, mq.matches);
-      paintOwnLayers(map, mq.matches);
+      refineBaseMap(map, prefersDark());
+      paintOwnLayers(map, prefersDark());
     };
+    apply();
     mq.addEventListener("change", apply);
     return () => mq.removeEventListener("change", apply);
-  }, [ready]);
+  }, [ready, theme]);
 
   // Highlight the selected line (and direction) or stop; hide toggled-off lines.
   useEffect(() => {

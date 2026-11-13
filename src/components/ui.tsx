@@ -122,17 +122,21 @@ export function FavouriteButton({ active, onClick, label }: { active: boolean; o
       onClick={onClick}
       aria-pressed={active}
       aria-label={active ? `Quitar ${label} de Favoritas` : `Guardar ${label} en Favoritas`}
-      className="-mr-2 grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink-2 hover:bg-white/60 active:bg-white/60"
+      // Next to the title, with a word: a lone star in a corner went unnoticed.
+      className={`mt-0.5 inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-medium ${
+        active ? "bg-accent-soft text-accent" : "border border-rule-strong text-ink hover:bg-white/60 active:bg-white/60"
+      }`}
     >
-      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden>
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
         <path
           d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8L3.5 9.7l5.9-.8z"
           fill={active ? "var(--accent)" : "none"}
           stroke={active ? "var(--accent)" : "currentColor"}
-          strokeWidth="1.6"
+          strokeWidth="1.7"
           strokeLinejoin="round"
         />
       </svg>
+      {active ? "Guardada" : "Guardar"}
     </button>
   );
 }

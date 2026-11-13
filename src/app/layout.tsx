@@ -33,7 +33,15 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="es">
+    <html lang="es" suppressHydrationWarning>
+      <head>
+        {/* Theme and colour-blind mode before the first paint, so a chosen theme never flashes. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var s=JSON.parse(localStorage.getItem("logrono-bus:settings:v1")||"{}"),h=document.documentElement;if(s.theme&&s.theme!=="auto")h.dataset.theme=s.theme;var c=s.cvd||(s.colourBlind?"deutan":"");if(c&&c!=="off")h.dataset.cvd=c}catch(e){}`,
+          }}
+        />
+      </head>
       <body>
         <ServiceWorker />
         <TransitProvider>

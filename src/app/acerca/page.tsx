@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { AppIcon, Wordmark } from "@/components/brand";
-import { AccessibilitySettings } from "@/components/accessibility-settings";
 
 export const metadata: Metadata = { title: "Sobre la app" };
 
@@ -50,8 +49,7 @@ export default function AboutPage() {
           líneas con su recorrido real y las llegadas de cada parada.
         </p>
         <p>
-          Los datos vienen del servicio de transporte urbano del Ayuntamiento de Logroño y se actualizan cada 10
-          segundos. Es un proyecto personal y no oficial.
+          Es un proyecto personal y no oficial, hecho con los datos públicos del servicio de autobuses del Ayuntamiento de Logroño.
         </p>
         <Link
           href="/sistema"
@@ -64,8 +62,41 @@ export default function AboutPage() {
         </Link>
       </Section>
 
-      <Section title="Accesibilidad">
-        <AccessibilitySettings />
+      <Section title="De dónde salen los datos">
+        <p>
+          Todo viene del servicio de transporte urbano del Ayuntamiento de Logroño, el mismo que alimenta su web{" "}
+          <a href="https://transporteurbano.logrono.es" target="_blank" rel="noopener noreferrer" className="font-medium text-accent">
+            transporteurbano.logrono.es
+          </a>
+          . La app lo consulta directamente desde tu móvil: no hay un servidor propio en medio.
+        </p>
+        <ul className="list-card text-[14px]">
+          {[
+            ["Posición de cada autobús", "su GPS, cada 10 segundos"],
+            ["Llegadas a cada parada", "cada 15 segundos mientras miras la parada"],
+            ["Horarios del día", "una vez al día por línea"],
+            ["Líneas, paradas y recorridos", "cada 6 horas, y se guardan para abrir al instante"],
+          ].map(([what, how]) => (
+            <li key={what} className="flex items-baseline justify-between gap-3 px-4 py-2.5">
+              <span className="text-ink">{what}</span>
+              <span className="text-right text-ink-3">{how}</span>
+            </li>
+          ))}
+        </ul>
+        <p>
+          Sobre esos datos, la app hace tres cosas: descarta posiciones antiguas que el servicio sigue enviando, añade a la
+          lista de cada parada el autobús que ve acercarse en el mapa (la lista municipal a veces se lo salta) y corrige los
+          minutos con lo que se ha medido sobre el terreno. Cómo de bien acierta está en el{" "}
+          <Link href="/red" className="font-medium text-accent">
+            estado de la red
+          </Link>
+          .
+        </p>
+        <p>
+          Los minutos solo salen cuando hay un autobús localizado; si no, la hora del horario. Si el servicio no responde, la
+          app lo dice y enseña lo último que recibió. No hay cuentas ni analítica: tu ubicación y tus favoritas se quedan en
+          tu móvil.
+        </p>
       </Section>
 
       <Section title="Sobre mí">

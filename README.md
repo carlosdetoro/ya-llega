@@ -203,6 +203,10 @@ Del [informe de usabilidad](USABILITY.md) (los arreglos rápidos, U1, U3, U4, U7
 | 24 | La introducción explica cómo añadirla a la pantalla de inicio (paso 4, solo si no está instalada); el aviso suelto queda para quien ya la pasó | Petición | ✅ |
 | 25 | Paradas más grandes y visibles en el mapa (radio ×1,5–1,8, borde más grueso) y radio de toque de 26 px | Petición | ✅ |
 | 26 | Mediciones programadas durante unos días: el despliegue de GitLab mide 30 min en cada ejecución programada, suma el resultado y deja de medir a las 8 tandas | Petición | ✅ |
+| 27 | Modos para daltónicos 1, 2 y 3 (deuteranopía, protanopía, tritanopía): paleta propia para cada tipo, buscada por simulación (Machado et al. 2009) para separar todas las líneas ΔE ≥ 22 con el menor cambio sobre el color oficial; trazos y números siempre. Página `/daltonismo/` con el estudio y las decisiones | Petición | ✅ |
+| 28 | Ajustes en el botón del logo (`/ajustes/`): tema automático, claro u oscuro; modo daltónicos; introducción. La introducción explica el botón | Petición | ✅ |
+| 29 | Favoritas: botón «Guardar» junto al nombre en las fichas de parada y línea (antes, una estrella suelta arriba a la derecha) | Petición | ✅ |
+| 30 | «De dónde salen los datos» en «Sobre la app»: fuente, frecuencia de cada dato, qué hace la app con ellos, privacidad | Petición | ✅ |
 
 Más adelante:
 

@@ -173,6 +173,7 @@ Objetivos táctiles de 44 px o más. Márgenes seguros con `env(safe-area-inset-
 
 | Fecha | Cambio |
 | --- | --- |
+| 13 nov 2026 | Ajustes (`/ajustes/`) tras el botón del logo: tema en control segmentado, modos daltónicos como lista de opciones con muestras de su paleta. Tema forzado con `html[data-theme]` (los tokens oscuros se aplican con la preferencia del sistema salvo `data-theme="light"`, o siempre con `data-theme="dark"`), aplicado antes del primer pintado. Modos con `html[data-cvd="deutan|protan|tritan"]`; las líneas se recolorean una vez en la red. Favorita: pastilla «Guardar / Guardada» junto al título. |
 | 13 nov 2026 | Paradas del mapa más grandes (3 → 8 px de radio según zoom, borde 1,4–2,4 px) y parada seleccionada a juego. Paso 4 de la introducción: instalar, con los pasos numerados en azul ruta. |
 | 13 nov 2026 | Horario de hoy plegado en una fila (`details`) con primera y última salida y número de salidas. Aviso de instalación como tarjeta de lista con X, solo fuera de la app instalada. La leyenda de la parada cita el acierto medido. |
 | 13 nov 2026 | Estado de la red (`/red/`): cuatro cifras en tarjetas (directo, líneas con autobuses, retraso típico, sin actualizar), líneas con autobuses por sentido y aviso ámbar si debería haber uno en marcha y no se localiza, y «¿Acierta la app?» con la última medición. El chip «En directo» lleva una flecha y abre esta página. La pestaña activa abre y cierra el panel. |

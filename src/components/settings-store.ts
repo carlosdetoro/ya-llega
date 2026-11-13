@@ -1,13 +1,15 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import type { CvdMode } from "@/lib/cvd";
 
 /**
- * Small per-device settings: colour-blind mode and whether the first-run introduction was seen.
+ * Small per-device settings: theme, colour-blind mode and whether the first-run introduction was seen.
  * Kept in localStorage; every read is guarded (private mode, blocked storage).
  */
-type Settings = { colourBlind: boolean; onboarded: boolean; installHidden: boolean };
-const SERVER: Settings = { colourBlind: false, onboarded: true, installHidden: true };
+export type Theme = "auto" | "light" | "dark";
+type Settings = { cvd: CvdMode; theme: Theme; onboarded: boolean; installHidden: boolean };
+const SERVER: Settings = { cvd: "off", theme: "auto", onboarded: true, installHidden: true };
 const KEY = "logrono-bus:settings:v1";
 
 let state: Settings = SERVER;
@@ -20,8 +22,12 @@ function load() {
   try {
     const raw = localStorage.getItem(KEY);
     // No settings yet means a first visit: show the introduction.
-    const fresh = { colourBlind: false, onboarded: false, installHidden: false };
-    state = raw ? { ...fresh, ...JSON.parse(raw) } : fresh;
+    const fresh: Settings = { cvd: "off", theme: "auto", onboarded: false, installHidden: false };
+    const saved = raw ? JSON.parse(raw) : {};
+    // The first version had a single on/off switch: "on" becomes mode 1, the most common.
+    if (saved.colourBlind === true && !saved.cvd) saved.cvd = "deutan";
+    delete saved.colourBlind;
+    state = { ...fresh, ...saved };
   } catch {
     state = SERVER;
   }
@@ -30,8 +36,12 @@ function load() {
 
 function apply() {
   if (typeof document === "undefined") return;
-  if (state.colourBlind) document.documentElement.dataset.cvd = "on";
-  else delete document.documentElement.dataset.cvd;
+  const html = document.documentElement;
+  if (state.cvd !== "off") html.dataset.cvd = state.cvd;
+  else delete html.dataset.cvd;
+  // "auto" follows the system; light and dark override it (globals.css reads data-theme).
+  if (state.theme !== "auto") html.dataset.theme = state.theme;
+  else delete html.dataset.theme;
 }
 
 function save(next: Partial<Settings>) {
@@ -58,7 +68,8 @@ export function useSettings(): Settings {
 }
 
 export const settings = {
-  setColourBlind: (on: boolean) => save({ colourBlind: on }),
+  setCvd: (cvd: CvdMode) => save({ cvd }),
+  setTheme: (theme: Theme) => save({ theme }),
   finishOnboarding: () => save({ onboarded: true }),
   replayOnboarding: () => save({ onboarded: false }),
   hideInstall: () => save({ installHidden: true }),

@@ -215,38 +215,6 @@ function TopBar() {
     return (
       // Leaving a card is the sheet's X (or a swipe down); no second "back" with another destination.
       <>
-        <div className="flex items-center justify-end">
-          {(stop || line) && (
-            <button
-              type="button"
-              aria-pressed={fav}
-              aria-label={
-                fav
-                  ? `Quitar ${name} de Favoritas`
-                  : `Guardar ${name} en Favoritas`
-              }
-              onClick={() => {
-                if (stop) {
-                  toggleFavouriteStop(stop.id);
-                  // Just saved: offer a name and the buses that matter here.
-                  editFavourite(fav ? null : stop.id);
-                  if (!fav) sheet.request("full");
-                } else if (line) toggleFavouriteLine(line.id);
-              }}
-              className={roundButton}
-            >
-              <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden>
-                <path
-                  d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8L3.5 9.7l5.9-.8z"
-                  fill={fav ? "var(--accent)" : "none"}
-                  stroke={fav ? "var(--accent)" : "currentColor"}
-                  strokeWidth="1.7"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
-          )}
-        </div>
         {!online && <OfflineChip />}
       </>
     );
@@ -256,8 +224,8 @@ function TopBar() {
     <div className="space-y-2">
       <div className="flex items-center gap-2.5">
         <Link
-          href="/acerca"
-          aria-label="Sobre la app y su autor"
+          href="/ajustes"
+          aria-label="Ajustes"
           className={roundButton}
         >
           <TrazoMark size={30} />

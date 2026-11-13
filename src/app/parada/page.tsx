@@ -1,5 +1,6 @@
 "use client";
 
+import { sheet } from "@/components/sheet-store";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
@@ -37,23 +38,23 @@ function StopPage() {
 
   return (
     <div>
-      {/* On phones, back and favourite float over the map (top bar). */}
+      {/* On phones, leaving is the sheet's X; the favourite sits by the name. */}
       <div className="hidden md:block">
         <BackLink href="/paradas">Paradas</BackLink>
       </div>
       <div className="flex items-start gap-3 px-1 pr-10 md:pr-1">
         <h1 className="min-w-0 flex-1 text-[30px] brand-title leading-[1.05]">{stop.name}</h1>
-        <div className="hidden md:block">
-          <FavouriteButton
-            active={favourites.stops.includes(stop.id)}
-            onClick={() => {
-              const adding = !favourites.stops.includes(stop.id);
-              toggleFavouriteStop(stop.id);
-              editFavourite(adding ? stop.id : null);
-            }}
-            label={`la parada ${stop.name}`}
-          />
-        </div>
+        <FavouriteButton
+          active={favourites.stops.includes(stop.id)}
+          onClick={() => {
+            const adding = !favourites.stops.includes(stop.id);
+            toggleFavouriteStop(stop.id);
+            // Just saved: offer a name and the buses that matter here.
+            editFavourite(adding ? stop.id : null);
+            if (adding) sheet.request("full");
+          }}
+          label={`la parada ${stop.name}`}
+        />
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-1.5 px-1">
         <span className="tnum mr-1 text-[14px] text-ink-2">Parada {stop.id}</span>
