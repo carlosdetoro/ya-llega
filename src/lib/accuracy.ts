@@ -23,6 +23,8 @@ export interface Accuracy {
   buses: number;
   passings: number;
   checkedPredictions: number;
+  /** Present when several runs are summed (scheduled measurements). */
+  runs?: { from: string; to: string }[];
   app: AccuracyBucket[];
   feed: AccuracyBucket[];
   coverage: { app: { passings: number; shownPct: number }; feed: { passings: number; shownPct: number } };

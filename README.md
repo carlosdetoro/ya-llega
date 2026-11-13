@@ -87,7 +87,9 @@ NODE_USE_ENV_PROXY=1 npx tsx scripts/measure-accuracy.ts --minutes 60 --stops 30
 - **Dos numeraciones**: la lista de la parada nombra cada autobús por su número de flota («38») y las posiciones por su unidad GPS («0841»). El script aprende la pareja (un número de flota anunciado en una parada va seguido, una y otra vez, del paso de la misma unidad GPS de esa línea). La app no lo necesita: une por línea y hora.
 - Volver a analizar sin medir: `--analyse fichero-bruto.json` (con `--raw` el script guarda los datos en bruto).
 
-El resultado (`public/accuracy.json`) se publica con la web y se muestra en «Estado de la red».
+El resultado (`public/accuracy.json`) se publica con la web y se muestra en «Estado de la red». Con `--history public/accuracy-history.json` cada tanda se suma a las anteriores y la página muestra el total; `--max-runs N` hace que deje de medir cuando ya hay N tandas.
+
+**Tandas programadas**: un horario de GitLab (Build → Pipeline schedules) lanza el despliegue; en esas ejecuciones mide `MEASURE_MINUTES` (30) antes de construir y publica sin hacer commit. `scripts/keep-live-accuracy.mjs` recupera de la web las mediciones antes de cada despliegue, para que un push no las pierda. Al llegar a `MAX_RUNS` (8) deja de medir: entonces conviene borrar el horario.
 
 **Primera medición** (viernes 13 nov 2026, 12:34–13:34, 30 paradas, 44 autobuses, 961 predicciones comprobadas):
 
@@ -198,6 +200,9 @@ Del [informe de usabilidad](USABILITY.md) (los arreglos rápidos, U1, U3, U4, U7
 | 21 | Corregir los minutos en directo con la medición: si los autobuses llegan siempre antes o después de lo dicho (sesgo de 30 s o más, con 30 muestras o más, y solo si la corrección mejora el acierto), la app lo compensa; la leyenda de la parada dice cuánto acierta | Petición | ✅ |
 | 22 | Horario de hoy discreto: una fila plegada al final de la ficha de línea (primera y última salida, número de salidas) | Petición | ✅ |
 | 23 | Aviso, una vez, para añadir la app a la pantalla de inicio (en iPhone explica Compartir; en Android, botón «Instalar») | Petición | ✅ |
+| 24 | La introducción explica cómo añadirla a la pantalla de inicio (paso 4, solo si no está instalada); el aviso suelto queda para quien ya la pasó | Petición | ✅ |
+| 25 | Paradas más grandes y visibles en el mapa (radio ×1,5–1,8, borde más grueso) y radio de toque de 26 px | Petición | ✅ |
+| 26 | Mediciones programadas durante unos días: el despliegue de GitLab mide 30 min en cada ejecución programada, suma el resultado y deja de medir a las 8 tandas | Petición | ✅ |
 
 Más adelante:
 

@@ -114,6 +114,7 @@ function AccuracySection() {
   if (acc === "none") return <p className="px-1 text-[14px] text-ink-3">Todavía no hay ninguna medición publicada.</p>;
 
   const day = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", timeZone: "Europe/Madrid" }).format(new Date(acc.measuredFrom));
+  const lastDay = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", timeZone: "Europe/Madrid" }).format(new Date(acc.measuredTo));
   const clock = (iso: string) =>
     new Intl.DateTimeFormat("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" }).format(new Date(iso));
   const rows = acc.app.filter((b) => b.samples >= 5);
@@ -132,8 +133,10 @@ function AccuracySection() {
             <span className="tnum font-semibold">{headline.withinOneMinutePct} %</span> de los casos.
           </p>
           <p className="mt-1 text-[13px] text-ink-3">
-            Medido el {day}, de {clock(acc.measuredFrom)} a {clock(acc.measuredTo)}: {acc.stops} paradas, {acc.buses} autobuses,{" "}
-            {acc.checkedPredictions} predicciones comprobadas con el paso real de cada autobús.
+            {acc.runs && acc.runs.length > 1
+              ? `${acc.runs.length} mediciones de media hora a una hora, del ${day} al ${lastDay}, a distintas horas: `
+              : `Medido el ${day}, de ${clock(acc.measuredFrom)} a ${clock(acc.measuredTo)}: `}
+            {acc.stops} paradas, {acc.checkedPredictions} predicciones comprobadas con el paso real de cada autobús.
           </p>
         </div>
       )}

@@ -1,17 +1,33 @@
 # Builds the static site and publishes it on GitLab Pages on every push to the default branch.
 # Address: Deploy > Pages in the project (https://carlosdetoro.gitlab.io/logrobus/, or a
 # unique *.gitlab.io domain if that option is on). The base path is taken from CI_PAGES_URL.
+#
+# Scheduled pipelines (Build > Pipeline schedules) also measure how right the app is for 30
+# minutes before building, and add the run to public/accuracy-history.json. After MAX_RUNS runs
+# they stop measuring and only rebuild, so a forgotten schedule costs a couple of minutes.
 
 image: node:22
 
+variables:
+  MEASURE_MINUTES: "30"
+  MAX_RUNS: "8"
+
 pages:
   stage: deploy
+  timeout: 75m
   cache:
     key:
       files: [package-lock.json]
     paths: [.npm/]
   script:
     - npm ci --cache .npm --prefer-offline
+    # Keep the measurements already on the live site (scheduled runs do not commit).
+    - node scripts/keep-live-accuracy.mjs
+    - |
+      if [ "$CI_PIPELINE_SOURCE" = "schedule" ]; then
+        npx tsx scripts/measure-accuracy.ts --minutes "$MEASURE_MINUTES" --stops 30 \
+          --history public/accuracy-history.json --max-runs "$MAX_RUNS" --out public/accuracy.json
+      fi
     - npm run build
     # GitLab Pages publishes the folder called "public": swap Next's source assets for the export.
     - rm -rf public && mv out public

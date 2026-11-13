@@ -19,7 +19,7 @@
  * - Coverage: of the buses seen passing a sampled stop, how many the list showed 2 to 5 minutes
  *   before. This is where the raw feed fails and the merge helps.
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import type { BusStop, BusVehicle, Network, StopArrivals } from "../src/lib/domain";
 import { logronoProvider as api } from "../src/lib/providers/logrono";
 import { mergeApproachingVehicles } from "../src/lib/providers/normalize";
@@ -32,6 +32,10 @@ const MINUTES = Number(arg("minutes", "60"));
 const STOP_COUNT = Number(arg("stops", "30"));
 const OUT = arg("out", "public/accuracy.json");
 const RAW = arg("raw", "");
+/** Optional file that keeps every run's errors, so the published figures are the sum of all runs. */
+const HISTORY = arg("history", "");
+/** With --history: once this many runs are kept, stop measuring (keeps CI minutes in check). */
+const MAX_RUNS = Number(arg("max-runs", "0"));
 
 const VEHICLE_MS = 10_000;
 const STOP_ROUND_MS = 60_000;
@@ -255,6 +259,7 @@ function analyse(run: Run) {
   };
 
   return {
+    errorsBy,
     measuredFrom: new Date(start).toISOString(),
     measuredTo: new Date(finishedAt).toISOString(),
     minutes: Math.round((finishedAt - start) / 60_000),
@@ -268,6 +273,56 @@ function analyse(run: Run) {
     app: summarise(errorsBy.app),
     feed: summarise(errorsBy.feed),
     coverage: { app: coverage("app"), feed: coverage("feed") },
+  };
+}
+
+type Errors = { horizon: number; error: number }[];
+interface HistoryRun {
+  from: string;
+  to: string;
+  stops: number;
+  buses: number;
+  /** [minutes ahead (1 decimal), error in seconds] */
+  app: [number, number][];
+  feed: [number, number][];
+}
+
+function readHistory(): HistoryRun[] {
+  if (!HISTORY || !existsSync(HISTORY)) return [];
+  try {
+    const h = JSON.parse(readFileSync(HISTORY, "utf8"));
+    return Array.isArray(h.runs) ? h.runs : [];
+  } catch {
+    return [];
+  }
+}
+
+const pack = (e: Errors): [number, number][] => e.map((x) => [Math.round(x.horizon * 10) / 10, Math.round(x.error)]);
+const unpack = (e: [number, number][]): Errors => e.map(([horizon, error]) => ({ horizon, error }));
+
+/**
+ * The run as published: alone, or (with --history) added to the earlier runs and summed. A run
+ * replaces any earlier copy of itself (partial saves every 5 minutes).
+ */
+function publish(analysis: ReturnType<typeof analyse>) {
+  const { errorsBy, ...result } = analysis;
+  if (!HISTORY) return result;
+  const runs = readHistory().filter((r) => r.from !== result.measuredFrom);
+  runs.push({ from: result.measuredFrom, to: result.measuredTo, stops: result.stops, buses: result.buses, app: pack(errorsBy.app), feed: pack(errorsBy.feed) });
+  runs.sort((a, b) => a.from.localeCompare(b.from));
+  writeFileSync(HISTORY, JSON.stringify({ runs }) + "\n");
+  const app = runs.flatMap((r) => unpack(r.app));
+  const feed = runs.flatMap((r) => unpack(r.feed));
+  return {
+    ...result,
+    measuredFrom: runs[0].from,
+    measuredTo: runs[runs.length - 1].to,
+    minutes: runs.reduce((n, r) => n + Math.round((Date.parse(r.to) - Date.parse(r.from)) / 60_000), 0),
+    runs: runs.map((r) => ({ from: r.from, to: r.to })),
+    buses: Math.max(...runs.map((r) => r.buses)),
+    checkedPredictions: app.length,
+    app: summarise(app),
+    feed: summarise(feed),
   };
 }
 
@@ -306,7 +361,7 @@ async function reanalyse(file: string) {
     polledAt: raw.polledAt ? new Map(Object.entries(raw.polledAt)) : null,
     errors: 0,
   };
-  const result = analyse(run);
+  const result = publish(analyse(run));
   writeFileSync(OUT, JSON.stringify(result, null, 2) + "\n");
   console.log(JSON.stringify(result, null, 2));
 }
@@ -314,6 +369,11 @@ async function reanalyse(file: string) {
 async function main() {
   const again = arg("analyse", "");
   if (again) return reanalyse(again);
+
+  if (MAX_RUNS && readHistory().length >= MAX_RUNS) {
+    log(`Ya hay ${MAX_RUNS} mediciones guardadas: no se mide más.`);
+    return;
+  }
 
   const net = await api.network();
   const stops = pickStops(net, STOP_COUNT);
@@ -337,7 +397,7 @@ async function main() {
   // Written every 5 minutes as well as at the end, so an interrupted run still leaves a result.
   const save = (final: boolean) => {
     run.finishedAt = Date.now();
-    const result = analyse(run);
+    const result = publish(analyse(run));
     writeFileSync(OUT, JSON.stringify(result, null, 2) + "\n");
     writeRaw(run);
     if (final) {

@@ -5,17 +5,17 @@ import { sheet } from "./sheet-store";
 import { TrazoMark } from "./brand";
 import { requestLocation, useLocation } from "./location-store";
 import { settings } from "./settings-store";
+import { ShareIcon, useInstall } from "./install-hint";
 
 /**
- * First visit: three short steps inside the sheet, skippable, shown once. The location step is
- * where the permission is asked, with the reason next to it.
+ * First visit: short steps inside the sheet, skippable, shown once. The location step is where the
+ * permission is asked, with the reason next to it. A last step explains how to put the app on the
+ * home screen, unless it is already installed or the browser cannot.
  */
-const STEPS = 3;
-
-function Dots({ step }: { step: number }) {
+function Dots({ step, total }: { step: number; total: number }) {
   return (
-    <span className="flex gap-1.5" aria-label={`Paso ${step + 1} de ${STEPS}`}>
-      {Array.from({ length: STEPS }, (_, i) => (
+    <span className="flex gap-1.5" aria-label={`Paso ${step + 1} de ${total}`}>
+      {Array.from({ length: total }, (_, i) => (
         <span key={i} className={`h-1.5 rounded-full transition-all ${i === step ? "w-5 bg-accent" : "w-1.5 bg-ink/20"}`} />
       ))}
     </span>
@@ -25,6 +25,8 @@ function Dots({ step }: { step: number }) {
 export function Onboarding() {
   const [step, setStep] = useState(0);
   const geo = useLocation();
+  const { kind, install } = useInstall();
+  const STEPS = kind ? 4 : 3;
   const box = useRef<HTMLElement>(null);
   // The whole sheet for the introduction, back to mid height when it ends.
   // (After the shell's own "new screen → half" has run.)
@@ -38,6 +40,8 @@ export function Onboarding() {
   }, [step]);
   const done = () => {
     settings.finishOnboarding();
+    // Explained here already: no separate install card afterwards.
+    if (kind) settings.hideInstall();
     sheet.request("half");
   };
   const next = () => (step + 1 < STEPS ? setStep(step + 1) : done());
@@ -48,7 +52,7 @@ export function Onboarding() {
   return (
     <section ref={box} aria-label="Introducción" className="list-card mb-6 scroll-mt-3 px-5 pb-5 pt-5">
       <div className="flex items-center justify-between">
-        <Dots step={step} />
+        <Dots step={step} total={STEPS} />
         <button type="button" onClick={done} className="-mr-2 min-h-[44px] px-2 text-[14px] font-medium text-ink-2">
           Saltar
         </button>
@@ -111,8 +115,59 @@ export function Onboarding() {
         </div>
       )}
 
+      {step === 3 && kind && (
+        <div className="mt-2">
+          <svg width="44" height="44" viewBox="0 0 24 24" aria-hidden className="text-accent">
+            <rect x="6" y="2.5" width="12" height="19" rx="3" fill="var(--accent-soft)" stroke="currentColor" strokeWidth="1.6" />
+            <path d="M12 8v6M9 11h6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          </svg>
+          <h2 className="brand-title mt-3 text-[24px] leading-tight">Tenla en tu pantalla de inicio</h2>
+          <p className="mt-2 text-[15px] leading-relaxed text-ink-2">
+            Así se abre como una app: a pantalla completa, con un toque y con atajos a tu favorita y a la parada más cercana.
+          </p>
+          {kind === "ios" && (
+            <ol className="mt-3 space-y-2 text-[15px] text-ink">
+              <li className="flex gap-3">
+                <span className="tnum w-5 shrink-0 font-semibold text-accent">1</span>
+                <span>
+                  Toca <ShareIcon /> <span className="font-medium">Compartir</span> en la barra del navegador
+                </span>
+              </li>
+              <li className="flex gap-3">
+                <span className="tnum w-5 shrink-0 font-semibold text-accent">2</span>
+                <span>
+                  Elige <span className="font-medium">«Añadir a pantalla de inicio»</span> (si no lo ves, desliza la lista hacia arriba)
+                </span>
+              </li>
+              <li className="flex gap-3">
+                <span className="tnum w-5 shrink-0 font-semibold text-accent">3</span>
+                <span>
+                  Toca <span className="font-medium">Añadir</span>
+                </span>
+              </li>
+            </ol>
+          )}
+        </div>
+      )}
+
       <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
-        {step === 1 ? (
+        {step === 3 && kind === "prompt" ? (
+          <>
+            <button type="button" onClick={done} className={secondary}>
+              Ahora no
+            </button>
+            <button
+              type="button"
+              onClick={async () => {
+                await install();
+                done();
+              }}
+              className={primary}
+            >
+              Instalar la app
+            </button>
+          </>
+        ) : step === 1 ? (
           geo.status === "ok" ? (
             <button type="button" onClick={next} className={primary}>
               Ubicación activada · Seguir

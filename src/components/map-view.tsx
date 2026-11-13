@@ -21,7 +21,7 @@ maplibregl.setWorkerUrl(asset(`/maplibre/maplibre-gl-worker.js?v=${maplibregl.ge
 /** Free vector tiles built from OpenStreetMap, no key needed. */
 const STYLE = process.env.NEXT_PUBLIC_MAP_STYLE ?? "https://tiles.openfreemap.org/styles/positron";
 /** Touch radius around a tap that still counts as tapping a stop (a fingertip is ~44 px). */
-const STOP_HIT_PX = 22;
+const STOP_HIT_PX = 26;
 
 /**
  * Quiet the base map so the bus lines lead: paper ground, white streets, soft water and parks,
@@ -359,10 +359,11 @@ export function MapView() {
       source: "stops",
       minzoom: 13,
       paint: {
-        "circle-radius": ["interpolate", ["linear"], ["zoom"], 13, 2, 15, 3.2, 17, 4.5],
+        // Big enough to see and aim at (about 2× the first version); the tap radius is larger still.
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 13, 3, 14.5, 4.5, 16, 6, 18, 8],
         "circle-color": "#ffffff",
         "circle-stroke-color": "rgba(28, 32, 35, 0.7)",
-        "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 13.5, 1, 17, 1.6],
+        "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 13, 1.4, 16, 2, 18, 2.4],
       },
     });
     map.addLayer({
@@ -373,7 +374,7 @@ export function MapView() {
       layout: {
         "text-field": ["get", "name"],
         "text-size": 12,
-        "text-offset": [0, 1.1],
+        "text-offset": [0, 1.3],
         "text-anchor": "top",
         "text-optional": true,
       },
@@ -385,7 +386,7 @@ export function MapView() {
       source: "stops",
       filter: ["==", ["get", "id"], ""],
       paint: {
-        "circle-radius": 8,
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 13, 7, 16, 9, 18, 11],
         "circle-color": "#ffffff",
         "circle-stroke-color": "#2e47e8",
         "circle-stroke-width": 3.5,

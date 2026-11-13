@@ -12,25 +12,25 @@
   "app": [
     {
       "horizon": "0–2 min",
-      "samples": 211,
-      "medianAbsSeconds": 35,
-      "p90AbsSeconds": 434,
+      "samples": 206,
+      "medianAbsSeconds": 37,
+      "p90AbsSeconds": 445,
       "withinOneMinutePct": 65,
       "biasSeconds": 14,
-      "correctedWithinOneMinutePct": 66
+      "correctedWithinOneMinutePct": 67
     },
     {
       "horizon": "2–5 min",
-      "samples": 182,
-      "medianAbsSeconds": 69,
+      "samples": 186,
+      "medianAbsSeconds": 67,
       "p90AbsSeconds": 364,
-      "withinOneMinutePct": 45,
-      "biasSeconds": 48,
-      "correctedWithinOneMinutePct": 47
+      "withinOneMinutePct": 47,
+      "biasSeconds": 44,
+      "correctedWithinOneMinutePct": 46
     },
     {
       "horizon": "5–10 min",
-      "samples": 268,
+      "samples": 267,
       "medianAbsSeconds": 94,
       "p90AbsSeconds": 307,
       "withinOneMinutePct": 32,
@@ -39,36 +39,36 @@
     },
     {
       "horizon": "10–20 min",
-      "samples": 300,
+      "samples": 302,
       "medianAbsSeconds": 174,
-      "p90AbsSeconds": 467,
+      "p90AbsSeconds": 452,
       "withinOneMinutePct": 16,
-      "biasSeconds": 136,
+      "biasSeconds": 135,
       "correctedWithinOneMinutePct": 29
     }
   ],
   "feed": [
     {
       "horizon": "0–2 min",
-      "samples": 139,
+      "samples": 134,
       "medianAbsSeconds": 45,
       "p90AbsSeconds": 433,
       "withinOneMinutePct": 60,
-      "biasSeconds": 35,
-      "correctedWithinOneMinutePct": 61
+      "biasSeconds": 39,
+      "correctedWithinOneMinutePct": 59
     },
     {
       "horizon": "2–5 min",
-      "samples": 177,
-      "medianAbsSeconds": 65,
-      "p90AbsSeconds": 357,
-      "withinOneMinutePct": 46,
-      "biasSeconds": 48,
+      "samples": 181,
+      "medianAbsSeconds": 64,
+      "p90AbsSeconds": 327,
+      "withinOneMinutePct": 49,
+      "biasSeconds": 44,
       "correctedWithinOneMinutePct": 48
     },
     {
       "horizon": "5–10 min",
-      "samples": 268,
+      "samples": 267,
       "medianAbsSeconds": 94,
       "p90AbsSeconds": 307,
       "withinOneMinutePct": 32,
@@ -77,11 +77,11 @@
     },
     {
       "horizon": "10–20 min",
-      "samples": 300,
+      "samples": 302,
       "medianAbsSeconds": 174,
-      "p90AbsSeconds": 467,
+      "p90AbsSeconds": 452,
       "withinOneMinutePct": 16,
-      "biasSeconds": 136,
+      "biasSeconds": 135,
       "correctedWithinOneMinutePct": 29
     }
   ],
@@ -94,5 +94,11 @@
       "passings": 285,
       "shownPct": 32
     }
-  }
+  },
+  "runs": [
+    {
+      "from": "2026-11-13T11:34:49.725Z",
+      "to": "2026-11-13T12:34:37.000Z"
+    }
+  ]
 }

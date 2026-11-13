@@ -24,7 +24,7 @@ function isIOS(): boolean {
   return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
 }
 
-function ShareIcon() {
+export function ShareIcon() {
   return (
     <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden className="mx-0.5 inline -translate-y-px text-accent">
       <path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -37,8 +37,8 @@ function ShareIcon() {
  * install button, so it explains the Share menu; where the browser offers its own prompt
  * (Android, desktop Chrome) it is one button. Never shown inside the installed app.
  */
-export function InstallHint() {
-  const { onboarded, installHidden } = useSettings();
+/** How this browser installs the app: "ios" (Share menu), "prompt" (a button) or null (installed or unsupported). */
+export function useInstall(): { kind: Kind; install: () => Promise<void> } {
   const [kind, setKind] = useState<Kind>(null);
   const [evt, setEvt] = useState<InstallEvent | null>(null);
 
@@ -57,6 +57,22 @@ export function InstallHint() {
     return () => window.removeEventListener("beforeinstallprompt", onPrompt);
   }, []);
 
+  const install = async () => {
+    if (!evt) return;
+    await evt.prompt();
+    const { outcome } = await evt.userChoice;
+    if (outcome === "accepted") {
+      settings.hideInstall();
+      setKind(null);
+    }
+  };
+  return { kind, install };
+}
+
+export function InstallHint() {
+  const { onboarded, installHidden } = useSettings();
+  const { kind, install } = useInstall();
+
   if (!onboarded || installHidden || !kind) return null;
 
   return (
@@ -70,12 +86,7 @@ export function InstallHint() {
         ) : (
           <button
             type="button"
-            onClick={async () => {
-              if (!evt) return;
-              await evt.prompt();
-              const { outcome } = await evt.userChoice;
-              if (outcome === "accepted") settings.hideInstall();
-            }}
+            onClick={install}
             className="mt-2 h-9 rounded-full bg-accent px-4 text-[14px] font-medium text-on-accent"
           >
             Instalar la app
