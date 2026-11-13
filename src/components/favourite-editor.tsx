@@ -35,7 +35,9 @@ export function FavouriteEditor({ stop, onDone }: { stop: BusStop; onDone: () =>
   const [only, setOnly] = useState<string[]>(current.only ?? []);
   const services = stopServices(stop, lineById);
   // The editor needs room: open the sheet fully.
-  useEffect(() => sheet.request("full"), []);
+  useEffect(() => {
+    sheet.request("full");
+  }, []);
 
   const toggle = (key: string) => setOnly((o) => (o.includes(key) ? o.filter((k) => k !== key) : [...o, key]));
   const save = () => {

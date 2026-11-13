@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { AppIcon, Wordmark } from "@/components/brand";
+import { AccessibilitySettings } from "@/components/accessibility-settings";
 
 export const metadata: Metadata = { title: "Sobre la app" };
 
@@ -63,9 +64,13 @@ export default function AboutPage() {
         </Link>
       </Section>
 
+      <Section title="Accesibilidad">
+        <AccessibilitySettings />
+      </Section>
+
       <Section title="Sobre mí">
         <p>
-          Soy Carlos de Toro, diseñador visual y tipográfico. Vivo en Londres y diseño letras, interfaces y sistemas.
+          Soy Carlos de Toro, diseñador visual y tipográfico. Soy de Logroño, aunque vivo en Londres. Diseño letras, interfaces y sistemas, y esta app la he hecho para mi ciudad.
         </p>
         <div className="space-y-2">
           <Out href="https://carlosdetoro.com">carlosdetoro.com</Out>

@@ -13,6 +13,8 @@ import {
 import { useTransit } from "@/components/transit-context";
 import { ErrorNote, LineBadge, SectionTitle, Skeleton } from "@/components/ui";
 import { setQuery, useQuery, useSearching } from "@/components/ui-store";
+import { Onboarding } from "@/components/onboarding";
+import { useSettings } from "@/components/settings-store";
 import { stopHref, lineHref } from "@/lib/routes";
 import {
   distanceM,
@@ -324,6 +326,7 @@ function SearchStart() {
 export default function HomePage() {
   const { network, networkError, stopById, favourites } = useTransit();
   const searching = useSearching();
+  const { onboarded } = useSettings();
   useLaunchTarget();
   const geo = useLocation();
   // Typed in the floating search on phones, in the field below on desktop.
@@ -417,6 +420,7 @@ export default function HomePage() {
         </div>
       ) : (
         <>
+          {!onboarded && <Onboarding />}
           {nearest && (
             <NearestStop
               stop={nearest.stop}

@@ -402,6 +402,11 @@ body {
   border-radius: 999px;
 }
 
+/* Colour-blind mode: a firm outline so a badge never rests on its fill alone. */
+html[data-cvd="on"] .badge {
+  box-shadow: inset 0 0 0 2px rgb(0 0 0 / 0.55);
+}
+
 /* ---------- Map vehicle marker ---------- */
 .bus-marker {
   /* MapLibre positions the marker with position + transform: never override either here. */

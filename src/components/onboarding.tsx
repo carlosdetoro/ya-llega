@@ -1,0 +1,145 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { sheet } from "./sheet-store";
+import { TrazoMark } from "./brand";
+import { requestLocation, useLocation } from "./location-store";
+import { settings } from "./settings-store";
+
+/**
+ * First visit: three short steps inside the sheet, skippable, shown once. The location step is
+ * where the permission is asked, with the reason next to it.
+ */
+const STEPS = 3;
+
+function Dots({ step }: { step: number }) {
+  return (
+    <span className="flex gap-1.5" aria-label={`Paso ${step + 1} de ${STEPS}`}>
+      {Array.from({ length: STEPS }, (_, i) => (
+        <span key={i} className={`h-1.5 rounded-full transition-all ${i === step ? "w-5 bg-accent" : "w-1.5 bg-ink/20"}`} />
+      ))}
+    </span>
+  );
+}
+
+export function Onboarding() {
+  const [step, setStep] = useState(0);
+  const geo = useLocation();
+  const box = useRef<HTMLElement>(null);
+  // The whole sheet for the introduction, back to mid height when it ends.
+  // (After the shell's own "new screen → half" has run.)
+  useEffect(() => {
+    const t = window.setTimeout(() => sheet.request("full"), 60);
+    return () => window.clearTimeout(t);
+  }, []);
+  useEffect(() => {
+    // Block body: newer browsers return a Promise from scrollIntoView, which an effect must not.
+    box.current?.scrollIntoView({ block: "start" });
+  }, [step]);
+  const done = () => {
+    settings.finishOnboarding();
+    sheet.request("half");
+  };
+  const next = () => (step + 1 < STEPS ? setStep(step + 1) : done());
+
+  const primary = "inline-flex min-h-[48px] items-center justify-center rounded-full bg-accent px-6 text-[16px] font-semibold text-on-accent";
+  const secondary = "inline-flex min-h-[48px] items-center justify-center rounded-full px-4 text-[15px] font-medium text-ink-2";
+
+  return (
+    <section ref={box} aria-label="Introducción" className="list-card mb-6 scroll-mt-3 px-5 pb-5 pt-5">
+      <div className="flex items-center justify-between">
+        <Dots step={step} />
+        <button type="button" onClick={done} className="-mr-2 min-h-[44px] px-2 text-[14px] font-medium text-ink-2">
+          Saltar
+        </button>
+      </div>
+
+      {step === 0 && (
+        <div className="mt-2">
+          <TrazoMark size={44} />
+          <h2 className="brand-title mt-3 text-[24px] leading-tight">Tu autobús, en directo</h2>
+          <p className="mt-2 text-[15px] leading-relaxed text-ink-2">
+            Cada autobús de Logroño en el mapa, y en cada parada, cuándo llega el siguiente. Así se leen los tiempos:
+          </p>
+          <div className="mt-3 space-y-2">
+            <div className="flex items-center gap-3">
+              <span className="live-chip">
+                <span className="brand-title text-[18px] leading-none">3</span>
+                <span className="text-[12px] font-medium">min</span>
+              </span>
+              <span className="text-[14px] text-ink-2">Minutos: autobús localizado ahora mismo</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="tnum w-[58px] text-center text-[16px] font-medium text-ink-2">22:41</span>
+              <span className="text-[14px] text-ink-2">Hora: según el horario, sin autobús localizado</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {step === 1 && (
+        <div className="mt-2">
+          <svg width="44" height="44" viewBox="0 0 24 24" aria-hidden className="text-accent">
+            <circle cx="12" cy="12" r="3.6" fill="var(--live)" stroke="var(--ink)" strokeWidth="1.2" />
+            <circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+            <path d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          </svg>
+          <h2 className="brand-title mt-3 text-[24px] leading-tight">¿Te da tiempo?</h2>
+          <p className="mt-2 text-[15px] leading-relaxed text-ink-2">
+            Con tu ubicación, la app abre en la parada que tienes al lado y te dice si llegas andando: «Sal ya», «Vas
+            justo»… Solo se usa en tu móvil, mientras la app está abierta.
+          </p>
+        </div>
+      )}
+
+      {step === 2 && (
+        <div className="mt-2">
+          <svg width="44" height="44" viewBox="0 0 24 24" aria-hidden className="text-accent">
+            <path
+              d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"
+              fill="var(--accent-soft)"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <h2 className="brand-title mt-3 text-[24px] leading-tight">Guarda tus paradas</h2>
+          <p className="mt-2 text-[15px] leading-relaxed text-ink-2">
+            Toca la estrella en una parada. Puedes llamarla «Casa» o «Trabajo» y quedarte solo con los autobuses que te
+            interesan. Las tendrás en Favoritas y al abrir la app.
+          </p>
+        </div>
+      )}
+
+      <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
+        {step === 1 ? (
+          geo.status === "ok" ? (
+            <button type="button" onClick={next} className={primary}>
+              Ubicación activada · Seguir
+            </button>
+          ) : (
+            <>
+              <button type="button" onClick={next} className={secondary}>
+                Ahora no
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  requestLocation();
+                  next();
+                }}
+                className={primary}
+              >
+                Usar mi ubicación
+              </button>
+            </>
+          )
+        ) : (
+          <button type="button" onClick={next} className={primary}>
+            {step + 1 < STEPS ? "Siguiente" : "Empezar"}
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}

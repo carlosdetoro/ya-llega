@@ -132,19 +132,7 @@ export function BottomSheet({
 
   return (
     <>
-    {hidden && (
-      <button
-        type="button"
-        onClick={() => go("half")}
-        className="glass absolute left-1/2 z-10 flex h-11 -translate-x-1/2 items-center gap-1.5 rounded-full px-4 text-[14px] font-semibold text-ink md:hidden"
-        style={{ bottom: SHEET_BOTTOM }}
-      >
-        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden>
-          <path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-        Mostrar panel
-      </button>
-    )}
+    {/* Closed: just the map. Any tab, including the current one, opens the panel again. */}
     <section
       aria-label="Información"
       data-tone={tone}

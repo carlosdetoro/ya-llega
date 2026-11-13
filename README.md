@@ -98,7 +98,7 @@ Un origen nuevo (por ejemplo GTFS-RT si el Ayuntamiento lo publica tras la nueva
 
 ## Móvil
 
-- Hoja inferior con tres alturas (asomada, media, completa): se arrastra, se toca o se mueve con las flechas. Tocar el mapa la baja; buscar la sube; tocar un autobús la deja a media altura. Todas tienen X: las fichas vuelven al mapa y el panel de explorar se oculta (también deslizándolo hacia abajo) y vuelve con «Mostrar panel» o tocando una pestaña.
+- Hoja inferior con tres alturas (asomada, media, completa): se arrastra, se toca o se mueve con las flechas. Tocar el mapa la baja; buscar la sube; tocar un autobús la deja a media altura. Todas tienen X: las fichas vuelven al mapa y el panel de explorar se oculta (también deslizándolo hacia abajo) y vuelve tocando cualquier pestaña.
 - El mapa encuadra líneas y paradas en la parte que queda visible sobre la hoja.
 - Sin botones +/− ni rotación en móvil: se usa el pellizco.
 - Objetivos táctiles de 44 px o más, búsqueda a 16 px (iOS no hace zoom), márgenes seguros para el notch.
@@ -160,6 +160,8 @@ Del [informe de usabilidad](USABILITY.md) (los arreglos rápidos, U1, U3, U4, U7
 | 13 | Modo oscuro (sigue el ajuste del móvil) | Petición | ✅ |
 | 14 | Funcionar sin conexión, avisando claramente de que el móvil no está conectado | Petición | ✅ |
 | 15 | Página del sistema de diseño dentro de la app (`/sistema/`, enlazada desde «Sobre la app»), con la marca y los componentes reales | Petición | ✅ |
+| 16 | Introducción la primera vez: tiempos, ubicación y favoritas, en tres pasos que se pueden saltar | Petición | ✅ |
+| 17 | Modo daltónicos (en «Sobre la app»): cada línea con su trazo, más gruesa y con su número sobre el recorrido; insignias con contorno firme | Petición | ✅ |
 
 Más adelante:
 

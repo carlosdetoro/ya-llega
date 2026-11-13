@@ -9,6 +9,7 @@ import type { BusLine, LngLat } from "@/lib/domain";
 import { MotionModel } from "@/lib/motion";
 import { isMobileViewport as isMobile, sheet } from "./sheet-store";
 import { requestLocation } from "./location-store";
+import { useSettings } from "./settings-store";
 import { mapActions } from "./ui-store";
 import { useTransit } from "./transit-context";
 import { asset, stopHref, useDetail } from "@/lib/routes";
@@ -100,6 +101,30 @@ function refineBaseMap(map: maplibregl.Map, dark = false) {
 }
 const LOGRONO: LngLat = [-2.4449, 42.4627];
 
+/**
+ * Colour-blind mode: a dash pattern per line (in line widths) so lines that share a hue for some
+ * eyes (green 1 and red 4, blue 9 and purple 3) still look different, plus the number on the line.
+ */
+const CVD_PATTERNS: number[][] = [
+  [1, 0],
+  [3, 1.4],
+  [0.4, 1.6],
+  [5, 1.2, 0.4, 1.2],
+  [1.6, 1.6],
+  [6, 2],
+  [3, 1, 0.4, 1, 0.4, 1],
+  [2.2, 0.8],
+  [0.4, 1, 3, 1],
+  [8, 1.5],
+];
+
+function widthExpr(scale: number, focus?: maplibregl.ExpressionSpecification): maplibregl.ExpressionSpecification {
+  if (focus) {
+    return ["interpolate", ["linear"], ["zoom"], 11, ["case", focus, 2.4 * scale, 1 * scale], 16, ["case", focus, 5.5 * scale, 2.6 * scale]];
+  }
+  return ["interpolate", ["linear"], ["zoom"], 11, 1 * scale, 13, 1.6 * scale, 16, 3.2 * scale];
+}
+
 function isPale(hex: string): boolean {
   const m = hex.replace("#", "").match(/^([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
   if (!m) return false;
@@ -115,6 +140,9 @@ function routeFeatures(lines: BusLine[]): FeatureCollection {
         type: "Feature" as const,
         properties: {
           lineId: l.id,
+          code: l.code,
+          // Colour-blind mode: each line gets its own dash pattern (by its order in the network).
+          pattern: lines.indexOf(l) % CVD_PATTERNS.length,
           dir: d.id,
           colour: l.colour.fill,
           night: l.isNight,
@@ -158,6 +186,7 @@ function paintOwnLayers(map: maplibregl.Map, dark: boolean) {
 }
 
 export function MapView() {
+  const { colourBlind } = useSettings();
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MLMap | null>(null);
   const markers = useRef(new Map<string, { marker: Marker; el: HTMLDivElement }>());
@@ -305,6 +334,26 @@ export function MapView() {
       },
     });
     map.addLayer({
+      id: "route-labels",
+      type: "symbol",
+      source: "routes",
+      layout: {
+        visibility: "none",
+        "symbol-placement": "line",
+        "symbol-spacing": 220,
+        "text-field": ["get", "code"],
+        "text-font": ["Noto Sans Bold"],
+        "text-size": 12,
+        "text-keep-upright": true,
+        "text-allow-overlap": false,
+      },
+      paint: {
+        "text-color": ["get", "colour"],
+        "text-halo-color": "#1c2023",
+        "text-halo-width": 2.2,
+      },
+    });
+    map.addLayer({
       id: "stops-dot",
       type: "circle",
       source: "stops",
@@ -412,15 +461,7 @@ export function MapView() {
       ];
       map.setPaintProperty("route-line", "line-opacity", ["case", isFocus, 1, 0.1]);
       map.setPaintProperty("route-casing", "line-opacity", ["case", isFocus, 1, 0]);
-      map.setPaintProperty("route-line", "line-width", [
-        "interpolate",
-        ["linear"],
-        ["zoom"],
-        11,
-        ["case", isFocus, 2.4, 1],
-        16,
-        ["case", isFocus, 5.5, 2.6],
-      ]);
+      map.setPaintProperty("route-line", "line-width", widthExpr(colourBlind ? 1.6 : 1, isFocus));
       const dir = line.directions.find((d) => d.id === lineDirection) ?? line.directions[0];
       const stopIds = dir?.stopIds ?? [];
       map.setFilter("stops-dot", ["in", ["get", "id"], ["literal", stopIds]]);
@@ -430,7 +471,7 @@ export function MapView() {
     } else {
       map.setPaintProperty("route-line", "line-opacity", selectedStopId ? 0.5 : 0.85);
       map.setPaintProperty("route-casing", "line-opacity", 1);
-      map.setPaintProperty("route-line", "line-width", ["interpolate", ["linear"], ["zoom"], 11, 1, 13, 1.6, 16, 3.2]);
+      map.setPaintProperty("route-line", "line-width", widthExpr(colourBlind ? 1.6 : 1));
       map.setFilter("stops-dot", null);
       map.setLayerZoomRange("stops-dot", 13, 24);
     }
@@ -445,7 +486,22 @@ export function MapView() {
         duration: 600,
       });
     }
-  }, [ready, selectedLineId, selectedStopId, lineDirection, hiddenLines, lineById, stopById]);
+    // Colour-blind mode: patterns and numbers on the lines.
+    map.setPaintProperty(
+      "route-line",
+      "line-dasharray",
+      colourBlind
+        ? ([
+            "match",
+            ["get", "pattern"],
+            ...CVD_PATTERNS.flatMap((p, i) => [i, ["literal", p]]),
+            ["literal", [1, 0]],
+          ] as unknown as maplibregl.ExpressionSpecification)
+        : ["case", ["get", "night"], ["literal", [2.2, 1.8]], ["literal", [1, 0]]],
+    );
+    map.setLayoutProperty("route-labels", "visibility", colourBlind ? "visible" : "none");
+    map.setFilter("route-labels", selectedLineId ? ["==", ["get", "lineId"], selectedLineId] : visible);
+  }, [ready, selectedLineId, selectedStopId, lineDirection, hiddenLines, lineById, stopById, colourBlind]);
 
   // Between fixes, live buses advance along their route (see lib/motion.ts for the field test).
   // Not in demo mode (a recording does not move) nor with reduced motion.

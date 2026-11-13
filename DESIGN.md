@@ -18,7 +18,7 @@ Documento vivo. Cuando cambie un token, un componente o una regla, se actualiza 
 | **Honestidad con los datos** | Directo, horario y sin actualizar se distinguen por forma, texto y color. Nunca se finge una posición. |
 | **La marca habla en los momentos grandes** | Titulares, minutos y logotipo en Geist. El texto corrido, en la letra del sistema. |
 | **Un solo momento azul** | El tinte azul se reserva para seguir un autobús. Si todo es azul, nada destaca. |
-| **Un gesto, una idea** | Todo se cierra: las fichas vuelven al mapa; explorar se oculta y vuelve con «Mostrar panel». |
+| **Un gesto, una idea** | Todo se cierra: las fichas vuelven al mapa; explorar se oculta y vuelve tocando una pestaña. |
 
 ---
 
@@ -140,7 +140,7 @@ El mapa base se calma para que las líneas manden (`refineBaseMap` en `map-view.
 
 | Contenido | Comportamiento | Al cerrar |
 | --- | --- | --- |
-| Mapa, Líneas, Paradas, Favoritas | X o deslizar abajo: se oculta | Botón «Mostrar panel» o tocar una pestaña |
+| Mapa, Líneas, Paradas, Favoritas | X o deslizar abajo: se oculta | Tocar cualquier pestaña (también la actual) |
 | Parada, línea | X o deslizar abajo | Vuelve al mapa |
 | Autobús (tinte azul) | X o deslizar abajo | Vuelve a lo de debajo |
 
@@ -173,6 +173,8 @@ Objetivos táctiles de 44 px o más. Márgenes seguros con `env(safe-area-inset-
 
 | Fecha | Cambio |
 | --- | --- |
+| 13 nov 2026 | Modo daltónicos: patrón de trazo por línea (10 patrones), líneas ×1,6 y número sobre el recorrido; insignias con contorno de 2 px. Introducción de tres pasos la primera vez. Los paneles cerrados ya no dejan píldora: se reabren desde cualquier pestaña. |
+| 13 nov 2026 | Introducción de tres pasos la primera vez (ubicación con su motivo). Al cerrar el panel de explorar queda solo el mapa, sin botón: lo reabre cualquier pestaña. |
 | 13 nov 2026 | Página del sistema de diseño en la app (`/sistema/`): portada con la marca Trazo, principios, marca, color en vivo, tipografía, cristal, componentes y estados. |
 | 12 nov 2026 | Sin conexión: aviso ámbar sólido (no cristal, para que se vea) en todas las pantallas con icono de wifi tachado; mensajes de error que dicen que el móvil no está conectado. |
 | 12 nov 2026 | Modo oscuro completo: tokens, cristal, tarjetas, panel del autobús, mapa base y capas propias; cambia en directo con el ajuste del móvil. Tokens `--on-accent`, `--on-amber`, `--halo`, `--marker-ring`. |

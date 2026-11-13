@@ -124,7 +124,7 @@ export default function DesignSystemPage() {
               ["El mapa manda", "Todo flota sobre él en cristal. Nada lo tapa entero."],
               ["Honestidad con los datos", "Directo, horario y sin actualizar se distinguen por forma, texto y color. Nunca se finge una posición."],
               ["La marca, en los momentos grandes", "Titulares, minutos y logotipo en Geist. El texto corrido, en la letra del sistema."],
-              ["Todo se cierra", "Las fichas vuelven al mapa; explorar se oculta y vuelve con «Mostrar panel»."],
+              ["Todo se cierra", "Las fichas vuelven al mapa; explorar se oculta y vuelve tocando una pestaña."],
             ].map(([t, d]) => (
               <div key={t} className="list-card px-5 py-4">
                 <p className="brand-title text-[18px]">{t}</p>
@@ -272,14 +272,14 @@ export default function DesignSystemPage() {
                 </div>
               </div>
               <div>
-                <p className="mb-2 text-[13px] text-ink-3">Cerrar · Mostrar panel</p>
+                <p className="mb-2 text-[13px] text-ink-3">Cerrar</p>
                 <div className="flex items-center gap-3">
                   <span className="grid h-[30px] w-[30px] place-items-center rounded-full bg-ink/[0.08] text-ink-2">
                     <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden>
                       <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
                     </svg>
                   </span>
-                  <span className="glass inline-flex h-11 items-center rounded-full px-4 text-[14px] font-semibold">▴ Mostrar panel</span>
+                  <span className="text-[13px] text-ink-2">Las fichas vuelven al mapa; el panel de explorar se oculta y vuelve tocando cualquier pestaña.</span>
                 </div>
               </div>
             </div>
