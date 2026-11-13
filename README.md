@@ -84,7 +84,21 @@ NODE_USE_ENV_PROXY=1 npx tsx scripts/measure-accuracy.ts --minutes 60 --stops 30
 - **Cobertura**: de los autobuses vistos pasar, cuántos mostraba la lista entre 2 y 5 minutos antes.
 - Carga: una petición de posiciones cada 10 s y cada parada una vez por minuto, lo que harían unas pocas personas usando la app.
 
+- **Dos numeraciones**: la lista de la parada nombra cada autobús por su número de flota («38») y las posiciones por su unidad GPS («0841»). El script aprende la pareja (un número de flota anunciado en una parada va seguido, una y otra vez, del paso de la misma unidad GPS de esa línea). La app no lo necesita: une por línea y hora.
+- Volver a analizar sin medir: `--analyse fichero-bruto.json` (con `--raw` el script guarda los datos en bruto).
+
 El resultado (`public/accuracy.json`) se publica con la web y se muestra en «Estado de la red».
+
+**Primera medición** (viernes 13 nov 2026, 12:34–13:34, 30 paradas, 44 autobuses, 961 predicciones comprobadas):
+
+| Antelación | Acierta al minuto | Error típico | Sesgo | Con corrección |
+| --- | --- | --- | --- | --- |
+| 0–2 min | 65 % | 35 s | +14 s | 66 % (no se corrige) |
+| 2–5 min | 45 % | 1 min 09 s | +48 s | 47 % (no se corrige) |
+| 5–10 min | 32 % | 1 min 34 s | +1 min 13 s | 48 % |
+| 10–20 min | 16 % | 2 min 54 s | +2 min 16 s | 29 % |
+
+Los autobuses llegan más tarde de lo anunciado, y más cuanto más lejos están. La app corrige los minutos en directo solo donde la corrección mejora el acierto 5 puntos o más. Es una hora de un viernes a mediodía: conviene repetirla en hora punta, por la tarde y en fin de semana antes de fiarse del todo.
 
 ## Arquitectura
 

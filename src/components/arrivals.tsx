@@ -1,6 +1,6 @@
 "use client";
 
-import { headlineRate, loadAccuracy } from "@/lib/accuracy";
+import { headlineError, loadAccuracy } from "@/lib/accuracy";
 import Link from "next/link";
 import type {
   BusLine,
@@ -405,13 +405,13 @@ function Alternatives({ stop }: { stop: BusStop }) {
   );
 }
 
-/** The measured hit rate, loaded only where the legend is shown. */
+/** The measured typical error in minutes, loaded only where the legend is shown. */
 function useHeadlineRate(on: boolean): number | null {
   const [rate, setRate] = useState<number | null>(null);
   useEffect(() => {
     if (!on) return;
     let alive = true;
-    void loadAccuracy().then((a) => alive && setRate(headlineRate(a)));
+    void loadAccuracy().then((a) => alive && setRate(headlineError(a)));
     return () => {
       alive = false;
     };
@@ -680,7 +680,7 @@ export function ArrivalsBoard({
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 text-[12px] text-ink-2">
         {legend && (
           <span>
-            Minutos: autobús localizado{rate !== null ? `, acierta al minuto el ${rate} % de las veces` : ""}. Hora: según
+            Minutos: autobús localizado{rate !== null ? ` (suele fallar ±${rate} min)` : ""}. Hora: según
             horario.
           </span>
         )}

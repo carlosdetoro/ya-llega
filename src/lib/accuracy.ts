@@ -47,8 +47,8 @@ export function loadAccuracy(): Promise<Accuracy | null> {
 
 /**
  * Seconds to add to a live prediction at this horizon. Only when the measurement is solid (30+
- * samples), the error leans clearly one way (30 s or more) and correcting actually improved the
- * hit rate when it was measured.
+ * samples), the error leans clearly one way (30 s or more) and correcting improved the hit rate
+ * by at least 5 points when it was measured.
  */
 export function biasFor(acc: Accuracy | null, minutesAhead: number): number {
   if (!acc) return 0;
@@ -57,7 +57,7 @@ export function biasFor(acc: Accuracy | null, minutesAhead: number): number {
     return r && minutesAhead >= r[0] && minutesAhead < r[1];
   });
   if (!b || b.samples < 30 || Math.abs(b.biasSeconds) < 30) return 0;
-  if (b.correctedWithinOneMinutePct === undefined || b.correctedWithinOneMinutePct <= b.withinOneMinutePct) return 0;
+  if (b.correctedWithinOneMinutePct === undefined || b.correctedWithinOneMinutePct < b.withinOneMinutePct + 5) return 0;
   return b.biasSeconds;
 }
 
@@ -74,9 +74,9 @@ export function correctArrivals(list: StopArrivals, acc: Accuracy | null, now: n
   return { ...list, arrivals };
 }
 
-/** Hit rate to quote next to live times: the 2–5 min horizon, after correction if any. */
-export function headlineRate(acc: Accuracy | null): number | null {
+/** Typical error to quote next to live times: median at 2–5 minutes ahead, in whole minutes (min. 1). */
+export function headlineError(acc: Accuracy | null): number | null {
   const b = acc?.app.find((x) => x.horizon === "2–5 min");
   if (!b || b.samples < 30) return null;
-  return biasFor(acc, 3) && b.correctedWithinOneMinutePct !== undefined ? b.correctedWithinOneMinutePct : b.withinOneMinutePct;
+  return Math.max(1, Math.round(b.medianAbsSeconds / 60));
 }

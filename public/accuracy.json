@@ -1,0 +1,98 @@
+{
+  "measuredFrom": "2026-11-13T11:34:49.725Z",
+  "measuredTo": "2026-11-13T12:34:37.000Z",
+  "minutes": 60,
+  "stops": 30,
+  "buses": 44,
+  "passings": 316,
+  "fleetNumbersPaired": 27,
+  "checkedPredictions": 961,
+  "notSeenArriving": 3569,
+  "requestErrors": 0,
+  "app": [
+    {
+      "horizon": "0–2 min",
+      "samples": 211,
+      "medianAbsSeconds": 35,
+      "p90AbsSeconds": 434,
+      "withinOneMinutePct": 65,
+      "biasSeconds": 14,
+      "correctedWithinOneMinutePct": 66
+    },
+    {
+      "horizon": "2–5 min",
+      "samples": 182,
+      "medianAbsSeconds": 69,
+      "p90AbsSeconds": 364,
+      "withinOneMinutePct": 45,
+      "biasSeconds": 48,
+      "correctedWithinOneMinutePct": 47
+    },
+    {
+      "horizon": "5–10 min",
+      "samples": 268,
+      "medianAbsSeconds": 94,
+      "p90AbsSeconds": 307,
+      "withinOneMinutePct": 32,
+      "biasSeconds": 73,
+      "correctedWithinOneMinutePct": 48
+    },
+    {
+      "horizon": "10–20 min",
+      "samples": 300,
+      "medianAbsSeconds": 174,
+      "p90AbsSeconds": 467,
+      "withinOneMinutePct": 16,
+      "biasSeconds": 136,
+      "correctedWithinOneMinutePct": 29
+    }
+  ],
+  "feed": [
+    {
+      "horizon": "0–2 min",
+      "samples": 139,
+      "medianAbsSeconds": 45,
+      "p90AbsSeconds": 433,
+      "withinOneMinutePct": 60,
+      "biasSeconds": 35,
+      "correctedWithinOneMinutePct": 61
+    },
+    {
+      "horizon": "2–5 min",
+      "samples": 177,
+      "medianAbsSeconds": 65,
+      "p90AbsSeconds": 357,
+      "withinOneMinutePct": 46,
+      "biasSeconds": 48,
+      "correctedWithinOneMinutePct": 48
+    },
+    {
+      "horizon": "5–10 min",
+      "samples": 268,
+      "medianAbsSeconds": 94,
+      "p90AbsSeconds": 307,
+      "withinOneMinutePct": 32,
+      "biasSeconds": 73,
+      "correctedWithinOneMinutePct": 48
+    },
+    {
+      "horizon": "10–20 min",
+      "samples": 300,
+      "medianAbsSeconds": 174,
+      "p90AbsSeconds": 467,
+      "withinOneMinutePct": 16,
+      "biasSeconds": 136,
+      "correctedWithinOneMinutePct": 29
+    }
+  ],
+  "coverage": {
+    "app": {
+      "passings": 285,
+      "shownPct": 32
+    },
+    "feed": {
+      "passings": 285,
+      "shownPct": 32
+    }
+  }
+}

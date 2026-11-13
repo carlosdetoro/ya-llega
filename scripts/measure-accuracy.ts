@@ -19,7 +19,7 @@
  * - Coverage: of the buses seen passing a sampled stop, how many the list showed 2 to 5 minutes
  *   before. This is where the raw feed fails and the merge helps.
  */
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import type { BusStop, BusVehicle, Network, StopArrivals } from "../src/lib/domain";
 import { logronoProvider as api } from "../src/lib/providers/logrono";
 import { mergeApproachingVehicles } from "../src/lib/providers/normalize";
@@ -146,20 +146,205 @@ function summarise(errors: { horizon: number; error: number }[]) {
   });
 }
 
+interface Run {
+  start: number;
+  finishedAt: number;
+  stops: BusStop[];
+  lineById: Map<string, Network["lines"][number]>;
+  tracks: Map<string, Fix[]>;
+  vehicleInfo: Map<string, Pick<BusVehicle, "lineId" | "direction">>;
+  predictions: Prediction[];
+  /** When each stop was asked; missing in old raw files (then every window counts). */
+  polledAt: Map<string, number[]> | null;
+  errors: number;
+}
+
+/**
+ * The stop feed names buses by fleet number ("38") and the positions by GPS unit ("0841"). The
+ * pairing is learnt: a fleet number predicted at a stop is, again and again, followed by the same
+ * GPS unit of that line passing it within 3 minutes. Kept only with 3+ votes and a clear majority.
+ */
+function learnFleet(run: Run, passBy: Map<string, number[]>): Map<string, string> {
+  const votes = new Map<string, Map<string, number>>();
+  for (const p of run.predictions) {
+    if (run.tracks.has(p.vehicleId)) continue;
+    const h = (p.predicted - p.madeAt) / 60_000;
+    if (h < 0 || h > 3) continue;
+    const candidates: string[] = [];
+    for (const [vid, info] of run.vehicleInfo) {
+      if (info.lineId !== p.lineId) continue;
+      const ts = passBy.get(`${vid}|${p.stopId}`) ?? [];
+      if (ts.some((t) => Math.abs(t - p.predicted) <= 3 * 60_000)) candidates.push(vid);
+    }
+    const v = votes.get(p.vehicleId) ?? new Map<string, number>();
+    for (const c of candidates) v.set(c, (v.get(c) ?? 0) + 1 / candidates.length);
+    votes.set(p.vehicleId, v);
+  }
+  const map = new Map<string, string>();
+  for (const [fleet, v] of votes) {
+    const total = [...v.values()].reduce((a, b) => a + b, 0);
+    const [best, n] = [...v.entries()].sort((a, b) => b[1] - a[1])[0] ?? ["", 0];
+    if (n >= 3 && n / total >= 0.6) map.set(fleet, best);
+  }
+  return map;
+}
+
+function analyse(run: Run) {
+  const { start, finishedAt, stops, lineById, tracks, vehicleInfo, predictions, polledAt } = run;
+
+  // Passings of every bus at every sampled stop on its own direction.
+  const passBy = new Map<string, number[]>(); // `${vehicleId}|${stopId}`
+  const seenPassings: { vehicleId: string; stopId: string; t: number }[] = [];
+  for (const [vid, track] of tracks) {
+    const info = vehicleInfo.get(vid);
+    const line = info && lineById.get(info.lineId);
+    if (!line) continue;
+    for (const s of stops) {
+      const onRoute = line.directions.some((d) => (info.direction === null || d.id === info.direction) && d.stopIds.includes(s.id));
+      if (!onRoute) continue;
+      const ts = passages(track, s);
+      if (ts.length === 0) continue;
+      passBy.set(`${vid}|${s.id}`, ts);
+      for (const t of ts) seenPassings.push({ vehicleId: vid, stopId: s.id, t });
+    }
+  }
+
+  const fleet = learnFleet(run, passBy);
+  const gps = (id: string) => (tracks.has(id) ? id : fleet.get(id) ?? null);
+
+  // Match each prediction with the first passing after it was made.
+  const errorsBy: Record<Source, { horizon: number; error: number }[]> = { app: [], feed: [] };
+  let unmatched = 0;
+  for (const p of predictions) {
+    const horizon = (p.predicted - p.madeAt) / 60_000;
+    if (horizon < -1 || horizon >= 20) continue;
+    // Too late in the run to have seen the bus arrive: leave it out.
+    if (p.predicted + 10 * 60_000 > finishedAt) continue;
+    const vid = gps(p.vehicleId);
+    const ts = vid ? passBy.get(`${vid}|${p.stopId}`) ?? [] : [];
+    const t = ts.find((x) => x >= p.madeAt - 60_000 && x <= p.predicted + 20 * 60_000);
+    if (t === undefined) {
+      if (p.source === "app") unmatched++;
+      continue;
+    }
+    errorsBy[p.source].push({ horizon: Math.max(0, horizon), error: (t - p.predicted) / 1000 });
+  }
+
+  // Coverage: was the bus on the list 2 to 5 minutes before it went past?
+  const coverage = (source: Source) => {
+    let shown = 0;
+    let total = 0;
+    for (const pass of seenPassings) {
+      if (pass.t - 5 * 60_000 < start || pass.t > finishedAt) continue;
+      // Only count windows in which the stop was actually asked.
+      if (polledAt && !(polledAt.get(pass.stopId) ?? []).some((t) => t >= pass.t - 5 * 60_000 && t <= pass.t - 2 * 60_000)) continue;
+      total++;
+      if (
+        predictions.some(
+          (p) =>
+            p.source === source &&
+            p.stopId === pass.stopId &&
+            gps(p.vehicleId) === pass.vehicleId &&
+            p.madeAt >= pass.t - 5 * 60_000 &&
+            p.madeAt <= pass.t - 2 * 60_000,
+        )
+      )
+        shown++;
+    }
+    return { passings: total, shownPct: total ? Math.round((100 * shown) / total) : 0 };
+  };
+
+  return {
+    measuredFrom: new Date(start).toISOString(),
+    measuredTo: new Date(finishedAt).toISOString(),
+    minutes: Math.round((finishedAt - start) / 60_000),
+    stops: stops.length,
+    buses: tracks.size,
+    passings: seenPassings.length,
+    fleetNumbersPaired: fleet.size,
+    checkedPredictions: errorsBy.app.length,
+    notSeenArriving: unmatched,
+    requestErrors: run.errors,
+    app: summarise(errorsBy.app),
+    feed: summarise(errorsBy.feed),
+    coverage: { app: coverage("app"), feed: coverage("feed") },
+  };
+}
+
+function writeRaw(run: Run) {
+  if (!RAW) return;
+  writeFileSync(
+    RAW,
+    JSON.stringify({
+      start: run.start,
+      finishedAt: run.finishedAt,
+      stops: run.stops.map((s) => s.id),
+      predictions: run.predictions,
+      tracks: Object.fromEntries(run.tracks),
+      vehicles: Object.fromEntries(run.vehicleInfo),
+      polledAt: run.polledAt ? Object.fromEntries(run.polledAt) : null,
+    }),
+  );
+}
+
+/** Re-analyse a raw file from an earlier run (`--analyse raw.json`), without watching again. */
+async function reanalyse(file: string) {
+  const net = await api.network();
+  const raw = JSON.parse(readFileSync(file, "utf8"));
+  const stopById = new Map(net.stops.map((s) => [s.id, s]));
+  const predictions: Prediction[] = raw.predictions;
+  const tracks = new Map<string, Fix[]>(Object.entries(raw.tracks));
+  const times = [...predictions.map((p) => p.madeAt), ...[...tracks.values()].flat().map((f) => f.t)];
+  const run: Run = {
+    start: raw.start ?? Math.min(...predictions.map((p) => p.madeAt)),
+    finishedAt: raw.finishedAt ?? Math.max(...times),
+    stops: (raw.stops as string[]).map((id) => stopById.get(id)!).filter(Boolean),
+    lineById: new Map(net.lines.map((l) => [l.id, l])),
+    tracks,
+    vehicleInfo: new Map(Object.entries(raw.vehicles ?? {})),
+    predictions,
+    polledAt: raw.polledAt ? new Map(Object.entries(raw.polledAt)) : null,
+    errors: 0,
+  };
+  const result = analyse(run);
+  writeFileSync(OUT, JSON.stringify(result, null, 2) + "\n");
+  console.log(JSON.stringify(result, null, 2));
+}
+
 async function main() {
+  const again = arg("analyse", "");
+  if (again) return reanalyse(again);
+
   const net = await api.network();
   const stops = pickStops(net, STOP_COUNT);
-  const lineById = new Map(net.lines.map((l) => [l.id, l]));
   log(`Red: ${net.lines.length} líneas, ${net.stops.length} paradas. Midiendo ${stops.length} paradas durante ${MINUTES} min.`);
 
   const start = Date.now();
   const end = start + MINUTES * 60_000;
-  const tracks = new Map<string, Fix[]>();
-  const vehicleInfo = new Map<string, Pick<BusVehicle, "lineId" | "direction">>();
-  const predictions: Prediction[] = [];
-  const polledAt = new Map<string, number[]>();
+  const run: Run = {
+    start,
+    finishedAt: start,
+    stops,
+    lineById: new Map(net.lines.map((l) => [l.id, l])),
+    tracks: new Map(),
+    vehicleInfo: new Map(),
+    predictions: [],
+    polledAt: new Map(),
+    errors: 0,
+  };
   let latest: BusVehicle[] = [];
-  let errors = 0;
+
+  // Written every 5 minutes as well as at the end, so an interrupted run still leaves a result.
+  const save = (final: boolean) => {
+    run.finishedAt = Date.now();
+    const result = analyse(run);
+    writeFileSync(OUT, JSON.stringify(result, null, 2) + "\n");
+    writeRaw(run);
+    if (final) {
+      log("Hecho.");
+      console.log(JSON.stringify(result, null, 2));
+    }
+  };
 
   const pollVehicles = async () => {
     while (Date.now() < end) {
@@ -170,13 +355,13 @@ async function main() {
         for (const v of snap.vehicles) {
           if (v.state !== "live" || v.offRoute) continue;
           const t = Date.parse(v.recordedAt);
-          const tr = tracks.get(v.id) ?? [];
+          const tr = run.tracks.get(v.id) ?? [];
           if (tr.length === 0 || tr[tr.length - 1].t !== t) tr.push({ t, lat: v.lat, lon: v.lon });
-          tracks.set(v.id, tr);
-          vehicleInfo.set(v.id, { lineId: v.lineId, direction: v.direction });
+          run.tracks.set(v.id, tr);
+          run.vehicleInfo.set(v.id, { lineId: v.lineId, direction: v.direction });
         }
       } catch {
-        errors++;
+        run.errors++;
       }
       await sleep(Math.max(0, VEHICLE_MS - (Date.now() - t0)));
     }
@@ -185,7 +370,7 @@ async function main() {
   const record = (source: Source, list: StopArrivals, madeAt: number) => {
     for (const a of list.arrivals) {
       if (a.kind !== "live" || !a.vehicleId || a.cancelled) continue;
-      predictions.push({
+      run.predictions.push({
         source,
         stopId: list.stopId,
         vehicleId: a.vehicleId,
@@ -205,111 +390,26 @@ async function main() {
         try {
           const feed = await api.arrivals(net, s.id);
           const madeAt = Date.now();
-          polledAt.set(s.id, [...(polledAt.get(s.id) ?? []), madeAt]);
+          run.polledAt!.set(s.id, [...(run.polledAt!.get(s.id) ?? []), madeAt]);
           record("feed", feed, madeAt);
           record("app", mergeApproachingVehicles(feed, latest, net, madeAt), madeAt);
         } catch {
-          errors++;
+          run.errors++;
         }
         // Spread the stops over the minute instead of a burst.
         await sleep(STOP_ROUND_MS / stops.length / 2);
       }
       round++;
       if (round % 5 === 0) {
-        if (round >= 15) analyse(Date.now(), false);
-        log(`${Math.round((Date.now() - start) / 60_000)} min · ${predictions.length} predicciones · ${tracks.size} autobuses · ${errors} errores`);
+        if (round >= 15) save(false);
+        log(`${Math.round((Date.now() - start) / 60_000)} min · ${run.predictions.length} predicciones · ${run.tracks.size} autobuses · ${run.errors} errores`);
       }
       await sleep(Math.max(0, STOP_ROUND_MS - (Date.now() - t0)));
     }
   };
 
-  // Analysis of everything gathered so far. Written every 5 minutes as well as at the end, so an
-  // interrupted run still leaves a result.
-  const analyse = (finishedAt: number, final: boolean) => {
-
-  // Passings of every bus at every sampled stop on its own direction.
-  const passBy = new Map<string, number[]>(); // `${vehicleId}|${stopId}`
-  const seenPassings: { vehicleId: string; stopId: string; t: number }[] = [];
-  for (const [vid, track] of tracks) {
-    const info = vehicleInfo.get(vid);
-    const line = info && lineById.get(info.lineId);
-    if (!line) continue;
-    for (const s of stops) {
-      const onRoute = line.directions.some((d) => (info.direction === null || d.id === info.direction) && d.stopIds.includes(s.id));
-      if (!onRoute) continue;
-      const ts = passages(track, s);
-      if (ts.length === 0) continue;
-      passBy.set(`${vid}|${s.id}`, ts);
-      for (const t of ts) seenPassings.push({ vehicleId: vid, stopId: s.id, t });
-    }
-  }
-
-  // Match each prediction with the first passing after it was made.
-  const errorsBy: Record<Source, { horizon: number; error: number }[]> = { app: [], feed: [] };
-  let unmatched = 0;
-  for (const p of predictions) {
-    const horizon = (p.predicted - p.madeAt) / 60_000;
-    if (horizon < -1 || horizon >= 20) continue;
-    // Too late in the run to have seen the bus arrive: leave it out.
-    if (p.predicted + 10 * 60_000 > finishedAt) continue;
-    const ts = passBy.get(`${p.vehicleId}|${p.stopId}`) ?? [];
-    const t = ts.find((x) => x >= p.madeAt - 60_000 && x <= p.predicted + 20 * 60_000);
-    if (t === undefined) {
-      if (p.source === "app") unmatched++;
-      continue;
-    }
-    errorsBy[p.source].push({ horizon: Math.max(0, horizon), error: (t - p.predicted) / 1000 });
-  }
-
-  // Coverage: was the bus on the list 2 to 5 minutes before it went past?
-  const coverage = (source: Source) => {
-    let shown = 0;
-    let total = 0;
-    for (const pass of seenPassings) {
-      if (pass.t - 5 * 60_000 < start || pass.t > finishedAt) continue;
-      // Only count windows in which the stop was actually asked.
-      const asked = (polledAt.get(pass.stopId) ?? []).some((t) => t >= pass.t - 5 * 60_000 && t <= pass.t - 2 * 60_000);
-      if (!asked) continue;
-      total++;
-      if (
-        predictions.some(
-          (p) =>
-            p.source === source &&
-            p.stopId === pass.stopId &&
-            p.vehicleId === pass.vehicleId &&
-            p.madeAt >= pass.t - 5 * 60_000 &&
-            p.madeAt <= pass.t - 2 * 60_000,
-        )
-      )
-        shown++;
-    }
-    return { passings: total, shownPct: total ? Math.round((100 * shown) / total) : 0 };
-  };
-
-  const result = {
-    measuredFrom: new Date(start).toISOString(),
-    measuredTo: new Date(finishedAt).toISOString(),
-    minutes: Math.round((finishedAt - start) / 60_000),
-    stops: stops.length,
-    buses: tracks.size,
-    passings: seenPassings.length,
-    checkedPredictions: errorsBy.app.length,
-    notSeenArriving: unmatched,
-    requestErrors: errors,
-    app: summarise(errorsBy.app),
-    feed: summarise(errorsBy.feed),
-    coverage: { app: coverage("app"), feed: coverage("feed") },
-  };
-  writeFileSync(OUT, JSON.stringify(result, null, 2) + "\n");
-  if (RAW) writeFileSync(RAW, JSON.stringify({ stops: stops.map((s) => s.id), predictions, tracks: Object.fromEntries(tracks), vehicles: Object.fromEntries(vehicleInfo) }));
-  if (final) {
-    log("Hecho.");
-    console.log(JSON.stringify(result, null, 2));
-  }
-  };
-
   await Promise.all([pollVehicles(), pollStops()]);
-  analyse(Date.now(), true);
+  save(true);
 }
 
 void main();

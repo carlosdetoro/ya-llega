@@ -8,7 +8,7 @@ import { useApi } from "@/components/use-api";
 import { ErrorNote, LineBadge, SectionTitle, Skeleton } from "@/components/ui";
 import type { BusLine, LineTimetable } from "@/lib/domain";
 import { lineHref } from "@/lib/routes";
-import { biasFor, headlineRate, loadAccuracy, type Accuracy } from "@/lib/accuracy";
+import { biasFor, loadAccuracy, type Accuracy } from "@/lib/accuracy";
 import { ago, clockToMinutes, nowMinutesLocal } from "@/lib/time";
 
 function median(xs: number[]): number | null {
@@ -27,6 +27,11 @@ function delayCopy(seconds: number | null): string | null {
 
 function seconds(s: number): string {
   return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, "0")} s`;
+}
+
+/** "1:09" for the table. */
+function mmss(s: number): string {
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
 function Tile({ value, label, tone }: { value: string; label: string; tone?: "warn" }) {
@@ -115,15 +120,16 @@ function AccuracySection() {
   const headline = acc.app.find((b) => b.horizon === "2–5 min" && b.samples >= 5) ?? rows[0];
   // Horizons where the app shifts its live minutes by the measured bias.
   const mid: Record<string, number> = { "0–2 min": 1, "2–5 min": 3, "5–10 min": 7, "10–20 min": 15 };
-  const corrected = acc.app.filter((b) => biasFor(acc, mid[b.horizon] ?? -1) !== 0).sort((a) => (a.horizon === "2–5 min" ? -1 : 1));
+  const corrected = acc.app.filter((b) => biasFor(acc, mid[b.horizon] ?? -1) !== 0);
 
   return (
     <div className="space-y-3">
       {headline && (
         <div className="list-card px-4 py-3.5">
           <p className="text-[15px] leading-snug text-ink">
-            Cuando la app dice que el autobús llega en {headline.horizon.replace("–", " a ")}, acierta al minuto en{" "}
-            <span className="tnum font-semibold">el {(headline.horizon === "2–5 min" && headlineRate(acc)) || headline.withinOneMinutePct} %</span> de los casos.
+            Cuando la app dice que el autobús llega en {headline.horizon.replace("–", " a ")}, el error típico es de{" "}
+            <span className="tnum font-semibold">{seconds(headline.medianAbsSeconds)}</span>, y acierta al minuto en el{" "}
+            <span className="tnum font-semibold">{headline.withinOneMinutePct} %</span> de los casos.
           </p>
           <p className="mt-1 text-[13px] text-ink-3">
             Medido el {day}, de {clock(acc.measuredFrom)} a {clock(acc.measuredTo)}: {acc.stops} paradas, {acc.buses} autobuses,{" "}
@@ -139,18 +145,18 @@ function AccuracySection() {
             <thead className="text-ink-3">
               <tr>
                 <th className="px-3.5 pb-1.5 pt-3 font-medium">Antelación</th>
-                <th className="px-2 pb-1.5 pt-3 font-medium">Al minuto</th>
-                <th className="px-2 pb-1.5 pt-3 font-medium">Error típico</th>
-                <th className="px-3.5 pb-1.5 pt-3 text-right font-medium">Peor 10 %</th>
+                <th className="whitespace-nowrap px-2 pb-1.5 pt-3 font-medium">Al minuto</th>
+                <th className="px-2 pb-1.5 pt-3 font-medium">Error</th>
+                <th className="whitespace-nowrap px-3.5 pb-1.5 pt-3 text-right font-medium">Peor 10 %</th>
               </tr>
             </thead>
             <tbody className="text-ink">
               {rows.map((b) => (
                 <tr key={b.horizon} className="border-t border-rule">
-                  <td className="px-3.5 py-2.5">{b.horizon}</td>
+                  <td className="whitespace-nowrap px-3.5 py-2.5">{b.horizon}</td>
                   <td className="px-2 py-2.5 font-semibold">{b.withinOneMinutePct} %</td>
-                  <td className="px-2 py-2.5">± {seconds(b.medianAbsSeconds)}</td>
-                  <td className="px-3.5 py-2.5 text-right text-ink-2">{seconds(b.p90AbsSeconds)}</td>
+                  <td className="whitespace-nowrap px-2 py-2.5">± {mmss(b.medianAbsSeconds)}</td>
+                  <td className="whitespace-nowrap px-3.5 py-2.5 text-right text-ink-2">{mmss(b.p90AbsSeconds)}</td>
                 </tr>
               ))}
             </tbody>
@@ -158,24 +164,14 @@ function AccuracySection() {
         </div>
       )}
 
-      {acc.coverage.app.passings > 0 && (
+      {corrected.length > 0 ? (
         <p className="px-1 text-[14px] leading-relaxed text-ink-2">
-          De {acc.coverage.app.passings} autobuses vistos pasar, la app los mostraba de 2 a 5 minutos antes en el{" "}
-          <span className="tnum font-semibold text-ink">{acc.coverage.app.shownPct} %</span>; la lista municipal sola, en el{" "}
-          <span className="tnum">{acc.coverage.feed.shownPct} %</span>. La diferencia son los autobuses que la app añade al
-          verlos acercarse en el mapa.
-        </p>
-      )}
-      {corrected.length > 0 && (
-        <p className="px-1 text-[14px] leading-relaxed text-ink-2">
-          Los autobuses tienden a llegar {corrected[0].biasSeconds > 0 ? "algo más tarde" : "algo antes"} de lo que dice el servicio
-          municipal, así que la app ya corrige los minutos en directo con esta medición
-          {corrected[0].correctedWithinOneMinutePct !== undefined
-            ? ` (de 2 a 5 minutos vista, del ${corrected[0].withinOneMinutePct} % al ${corrected[0].correctedWithinOneMinutePct} % de aciertos al minuto)`
-            : ""}
+          Los autobuses tienden a llegar más tarde de lo que dice el servicio municipal, y más cuanto más lejos están. Por eso la
+          app ya corrige los minutos en directo{" "}
+          {corrected.map((b) => `a ${b.horizon.replace("–", " a ")} vista (+${seconds(b.biasSeconds)}, del ${b.withinOneMinutePct} % al ${b.correctedWithinOneMinutePct} % de aciertos al minuto)`).join(" y ")}
           .
         </p>
-      )}
+      ) : null}
       <p className="px-1 text-[13px] leading-relaxed text-ink-3">
         Cómo se mide: cada minuto se guarda lo que la app muestra en cada parada y se compara con el momento en que ese
         autobús pasa de verdad junto a ella, según su propio GPS.
