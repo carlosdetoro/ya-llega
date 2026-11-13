@@ -151,9 +151,12 @@ function LiveChip() {
     unavailable: "Posiciones no disponibles",
     scheduled: "Según horario",
   }[vehiclesState];
+  // Tapping the chip opens the state of the whole network.
   return (
-    <div
-      role="status"
+    <Link
+      href="/red"
+      aria-label={`${copy}. Ver el estado de la red`}
+      onClick={() => sheet.snap === "hidden" && sheet.request("half")}
       className={`glass tnum pointer-events-auto mx-auto flex h-[30px] w-max items-center gap-2 rounded-full px-3 text-[13px] font-medium ${
         vehiclesState === "live" ? "text-ink" : "text-amber"
       }`}
@@ -169,7 +172,10 @@ function LiveChip() {
         <span className="h-[2px] w-2.5 bg-current" aria-hidden />
       )}
       {copy}
-    </div>
+      <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden className="-mr-0.5 text-ink-3">
+        <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+      </svg>
+    </Link>
   );
 }
 
@@ -356,7 +362,17 @@ function TabBar({
             <li key={item.href}>
               <Link
                 href={item.href}
-                onClick={() => sheet.snap === "hidden" && sheet.request("half")}
+                onClick={(e) => {
+                  // The tab of the screen you are on works as a switch: open panel closes, closed opens.
+                  // On a stop or line page it still goes back to the list.
+                  const here = pathname.replace(/\/$/, "") === item.href || (item.href === "/" && pathname === "/");
+                  if (here && sheet.snap !== "hidden") {
+                    e.preventDefault();
+                    sheet.request("hidden");
+                  } else if (sheet.snap === "hidden") {
+                    sheet.request("half");
+                  }
+                }}
                 aria-current={active ? "page" : undefined}
                 className={`flex h-full flex-col items-center justify-center gap-0.5 rounded-full text-[11px] transition-colors ${
                   active

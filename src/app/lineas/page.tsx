@@ -50,7 +50,12 @@ export default function LinesPage() {
 
   return (
     <div>
-      <h1 className="mb-3 px-1 text-[28px] brand-title">Líneas</h1>
+      <div className="mb-3 flex items-baseline justify-between gap-3 px-1">
+        <h1 className="text-[28px] brand-title">Líneas</h1>
+        <Link href="/red" className="text-[14px] font-medium text-accent">
+          Estado de la red
+        </Link>
+      </div>
       <ul className="list-card">
         {day.map(row)}
       </ul>

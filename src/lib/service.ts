@@ -8,8 +8,9 @@ export type ServiceStatus =
   | { kind: "no-service" };
 
 function every(d: DirectionTimetable, now: number): string | null {
-  const band =
-    d.frequencies.find((f) => clockToMinutes(f.first) <= now && now <= clockToMinutes(f.last)) ?? d.frequencies[0];
+  // The city timetable sometimes carries a band with a 0-minute interval: ignore those.
+  const bands = d.frequencies.filter((f) => f.intervalMinutes > 0);
+  const band = bands.find((f) => clockToMinutes(f.first) <= now && now <= clockToMinutes(f.last)) ?? bands[0];
   if (!band) return null;
   return band.intervalMaxMinutes && band.intervalMaxMinutes !== band.intervalMinutes
     ? `${band.intervalMinutes}–${band.intervalMaxMinutes} min`

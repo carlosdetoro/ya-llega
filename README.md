@@ -70,6 +70,22 @@ Cada autobús avanza por su recorrido a la velocidad medida entre sus dos últim
 
 Se probaron y descartaron: velocidad suavizada, velocidad derivada de la hora de llegada y tope en la «próxima parada» del servicio (ese dato va con retraso respecto a la posición; con él la estimación no mejoraba nada). En uno de cada cinco casos el estimado queda algo peor (sobre todo al frenar ante un semáforo). No se aplica en modo demo ni con movimiento reducido.
 
+### ¿Acierta la app? (medición continua)
+
+`scripts/measure-accuracy.ts` observa la red en directo y compara lo que la app habría dicho con lo que pasó de verdad. Usa el mismo código que la app (proveedor, normalización y la fusión con los autobuses que se acercan), así que mide exactamente lo que ve la gente.
+
+```
+NODE_USE_ENV_PROXY=1 npx tsx scripts/measure-accuracy.ts --minutes 60 --stops 30 --out public/accuracy.json
+```
+
+- **Predicciones**: cada minuto, en 30 paradas repartidas por todas las líneas y sentidos, la lista que muestra la app y, aparte, la lista municipal sola. Solo se comprueban las entradas en directo (con autobús detrás).
+- **Realidad**: el GPS de cada autobús. Pasa por la parada en su punto más cercano (a menos de 50 m), interpolado entre lecturas.
+- **Error**: paso real menos hora predicha, por antelación (0–2, 2–5, 5–10, 10–20 min): porcentaje que acierta al minuto, error típico (mediana) y el peor 10 %.
+- **Cobertura**: de los autobuses vistos pasar, cuántos mostraba la lista entre 2 y 5 minutos antes.
+- Carga: una petición de posiciones cada 10 s y cada parada una vez por minuto, lo que harían unas pocas personas usando la app.
+
+El resultado (`public/accuracy.json`) se publica con la web y se muestra en «Estado de la red».
+
 ## Arquitectura
 
 ```
@@ -162,10 +178,11 @@ Del [informe de usabilidad](USABILITY.md) (los arreglos rápidos, U1, U3, U4, U7
 | 15 | Página del sistema de diseño dentro de la app (`/sistema/`, enlazada desde «Sobre la app»), con la marca y los componentes reales | Petición | ✅ |
 | 16 | Introducción la primera vez: tiempos, ubicación y favoritas, en tres pasos que se pueden saltar | Petición | ✅ |
 | 17 | Modo daltónicos (en «Sobre la app»): cada línea con su trazo, más gruesa y con su número sobre el recorrido; insignias con contorno firme | Petición | ✅ |
+| 18 | Estado de la red (`/red/`, tocando el chip «En directo» o desde Líneas): autobuses por línea y sentido, retraso típico, líneas que deberían tener un autobús en marcha y no lo tienen, datos sin actualizar | Petición | ✅ |
+| 19 | Medir si la app acierta (`scripts/measure-accuracy.ts`) y publicar el resultado en el estado de la red | Petición | ✅ |
+| 20 | La pestaña de la pantalla en la que estás abre y cierra el panel | Petición | ✅ |
 
 Más adelante:
-
-- **Estado de la red**: un panel con toda la red de un vistazo (autobuses circulando frente a previstos por línea, retraso medio, líneas terminadas o sin servicio, avisos).
 
 - **Versión de escritorio**: aparcada hasta cerrar el móvil. Funciona hoy, pero heredará el lenguaje visual nuevo (barra lateral, ficha flotante, atajos de teclado).
 - **Notificaciones con la app cerrada** («avísame cuando falten 5 minutos»): necesitan un pequeño servidor aparte; GitLab Pages no puede enviarlas.
