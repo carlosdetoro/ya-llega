@@ -331,7 +331,7 @@ function TopBar() {
   );
 }
 
-/** iOS 26 tab bar: a glass capsule for the three places, route planning split out as a circle. */
+/** Tab bar: one glass capsule with the four places. */
 function TabBar({
   innerRef,
 }: {

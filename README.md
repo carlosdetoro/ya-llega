@@ -111,7 +111,7 @@ Un origen nuevo (por ejemplo GTFS-RT si el Ayuntamiento lo publica tras la nueva
 
 El sistema de diseño completo (marca, color, tipografía, cristal, componentes y registro de cambios) está en [DESIGN.md](DESIGN.md).
 
-Ruta A, «Cristal», elegida entre tres exploraciones (lienzo de diseño «Logroño Bus · Rutas de diseño móvil»). En el móvil todo flota sobre el mapa en un material de cristal claro, al estilo de Liquid Glass en iOS 26:
+Ruta A, «Cristal», elegida entre tres exploraciones. En el móvil todo flota sobre el mapa en un material de cristal claro:
 
 - Buscador en cápsula y botón de ubicación arriba; debajo, el estado en directo.
 - Hoja inferior separada de los bordes (radio 34 px), con tres alturas.
@@ -119,7 +119,7 @@ Ruta A, «Cristal», elegida entre tres exploraciones (lienzo de diseño «Logro
 - En las fichas, volver y favorito flotan sobre el mapa.
 - Autobuses como cápsulas del color oficial con borde de cristal; los búho llevan un anillo oscuro.
 
-Marca «Trazo» (elegida entre tres rutas, lienzo «Logroño Bus · Rutas de marca»): la virgulilla de la ñ dibujada como un recorrido con un autobús en la punta. Logotipo «logroño» en minúsculas con Geist (solo en la marca), azul ruta `#2E47E8` para selección y enlaces, verde lima `#C7F34A` para lo que va en directo (siempre con texto oscuro encima). Piezas en `src/components/brand.tsx`; iconos en `src/app/icon.svg`, `src/app/apple-icon.png` y `public/icon-*.png`.
+Marca «Trazo» (elegida entre tres rutas): la virgulilla de la ñ dibujada como un recorrido con un autobús en la punta. Logotipo «logroño» en minúsculas con Geist (solo en la marca), azul ruta `#2E47E8` para selección y enlaces, verde lima `#C7F34A` para lo que va en directo (siempre con texto oscuro encima). Piezas en `src/components/brand.tsx`; iconos en `src/app/icon.svg`, `src/app/apple-icon.png` y `public/icon-*.png`.
 
 Estilos de cristal para probar en el móvil: añade `?glass=transparente`, `?glass=lente`, `?glass=iris` o `?glass=cristal` (el de siempre) a la dirección. El dispositivo lo recuerda.
 

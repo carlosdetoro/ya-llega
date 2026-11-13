@@ -40,7 +40,7 @@ export function BottomSheet({
 }: {
   children: ReactNode;
   navRef: React.RefObject<HTMLElement | null>;
-  /** Detail cards (a stop, a line, a bus) can be closed, as in Apple Maps; the browse sheet only shrinks. */
+  /** Detail cards (a stop, a line, a bus) can be closed; the browse sheet only shrinks. */
   onClose?: () => void;
   closeLabel?: string;
   /** "brand": the blue panel, kept for following a bus. */

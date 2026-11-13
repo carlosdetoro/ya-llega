@@ -3,7 +3,7 @@
 
 /*
  * Logroño Bus tokens · route A "Cristal", brand "Trazo".
- * Everything floats over the map in a light glass material (iOS 26 Liquid Glass): search, sheet and
+ * Everything floats over the map in a light glass material: search, sheet and
  * tab bar. Ink is charcoal; the brand accent is "Azul ruta" for selection and links, and lime
  * "Directo" marks what is live (always with dark text on it, never as text colour). Line colours come from the operator, untouched on fills.
  */
@@ -37,7 +37,7 @@
 
   --sidebar: 400px;
 
-  /* Glass (iOS 26 Liquid Glass): little white veil, a lit edge, the map's colour coming through.
+  /* Glass: little white veil, a lit edge, the map's colour coming through.
      "clear" for controls over the map, "regular" for the sheet that carries text. */
   --glass-tint: rgba(255, 255, 255, 0.06);
   --glass-tint-regular: rgba(250, 251, 249, 0.14);

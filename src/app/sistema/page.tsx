@@ -201,7 +201,7 @@ export default function DesignSystemPage() {
           </div>
         </Section>
 
-        <Section id="cristal" title="Cristal" intro="Inspirado en Liquid Glass de iOS 26. Dos grosores: «glass» para los controles sobre el mapa y «glass-strong» para la hoja.">
+        <Section id="cristal" title="Cristal" intro="Dos grosores: «glass» para los controles sobre el mapa y «glass-strong» para la hoja.">
           <div
             className="relative overflow-hidden rounded-[28px] p-6"
             style={{
