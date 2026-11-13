@@ -44,7 +44,7 @@ Gravedad: **Alta** impide o confunde una tarea principal · **Media** la entorpe
 | <a id="u8"></a>U8 | Media | Mapa | Con los trazados más finos, las líneas claras (2 amarilla, 11) casi desaparecían sobre el fondo | Borde oscuro suave solo en las líneas claras | ✅ Arreglado |
 | <a id="u9"></a>U9 | Media | Llegadas | El destino se corta cuando hay chip de minutos («Palacio de Con…») | Destino en dos líneas | ✅ Arreglado |
 | <a id="u10"></a>U10 | Media | Buscador | Solo encuentra paradas por nombre o número y líneas por código; no calles ni sitios («Gran Vía», «hospital») | Buscar calles y lugares y mostrar las paradas cercanas | Descartado |
-| <a id="u11"></a>U11 | Media | Insignias | B1 y 4 (rojo oficial `#FD0200`) dan 4,1:1 con texto oscuro; con blanco, 4,0:1. Ningún texto llega a 4,5:1 | Es el color oficial: se mantiene. Cifras en negrita y anillo en las búho para reforzar | Asumido |
+| <a id="u11"></a>U11 | Media | Insignias | B1 y 4 (rojo oficial `#FD0200`) dan 4,1:1 con texto oscuro; con blanco, 4,0:1. Ningún texto llega a 4,5:1 | En el mapa, el rojo oficial; en las insignias, un tono un punto más oscuro (#EE0200) con cifras blancas, que llega a 4,5:1. La 1 pasa igual a #228704 con cifras blancas | ✅ Arreglado |
 | <a id="u12"></a>U12 | Media | Cristal | Con el cristal más transparente, la lectura sobre un mapa cargado al sol no está comprobada | Probar en el iPhone en exterior; si falla, subir el velo de la hoja (no el de los controles) | [Hoja de ruta 12](README.md#hoja-de-ruta) |
 | <a id="u13"></a>U13 | Baja | Llegadas | Casi todas las estimaciones llevan «≈» (la API las marca como poco precisas): el símbolo pierde significado | Medido: la API lo marca en el 100 % de las estimaciones en directo. Se deja de mostrar | ✅ Arreglado |
 | <a id="u14"></a>U14 | Baja | Llegadas | La leyenda «Minutos en directo; horas…» se repite debajo de cada parada | Solo en la ficha de parada | ✅ Arreglado |
@@ -81,3 +81,4 @@ El mapa no es navegable con lector de pantalla, pero todo lo que muestra está t
 | 12 nov 2026 | Arreglado U2: la pestaña «Ruta» pasa a ser «Favoritas». |
 | 12 nov 2026 | Arreglados U9, U13 y U14. U6 en parte: todas las hojas se pueden cerrar. |
 | 12 nov 2026 | Arreglado U6: fuera la flecha «‹»; se sale con la X. |
+| 13 nov 2026 | Arreglado U11: insignias con contraste 4,5:1. Cabecera de parada ordenada, créditos del mapa junto al botón de ubicación y botones de la introducción siempre visibles. |

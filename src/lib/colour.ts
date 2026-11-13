@@ -39,10 +39,18 @@ const PAPER: RGB = [238, 240, 236]; // --paper
  */
 export function lineColour(official: string): LineColour {
   const rgb = parseColour(official);
-  const onFill = contrast(rgb, WHITE) >= contrast(rgb, INK) ? "#ffffff" : toHex(INK);
+  let onFill = contrast(rgb, WHITE) >= contrast(rgb, INK) ? "#ffffff" : toHex(INK);
+  // Badges: when neither white nor ink reaches 4.5:1 on the official colour (the red of 4 and B1),
+  // the badge takes a slightly deeper shade of it with white numbers. Routes on the map keep the
+  // official colour.
+  let fill = rgb;
+  if (Math.max(contrast(rgb, WHITE), contrast(rgb, INK)) < 4.5) {
+    for (let i = 0; i < 20 && contrast(fill, WHITE) < 4.5; i++) fill = fill.map((c) => c * 0.94) as RGB;
+    onFill = "#ffffff";
+  }
   let ink = rgb;
   for (let i = 0; i < 20 && contrast(ink, PAPER) < 4.5; i++) {
     ink = ink.map((c) => c * 0.88) as RGB;
   }
-  return { official, fill: toHex(rgb), onFill, ink: toHex(ink) };
+  return { official: toHex(rgb), fill: toHex(fill), onFill, ink: toHex(ink) };
 }

@@ -47,14 +47,17 @@ function StopPage() {
         <h1 className="min-w-0 flex-1 text-[30px] brand-title leading-[1.05]">{stop.name}</h1>
       </div>
       {/* Name on its own line; number, lines and Guardar underneath, Guardar to the right. */}
-      <div className="mt-2 flex items-start justify-between gap-3 px-1">
-        <div className="flex min-w-0 flex-wrap items-center gap-1.5 pt-2">
-          <span className="tnum mr-1 text-[14px] text-ink-2">Parada {stop.id}</span>
-          {lines.map((l) => (
-            <LineBadge key={l.id} line={l} size={12} />
-          ))}
+      {/* Number above, its lines below, the two buttons to the right of both: nothing wraps loose. */}
+      <div className="mt-2 flex items-center justify-between gap-3 px-1">
+        <div className="min-w-0">
+          <p className="tnum text-[14px] text-ink-2">Parada {stop.id}</p>
+          <div className="mt-1 flex flex-wrap gap-1.5">
+            {lines.map((l) => (
+              <LineBadge key={l.id} line={l} size={12} />
+            ))}
+          </div>
         </div>
-        <div className="flex shrink-0 gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <ShareButton stop={stop} />
         <FavouriteButton
           active={favourites.stops.includes(stop.id)}

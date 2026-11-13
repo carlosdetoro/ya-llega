@@ -463,7 +463,7 @@ function Shell({ children }: { children: ReactNode }) {
                       aria-current={active ? "page" : undefined}
                       className={`flex items-center justify-center gap-1.5 rounded-[var(--radius-s)] px-2 py-2 text-[14px] font-medium ${
                         active
-                          ? "bg-ink text-paper"
+                          ? "bg-accent-soft text-accent"
                           : "text-ink-2 hover:bg-white/60"
                       }`}
                     >

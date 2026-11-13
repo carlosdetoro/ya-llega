@@ -51,9 +51,9 @@ export function Onboarding() {
   const secondary = "inline-flex min-h-[48px] items-center justify-center rounded-full px-4 text-[15px] font-medium text-ink-2";
 
   return (
-    <section ref={box} aria-label="Introducción" className="list-card mb-6 scroll-mt-3 overflow-hidden px-5 pb-5 pt-0">
+    <section ref={box} aria-label="Introducción" className="list-card mb-6 scroll-mt-3 !overflow-visible px-5 pb-5 pt-0">
       {/* Cover: the Trazo texture, a moment of brand before the explanations. */}
-      <div className="-mx-5 mb-4 h-[84px]">
+      <div className="-mx-5 mb-3 h-[60px] overflow-hidden rounded-t-[inherit]">
         <Texture id="trazo" />
       </div>
       <div className="flex items-center justify-between">
@@ -64,11 +64,11 @@ export function Onboarding() {
       </div>
 
       {step === 0 && (
-        <div className="mt-2">
-          <TrazoMark size={44} />
-          <h2 className="brand-title mt-3 text-[24px] leading-tight">Tu autobús, en directo</h2>
+        <div className="mt-1">
+          {/* The texture cover already carries the brand: no mark here, so the button stays in view. */}
+          <h2 className="brand-title text-[24px] leading-tight">Tu autobús, en directo</h2>
           <p className="mt-2 text-[15px] leading-relaxed text-ink-2">
-            Cada autobús de Logroño en el mapa, y en cada parada, cuándo llega el siguiente. Así se leen los tiempos:
+            Cada autobús en el mapa y, en cada parada, cuándo llega. Los tiempos se leen así:
           </p>
           <div className="mt-3 space-y-2">
             <div className="flex items-center gap-3">
@@ -164,7 +164,8 @@ export function Onboarding() {
         </div>
       )}
 
-      <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
+      {/* Buttons stick to the bottom of the panel: on small phones the text scrolls, the next step never hides. */}
+      <div className="sticky bottom-0 z-[1] -mx-5 -mb-5 mt-5 flex flex-wrap items-center justify-end gap-2 rounded-b-[inherit] bg-paper-raised/90 px-5 pb-4 pt-3 backdrop-blur-md">
         {step === 3 && kind === "prompt" ? (
           <>
             <button type="button" onClick={done} className={secondary}>

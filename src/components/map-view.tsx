@@ -144,10 +144,10 @@ function routeFeatures(lines: BusLine[]): FeatureCollection {
           // Colour-blind mode: each line gets its own dash pattern (by its order in the network).
           pattern: lines.indexOf(l) % CVD_PATTERNS.length,
           dir: d.id,
-          colour: l.colour.fill,
+          colour: l.colour.official,
           night: l.isNight,
           // Pale lines (yellow 2, 11) vanish on a light map: they get a soft dark edge instead.
-          casing: isPale(l.colour.fill) ? "rgba(28, 32, 35, 0.32)" : "#f6f7f4",
+          casing: isPale(l.colour.official) ? "rgba(28, 32, 35, 0.32)" : "#f6f7f4",
         },
         geometry: { type: "LineString" as const, coordinates: d.shape },
       })),
