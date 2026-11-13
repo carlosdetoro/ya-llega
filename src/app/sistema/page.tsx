@@ -49,6 +49,10 @@ function Swatch({ token, name, use }: { token: string; name: string; use: string
   );
 }
 
+/** "Cruce de líneas": red, blue and lime bands crossing, all 8 px wide every 36 px. */
+const CRUCE =
+  "repeating-linear-gradient(65deg, #fd0200 0 8px, transparent 8px 36px), repeating-linear-gradient(-25deg, #2e47e8 0 8px, transparent 8px 36px), repeating-linear-gradient(20deg, #c7f34a 0 8px, transparent 8px 36px), var(--paper)";
+
 function Section({ id, title, intro, children }: { id: string; title: string; intro?: string; children: ReactNode }) {
   return (
     <section id={id} className="scroll-mt-6 border-t border-rule py-10">
@@ -207,8 +211,7 @@ export default function DesignSystemPage() {
           <div
             className="relative overflow-hidden rounded-[28px] p-6"
             style={{
-              background:
-                "repeating-linear-gradient(115deg, #fd0200 0 14px, transparent 14px 40px), repeating-linear-gradient(25deg, #2e47e8 0 10px, transparent 10px 46px), repeating-linear-gradient(70deg, #c7f34a 0 8px, transparent 8px 52px), var(--paper)",
+              background: CRUCE,
             }}
           >
             <div className="flex flex-wrap items-start gap-4">
@@ -234,13 +237,12 @@ export default function DesignSystemPage() {
               <div
                 className="aspect-square overflow-hidden rounded-[20px]"
                 style={{
-                  background:
-                    "repeating-linear-gradient(115deg, #fd0200 0 14px, transparent 14px 40px), repeating-linear-gradient(25deg, #2e47e8 0 10px, transparent 10px 46px), repeating-linear-gradient(70deg, #c7f34a 0 8px, transparent 8px 52px), var(--paper)",
+                  background: CRUCE,
                 }}
               />
               <figcaption className="mt-2 text-[14px]">
                 <span className="font-medium text-ink">Cruce de líneas</span>
-                <span className="block text-[13px] text-ink-3">La de la muestra del cristal: tres franjas cruzadas</span>
+                <span className="block text-[13px] text-ink-3">Tres familias de franjas de 8 px, paso de 36 px</span>
               </figcaption>
             </figure>
             {TEXTURES.map((t) => (
