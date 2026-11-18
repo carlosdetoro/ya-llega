@@ -528,7 +528,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   // Counts screens seen, so the back buttons know whether there is somewhere in the app to go back to.
   useEffect(() => notePageView(), [pathname]);
   // The design system is a document, not a map screen: it gets the whole page.
-  if (/^\/sistema\/?$/.test(pathname)) {
+  if (/^\/(sistema|caso)\/?$/.test(pathname)) {
     return <div className="h-dvh overflow-y-auto bg-paper text-ink">{children}</div>;
   }
   return (

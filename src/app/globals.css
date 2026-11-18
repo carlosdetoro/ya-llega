@@ -618,3 +618,26 @@ html[data-cvd] .badge {
   scrollbar-width: thin;
   scrollbar-color: var(--rule-strong) transparent;
 }
+
+/* ---------- Case study (CASO.md rendered): plain, readable document ---------- */
+.caso {
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.caso h1 { font-family: var(--font-brand); font-weight: 600; letter-spacing: -0.02em; color: var(--ink); font-size: 30px; line-height: 1.1; margin: 12px 0 16px; }
+.caso h2 { font-family: var(--font-brand); font-weight: 600; letter-spacing: -0.02em; color: var(--ink); font-size: 22px; margin: 40px 0 12px; padding-top: 16px; border-top: 1px solid var(--rule); scroll-margin-top: 16px; }
+.caso h3 { color: var(--ink); font-weight: 600; font-size: 17px; margin: 24px 0 8px; }
+.caso p, .caso ul, .caso ol, .caso table { margin: 0 0 12px; }
+.caso ul { list-style: disc; padding-left: 20px; }
+.caso ol { list-style: decimal; padding-left: 22px; }
+.caso li { margin: 4px 0; }
+.caso li > ul { margin: 4px 0 0; }
+.caso strong { color: var(--ink); font-weight: 600; }
+.caso a { color: var(--accent); font-weight: 500; }
+.caso code { font-size: 0.9em; background: rgb(0 0 0 / 0.05); padding: 1px 5px; border-radius: 5px; }
+.caso hr { border: 0; border-top: 1px solid var(--rule); margin: 24px 0; }
+.caso table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 13.5px; line-height: 1.45; }
+.caso th, .caso td { border-bottom: 1px solid var(--rule); padding: 8px 10px 8px 0; text-align: left; vertical-align: top; min-width: 90px; }
+.caso th { color: var(--ink); font-weight: 600; }
+.caso img { display: inline-block; width: calc(50% - 6px); max-width: 300px; margin: 6px 8px 6px 0; border-radius: 18px; box-shadow: 0 4px 18px rgb(0 0 0 / 0.1); vertical-align: top; }

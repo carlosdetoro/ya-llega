@@ -1,0 +1,307 @@
+# Logroño Bus · Caso de estudio
+
+Documento interno y vivo. Recoge qué es la app, por qué existe, cómo se ha hecho, cada decisión con su motivo y las pruebas que la respaldan. Es la base para el caso de estudio del portfolio.
+
+**Cómo se mantiene:** cada decisión nueva (de producto, diseño, datos o técnica) se añade al [registro de decisiones](#17-registro-de-decisiones) con fecha, motivo y alternativas, y se actualiza la sección correspondiente si cambia algo de fondo. Las cifras salen de las mediciones del README, del informe de usabilidad y del estudio de daltonismo; si estos cambian, se actualizan aquí.
+
+Se lee también dentro de la app, en `/caso/` (fuera de buscadores).
+
+---
+
+## Índice
+
+1. [Resumen](#1-resumen)
+2. [Contexto y problema](#2-contexto-y-problema)
+3. [Objetivos y principios](#3-objetivos-y-principios)
+4. [Rol, alcance y herramientas](#4-rol-alcance-y-herramientas)
+5. [Los datos: fuente, pruebas y reglas de confianza](#5-los-datos-fuente-pruebas-y-reglas-de-confianza)
+6. [Arquitectura](#6-arquitectura)
+7. [Producto: funcionalidades y por qué](#7-producto-funcionalidades-y-por-qué)
+8. [Interfaz y navegación](#8-interfaz-y-navegación)
+9. [Marca: Trazo](#9-marca-trazo)
+10. [Sistema de diseño y texturas](#10-sistema-de-diseño-y-texturas)
+11. [Usabilidad](#11-usabilidad)
+12. [Accesibilidad y daltonismo](#12-accesibilidad-y-daltonismo)
+13. [¿Acierta la app? Medición de precisión](#13-acierta-la-app-medición-de-precisión)
+14. [Privacidad y ética de datos](#14-privacidad-y-ética-de-datos)
+15. [Ideas descartadas y por qué](#15-ideas-descartadas-y-por-qué)
+16. [Resultados, aprendizajes y próximos pasos](#16-resultados-aprendizajes-y-próximos-pasos)
+17. [Registro de decisiones](#17-registro-de-decisiones)
+
+---
+
+## 1. Resumen
+
+Logroño Bus es una app web móvil, instalable y sin servidor, para saber dónde están los autobuses urbanos de Logroño y cuándo llegan a cada parada. Su rasgo distintivo es la honestidad con los datos: separa con claridad lo que se ve en directo de lo que viene del horario, descarta datos falsos que envía el servicio municipal, completa lo que este omite y corrige los tiempos con lo que se ha medido sobre el terreno.
+
+Proyecto personal de Carlos de Toro (diseño de producto, marca, UX, investigación con datos y desarrollo), noviembre de 2026.
+
+![Mapa en directo](public/caso/mapa.jpg)
+
+## 2. Contexto y problema
+
+- Logroño tiene 13 líneas de autobús urbano (10 diurnas y 3 búhos nocturnos), unos 44 autobuses en circulación en hora punta.
+- La forma habitual de consultar llegadas era la web municipal: correcta en lo esencial, pero pensada para escritorio, lenta en el móvil y sin distinguir un autobús localizado de una hora de horario.
+- Motivación personal: soy de Logroño y vivo en Londres; cuando vuelvo uso el autobús y quería una herramienta que se abriera en un segundo en la parada, con una mano.
+- Problema de fondo descubierto al investigar (sección 5): los datos del servicio tienen fallos sistemáticos (autobuses fantasma, llegadas omitidas, marcas de precisión que no informan) que una app tiene que tratar, no solo mostrar.
+
+## 3. Objetivos y principios
+
+| Objetivo | Cómo se concreta |
+| --- | --- |
+| Abrir y saber | Al abrir, la parada favorita o la más cercana con sus llegadas. Sin cuentas ni pasos previos. |
+| No inventar | Minutos solo con un autobús localizado; si no, la hora del horario. Si algo no se sabe, se dice. |
+| Hecha para el pulgar | Todo flota sobre el mapa y se alcanza abajo. Objetivos táctiles de 44 px como mínimo. |
+| Accesible | Contraste AA, modo oscuro, movimiento reducido, modos para daltónicos basados en un estudio, el color nunca como única pista. |
+| Ligera y privada | Sin servidor propio, sin cuentas, sin analítica. La ubicación y las favoritas no salen del móvil. |
+| Con identidad | Una marca propia que se reconozca, aplicada con contención. |
+
+Principios de interfaz (también en `DESIGN.md`): mapa primero; directo frente a horario siempre distinguible por forma, color y texto; una sola salida por panel; la marca habla en los momentos de marca, no encima de la información.
+
+## 4. Rol, alcance y herramientas
+
+- **Rol:** todo el proyecto: investigación de datos, producto, UX, interfaz, marca, sistema de diseño, accesibilidad, desarrollo y medición.
+- **Plataforma:** web móvil instalable (PWA). La versión de escritorio existe pero va por detrás (pendiente unificarla).
+- **Tecnología:** Next.js 16 (export estático), TypeScript, Tailwind CSS v4, MapLibre GL con teselas de OpenFreeMap (datos de OpenStreetMap), service worker propio.
+- **Publicación:** GitLab Pages; integración continua de GitLab (que además ejecuta las mediciones programadas).
+- **Forma de trabajo:** iteración rápida con publicación continua; capturas reales de cada cambio antes de darlo por bueno; documentación en `README.md` (datos y técnica), `DESIGN.md` (diseño), `USABILITY.md` (usabilidad) y este documento.
+
+## 5. Los datos: fuente, pruebas y reglas de confianza
+
+### Fuente
+
+La API JSON que usa la web oficial `transporteurbano.logrono.es/api/` (del Ayuntamiento de Logroño). Pública, sin autenticación y con CORS abierto, lo que permite consultarla directamente desde el navegador. No está documentada ni tiene licencia publicada: antes de un lanzamiento en abierto conviene pedir permiso al Ayuntamiento.
+
+| Dato | Frecuencia en la app |
+| --- | --- |
+| Posición de cada autobús (GPS) | cada 10 s |
+| Llegadas a una parada | cada 15–20 s mientras se mira |
+| Horario del día por línea | una vez al día |
+| Líneas, paradas y recorridos | cada 6 h, guardados en el móvil |
+
+### Pruebas sobre el terreno
+
+- **1 nov 2026, prueba de campo siguiendo 5 autobuses:** la hora de llegada que trae la posición del propio autobús acierta entre −30 y +25 s. La lista de llegadas de la parada **omitía el autobús inminente en 4 de 5 casos** (mostraba el siguiente, a 20–30 min). Antigüedad de las posiciones: 2–6 s; distancia al recorrido: mediana 3 m, p90 11 m.
+- **2 nov 2026, hora punta, 44 autobuses:** para dibujar el autobús entre lecturas se probó estimar su avance. Distancia al real en la lectura siguiente: sin estimar, mediana 34 m (p90 98 m); con avance estimado, 22 m (p90 63 m). Se probaron y descartaron velocidad suavizada, velocidad derivada de la hora de llegada y tope en la «próxima parada» del servicio (ese dato va con retraso).
+- **12 nov 2026, 30 paradas:** el servicio marca `predictionInaccurate` en el 100 % de las estimaciones en directo (42 de 42). No distingue nada.
+
+### Reglas de confianza (decisiones de datos)
+
+- Posición con más de 2 min: «sin actualizar». Más de 30 min o línea desconocida: descartada (el servicio mantiene autobuses fantasma con meses de antigüedad).
+- Llegada con autobús asignado: «en directo» (minutos). Sin autobús: «según horario» (hora).
+- La marca de «estimación poco precisa» no se muestra, porque viene en todo.
+- La lista de la parada se completa con los autobuses que el mapa ve acercarse (sin peticiones extra), porque omite el inminente.
+- Un autobús a más de 150 m de su recorrido se marca como fuera de recorrido y no se le estima llegada.
+- Corrección de horas: los campos de llegada de las posiciones vienen en hora de Logroño etiquetada como UTC; se corrigen (probado también en cambios de hora).
+- Dos numeraciones: la lista de la parada nombra el autobús por número de flota («38») y las posiciones por unidad GPS («0841»). La app une por línea y hora; el medidor aprende la pareja.
+
+## 6. Arquitectura
+
+- **Sitio estático sin servidor:** el navegador consulta la API municipal directamente. Ventaja: coste cero, sin datos personales en ningún servidor. Riesgo asumido: si el Ayuntamiento cerrase el acceso desde otras webs, haría falta un pequeño servidor intermedio.
+- **Una página por tipo de ficha** (`/parada/?id=61`, `/linea/?id=3`): una parada nueva funciona sin recompilar.
+- **Service worker:** páginas con red primero; recursos de la app con caché primero; teselas del mapa con «servir y revalidar» (máx. 800); red y horarios con red primero; posiciones y llegadas **nunca** desde caché.
+- **Estado en el cliente:** pequeños almacenes compartidos (ubicación, ajustes, favoritas, panel). Ajustes y favoritas en el almacenamiento del navegador.
+- **Tema y modo daltónicos aplicados antes del primer pintado** (script en la cabecera) para que no haya parpadeos.
+
+## 7. Producto: funcionalidades y por qué
+
+| Función | Qué hace | Por qué |
+| --- | --- | --- |
+| Mapa en directo | Cada autobús con su línea y sentido, avanzando entre lecturas | Es la pregunta principal: ¿dónde está? |
+| Llegadas por parada | Minutos (en directo) u hora (horario), agrupadas por línea | Directo y horario no deben confundirse |
+| Parada más cercana al abrir | Con ubicación, la app abre en la parada más cercana | Ahorra el paso de buscar |
+| ¿Me da tiempo? | Resta el paseo hasta la parada (1,3 × línea recta a 4,5 km/h, 1 min de margen): «sal en 3 min», «sal ya», «no llegas» | Responde a la decisión real en la calle |
+| Último autobús y primero de mañana | Aprende el tiempo de viaje hasta tu parada con las llegadas del día; avisa antes del último; si no hay más, dice la hora del primero | El horario municipal solo da salidas de cabecera |
+| Alternativas | Sin autobuses: taxis de Logroño y enlace a Google Maps | No dejar a nadie sin salida |
+| Favoritas | Paradas con nombre propio («Casa») y filtro de líneas y sentido; líneas favoritas | Lo que de verdad se consulta cada día |
+| Atajos del icono | Mantener pulsado el icono: favorita o parada más cercana; parada de inicio | Llegar en un toque |
+| Buscador | Paradas por nombre o número, líneas por código | Acceso directo |
+| Sin conexión | Red, horarios y mapa guardados; aviso claro si no hay red | No mostrar datos viejos como actuales |
+| Modo oscuro | Tema completo, mapa incluido; automático, claro u oscuro en Ajustes | Uso nocturno y preferencia |
+| Estado de la red | Autobuses por línea y sentido, retraso típico, líneas que deberían tener un autobús en marcha y no lo tienen, precisión medida | Transparencia sobre el servicio y sobre la app |
+| Horario de hoy | Plegado en una fila discreta en la ficha de línea | Útil, pero secundario al directo |
+| Compartir | Imagen con el próximo autobús (textura Cruces) + texto y enlace, por el menú del sistema | Quedar con alguien, avisar |
+| Introducción | Cuatro pasos la primera vez: tiempos, ubicación (pidiendo permiso con su motivo), favoritas y ajustes, instalar | Que se entienda sin manual |
+| Añadir a pantalla de inicio | Explicado en la introducción; aviso suelto para quien ya la pasó | En iPhone no hay botón de instalar |
+| Modos daltónicos | Tres modos con paleta propia, trazos y números | Ver sección 12 |
+
+![Parada](public/caso/parada.jpg) ![Línea](public/caso/linea.jpg)
+
+## 8. Interfaz y navegación
+
+- **Ruta de diseño A, «Cristal»** (elegida entre tres exploraciones): todo flota sobre el mapa en un cristal claro; panel inferior separado de los bordes; pestañas en una cápsula.
+- **Tipografía:** fuente del sistema (San Francisco en Apple, Roboto en Android) para leer; Geist para titulares y minutos, con el espaciado ajustado (−0,02 em, se corrigió tras verlo demasiado apretado).
+- **Cristal más transparente** tras revisión: velo 6 % y 14 %, desenfoque 8 y 14 px, para no tapar la ciudad.
+- **Panel del autobús:** se probó azul sólido de marca; se cambió a cristal claro con tinte azul sutil (más ligero, mismo vínculo con la marca).
+- **Mapa más fino:** base sobria (papel, calles blancas, agua y parques suaves, nombres en español), trazados más finos, límites del mapa al área de la red (no se puede salir de Logroño).
+- **Paradas:** primero puntos de 4–9 px difíciles de tocar; ahora se abre la parada más cercana en un radio de 26 px y los puntos son más grandes (3–8 px de radio según zoom, borde más grueso).
+- **Paneles:** todos se cierran con la X o deslizando. Se quitó la flecha «‹» de las fichas (dos salidas con destino distinto confundían). Al cerrar, solo queda el mapa; cualquier pestaña reabre el panel. La pestaña de la pantalla en la que estás abre y cierra el panel.
+- **Páginas secundarias** (Ajustes, Sobre la app, Daltonismo, Estado de la red): botón de volver redondo en la esquina superior izquierda, simétrico a la X, en la misma fila que el tirador.
+- **Barra de pestañas** unificada en una cápsula con hueco fijo de 14 px respecto al panel. La pestaña «Ruta» (que llevaba a una función inexistente) pasó a ser «Favoritas».
+- **Ajustes tras el botón del logo** (arriba a la izquierda), explicado en la introducción; en escritorio, botón en la barra lateral y enlace en el pie.
+- **Cabecera de parada:** nombre en su propia línea; debajo, número y líneas a la izquierda y «Compartir» y «Guardar» a la derecha. La estrella suelta arriba a la derecha pasaba desapercibida.
+- **Créditos del mapa** (obligatorios por OpenStreetMap): un círculo de cristal pequeño bajo el botón de ubicación, en vez de flotar sueltos.
+
+![Inicio](public/caso/inicio.jpg) ![Modo oscuro](public/caso/oscuro.jpg)
+
+## 9. Marca: Trazo
+
+- **Proceso:** tres rutas de marca; se eligió la 2, «Trazo».
+- **Idea:** la virgulilla de la ñ de Logroño es ya una línea con curvas; se convierte en un recorrido con una parada al final.
+- **Color:** azul ruta `#2E47E8` (marca, acciones) y lima `#C7F34A` (lo que está en directo). La lima tiñe el chip de minutos en directo: el color de marca tiene una función.
+- **Logotipo:** «logroño» en minúscula con la virgulilla-recorrido; icono azul con el trazo blanco y la parada lima.
+- **Aplicación a la interfaz:** chip lima de minutos, cargador con el trazo, azul ruta en acciones.
+- **Sobre la app:** habla de la app, de mí («soy de Logroño, aunque vivo en Londres») y de dónde salen los datos; no explica la marca.
+
+## 10. Sistema de diseño y texturas
+
+- **Sistema de diseño en la propia app** (`/sistema/`), hecho con los componentes reales: principios, marca, color en vivo, tipografía, cristal, texturas, componentes y estados, también en modo oscuro. `DESIGN.md` lo documenta con láminas.
+- **Texturas:** inspiradas en el sistema de telas de los asientos del metro de Londres (tramas pequeñas, densas y de muchos colores), con los colores de las líneas y motivos propios.
+  - Iteraciones: seis propuestas → aprobadas Trazo, Cruces, Rombos y Cápsulas; descartadas Paradas y Recorridos; después Ebro, Ida y vuelta y Racimos, también descartadas. Trazo se rehízo dos veces (circulitos cortados en la junta de la tesela; luego elementos más grandes y juntos). «Cruce de líneas» se refinó a franjas iguales de 8 px con paso de 36 px.
+  - Regla de uso: una textura por pantalla como mucho, solo en momentos de marca, nunca detrás de información que haya que leer deprisa.
+  - Aplicadas: portada de la introducción (Trazo), imagen para compartir (Cruces), portada del sistema de diseño (Trazo). Probadas y retiradas: aviso de «sin autobuses» y banda de Ajustes.
+
+![Introducción con textura](public/caso/introduccion.jpg) ![Imagen para compartir](public/caso/compartir.jpg)
+
+## 11. Usabilidad
+
+Evaluación del 12 nov 2026 (informe completo en `USABILITY.md`):
+
+- **Métodos:** revisión heurística con tareas de transporte; auditoría automática WCAG 2.1 AA (axe-core) en 7 pantallas; auditoría de objetivos táctiles (44 × 44 px) a 390 × 844; prueba de toque en paradas (9 toques a 6, 14 y 20 px de la parada a tres niveles de zoom).
+- **Hallazgos:** 17 (3 altos, 9 medios, 5 bajos). **Resueltos: 12.** Descartados a conciencia: 2 (agrupar autobuses solapados; buscar calles y lugares). Pendientes: prueba del cristal al sol (U12) y pruebas con personas (U17).
+- **Ejemplos:** paradas imposibles de acertar (resuelto con radio de toque: 9 de 9 toques fallidos por hasta 20 px abren la parada); pestaña «Ruta» sin función (pasa a Favoritas); dos salidas distintas en las fichas (una sola, la X); símbolo «≈» en el 100 % de los tiempos (quitado); contraste del rojo de la 4 y la B1 (insignia un punto más oscura, 4,5:1).
+
+## 12. Accesibilidad y daltonismo
+
+- **Contraste:** todas las insignias de línea llegan a 4,5:1. Donde el color oficial no lo permitía (rojo de 4 y B1, verde de 1) la insignia usa un tono un punto más oscuro con cifras blancas; en el mapa se mantiene el oficial.
+- **Movimiento y transparencia:** se respetan «reducir movimiento» y «reducir transparencia».
+- **Daltonismo, estudio (13 nov 2026):**
+  - Prevalencia: daltonismo rojo-verde en el 8 % de los hombres y el 0,5 % de las mujeres; deuteranomalía la más común (≈5 % de hombres); protanopia, protanomalía y deuteranopia ≈1 % cada una; tritanopía muy rara (Colour Blind Awareness).
+  - Método: simulación con el modelo de Machado, Oliveira y Fernandes (2009) sobre RGB lineal y diferencia de color ΔE (CIELAB) entre cada par de líneas; umbral práctico de 20 para elementos pequeños sobre un mapa.
+  - Hallazgo con los colores oficiales: deuteranopía, 1/4 (ΔE 14), 5/7 (4), B3/2 (≈20); protanopía, B3/2 y 3/9; tritanopía, 11/2 y B3/10. Mínimos: 4, 8,3 y 13,7.
+  - Decisión: no depender solo del color (WCAG 1.4.1): en cualquier modo, trazo distinto por línea (10 patrones), líneas más gruesas (×1,6), número sobre el recorrido e insignias con borde.
+  - Decisión: tres modos con paleta propia, buscada por cálculo para que todas las líneas queden a ΔE ≥ 20 bajo esa simulación y bajo visión común, moviendo lo mínimo cada color oficial. Resultado: mínimos de 22,5 (modo 1, deuteranopía), 22,6 (modo 2, protanopía) y 22,9 (modo 3, tritanopía). Una primera búsqueda sin tope separaba más (ΔE 27–32) pero cambiaba la identidad de líneas (la 2 dejaba de ser amarilla); se añadió el criterio de «suficiente y lo más parecido posible».
+  - Explicado en la página `/daltonismo/` con las paletas normales y simuladas y un botón para probar cada modo.
+
+![Modo daltónicos 1](public/caso/daltonismo.jpg) ![Ajustes](public/caso/ajustes.jpg)
+
+## 13. ¿Acierta la app? Medición de precisión
+
+- **Método** (`scripts/measure-accuracy.ts`): durante una hora, cada minuto se guarda lo que la app muestra en 30 paradas (una por línea y sentido) y, aparte, lo que da la lista municipal sola. La realidad sale del GPS de cada autobús: el paso por la parada es su punto más cercano (a menos de 50 m), interpolado entre lecturas. Error = paso real menos hora predicha, por antelación. Usa el mismo código que la app.
+- **Primer intento perdido:** el entorno se reinició a los 20 minutos y el script solo guardaba al final; desde entonces guarda un resultado parcial cada 5 minutos.
+- **Fallo encontrado:** casi nada cuadraba porque la lista de la parada usa número de flota y las posiciones unidad GPS; el script aprende la pareja (27 de 44 autobuses emparejados en la primera medición).
+- **Primera medición (13 nov 2026, 12:34–13:34, 961 predicciones):**
+
+| Antelación | Acierta al minuto | Error típico | Sesgo | Con corrección |
+| --- | --- | --- | --- | --- |
+| 0–2 min | 65 % | 35 s | +14 s | 66 % (no se corrige) |
+| 2–5 min | 45 % | 1 min 09 s | +48 s | 47 % (no se corrige) |
+| 5–10 min | 32 % | 1 min 34 s | +1 min 13 s | 48 % |
+| 10–20 min | 16 % | 2 min 54 s | +2 min 16 s | 29 % |
+
+- **Hallazgo:** los autobuses llegan más tarde de lo anunciado, y más cuanto más lejos están.
+- **Decisión:** corregir los minutos en directo solo donde la corrección mejora el acierto al menos 5 puntos, con 30 muestras o más y sesgo de 30 s o más. Hoy: a partir de 5 minutos vista. La leyenda de la parada dice «suele fallar ±1 min». El dato de «cobertura» se retiró de la página porque con autobuses sin emparejar no era fiable.
+- **Mediciones programadas:** el despliegue de GitLab mide 30 minutos en cada ejecución programada (8:00, 14:00 y 19:00, de lunes a sábado), suma el resultado a las anteriores y deja de medir a las 8 tandas. Se descartó medir para siempre (no tiene sentido y gasta minutos de CI).
+- **Webcams (descartado):** se planteó verificar con webcams públicas; hay pocas, casi ninguna enfoca calles con autobuses, se actualizan cada varios minutos y su licencia es dudosa. El GPS propio del autobús es mejor verdad.
+
+## 14. Privacidad y ética de datos
+
+- Sin cuentas, sin analítica, sin servidor propio: la ubicación y las favoritas se quedan en el móvil.
+- La ubicación se pide solo tras un toque y con su motivo al lado.
+- Proyecto no oficial; se dice en Sobre la app, con la fuente de los datos y su frecuencia.
+- Pendiente: pedir permiso al Ayuntamiento antes de un lanzamiento en abierto (la API no tiene licencia publicada).
+- Repositorio preparado para hacerse público: historial con la identidad personal del autor y sin referencias a otras apps o webs de inspiración.
+
+## 15. Ideas descartadas y por qué
+
+| Idea | Motivo |
+| --- | --- |
+| Colores de línea en pastel | Se planteó y no se hizo: se perdería el vínculo con los colores reales de los autobuses; la accesibilidad se resolvió con los modos daltónicos. |
+| Agrupar autobuses solapados en el mapa | Descartado por decisión de producto. |
+| Buscar calles y lugares | Descartado por decisión de producto. |
+| Parada agrupada por línea (exploración visual) | Explorada y descartada. |
+| Suavizar colores chillones del mapa | Descartado. |
+| Webcams para verificar | Ver sección 13. |
+| Un único modo daltónicos | La simulación mostró que cada tipo necesita su paleta. |
+| Texturas en «sin autobuses» y en Ajustes | Probadas con capturas antes/después; no aportaban. |
+| Texturas Paradas, Recorridos, Ebro, Ida y vuelta, Racimos | No convencían. |
+| Medir la precisión de forma permanente | Unos días bastan; luego se para sola. |
+| Panel minimizado al cerrar («Mostrar panel») | Redundante: las pestañas ya dan acceso. |
+
+## 16. Resultados, aprendizajes y próximos pasos
+
+**Resultados**
+
+- 13 líneas con su recorrido real; unos 44 autobuses en directo en hora punta.
+- 12 de 17 problemas de usabilidad resueltos (2 descartados a conciencia).
+- 961 predicciones comprobadas contra el paso real; corrección activa donde mejora el acierto hasta 16 puntos.
+- Separación mínima entre líneas para daltónicos: de ΔE 4 a 22,5 (modo 1).
+- Cero servidores, cuentas o analítica.
+
+**Aprendizajes**
+
+- Los datos son material de diseño: la decisión central de la interfaz (directo frente a horario) salió de medir.
+- Medir cambia lo que se muestra: el «≈» se quitó porque estaba en el 100 % de los casos; los minutos se corrigen porque se comprobó que llegaban tarde.
+- La accesibilidad necesita evidencia: la simulación cambió un modo único por tres.
+- La marca en su sitio: las texturas funcionan en la portada y en lo que se comparte; en listas y mapa estorbaban.
+- Probar en el dispositivo real: compartir fallaba en Safari porque el menú solo se abre dentro del toque; se arregló preparando la imagen antes.
+
+**Próximos pasos**
+
+- Pruebas con 5 personas de Logroño (tres tareas: cuándo llega tu autobús, guardar tu parada, si te da tiempo).
+- Probar el cristal al sol en exterior.
+- Llevar el escritorio al mismo lenguaje que el móvil.
+- Repasar las mediciones programadas cuando terminen (8 tandas) y ajustar la corrección.
+- Pedir permiso al Ayuntamiento antes de difundirla.
+
+## 17. Registro de decisiones
+
+Formato: fecha · decisión · motivo (y alternativas si las hubo). Lo más reciente, arriba.
+
+| Fecha | Decisión | Motivo / alternativas |
+| --- | --- | --- |
+| 18 nov 2026 | Next.js actualizado de 16.4.3 a 16.4.6 | La compilación se negaba a continuar por una vulnerabilidad de seguridad conocida en 16.4.3; parche dentro de la misma versión, sin cambios de comportamiento |
+| 13 nov 2026 | El caso de estudio vive en `CASO.md` y se muestra en `/caso/`; cada decisión nueva se registra aquí | Documento interno, detallado y vivo para el portfolio; prima el detalle sobre la estética |
+| 13 nov 2026 | Insignias con contraste 4,5:1 (rojo de 4 y B1, verde de 1 un punto más oscuros); mapa con color oficial | Ningún texto llegaba a 4,5:1 sobre el rojo oficial |
+| 13 nov 2026 | Cabecera de parada en dos filas con Compartir y Guardar a la derecha; créditos del mapa bajo el botón de ubicación; botones de la introducción fijos abajo | Las insignias se partían; la «i» flotaba suelta; «Siguiente» quedaba fuera en móviles pequeños |
+| 13 nov 2026 | Escritorio: ajustes en la barra lateral y en el pie; pestaña activa en azul suave | En escritorio no había forma de llegar a Ajustes |
+| 13 nov 2026 | Compartir: imagen preparada de antemano; el menú se abre dentro del toque | Safari bloquea el menú si antes se espera a dibujar |
+| 13 nov 2026 | Texturas aplicadas en introducción, compartir y portada del sistema; retiradas de «sin autobuses» y Ajustes | Comparadas con capturas antes/después |
+| 13 nov 2026 | «Cruce de líneas»: franjas iguales de 8 px con paso de 36 px, ángulos del original | Elegida entre cuatro opciones ordenadas |
+| 13 nov 2026 | Texturas inspiradas en las telas de los asientos del metro de Londres; aprobadas Trazo, Cruces, Rombos y Cápsulas | Identidad de red; descartadas el resto |
+| 13 nov 2026 | Volver como botón redondo en la esquina del panel, simétrico a cerrar | El «‹ Ajustes» se montaba sobre el contenido y no alineaba con la X |
+| 13 nov 2026 | «Guardar» debajo del nombre, a la derecha | El nombre en su propia línea; la estrella arriba a la derecha se perdía |
+| 13 nov 2026 | Ajustes tras el botón del logo: tema automático/claro/oscuro, modos daltónicos, introducción | Un sitio claro para las preferencias; explicado en la introducción |
+| 13 nov 2026 | Tres modos daltónicos con paleta por simulación (ΔE ≥ 22) y página explicativa | Un único modo no separaba las líneas para todos los tipos |
+| 13 nov 2026 | «De dónde salen los datos» en Sobre la app | Transparencia sobre fuente, frecuencia y tratamiento |
+| 13 nov 2026 | Mediciones programadas: 30 min, 8:00/14:00/19:00 de lunes a sábado, tope de 8 tandas | Cubrir hora punta, tarde y fin de semana sin medir para siempre |
+| 13 nov 2026 | Corrección de minutos solo si mejora ≥ 5 puntos (hoy, a partir de 5 min vista); leyenda «suele fallar ±1 min» | Primera medición: los autobuses llegan tarde, más cuanto más lejos |
+| 13 nov 2026 | El medidor aprende la pareja número de flota / unidad GPS | Las dos fuentes usan identificadores distintos |
+| 13 nov 2026 | Medidor guarda resultados parciales cada 5 min | Se perdió una medición por un reinicio |
+| 13 nov 2026 | Paradas del mapa más grandes y radio de toque de 26 px | Más visibles y fáciles de tocar |
+| 13 nov 2026 | Introducción con paso de instalar; aviso suelto solo para quien ya la pasó | En iPhone no hay botón de instalar |
+| 13 nov 2026 | Horario de hoy plegado en una fila discreta | Ocupaba media ficha; el directo es lo principal |
+| 13 nov 2026 | Estado de la red (`/red/`) desde el chip «En directo» | Transparencia sobre el servicio y la precisión |
+| 13 nov 2026 | La pestaña de la pantalla actual abre y cierra el panel | Gesto esperado |
+| 13 nov 2026 | Descartadas: agrupar solapados, buscar calles, parada agrupada, suavizar colores | Decisión de producto |
+| 13 nov 2026 | Historial reescrito con la identidad personal; sin referencias a otras apps ni a la herramienta de desarrollo | Preparar el repositorio para hacerlo público |
+| 13 nov 2026 | Introducción la primera vez; paneles cerrados sin píldora | Entender sin manual; las pestañas ya reabren |
+| 13 nov 2026 | Primer modo daltónicos: trazo por línea, ×1,6 y número | No depender solo del color |
+| 12 nov 2026 | Sistema de diseño dentro de la app (`/sistema/`) | Que crezca con la app y esté siempre al día |
+| 12 nov 2026 | Modo oscuro completo y funcionamiento sin conexión con aviso claro | Uso nocturno; no mostrar datos viejos como actuales |
+| 12 nov 2026 | Alternativas sin autobuses (taxis, Google Maps) y primer autobús de mañana | No dejar a nadie sin salida |
+| 12 nov 2026 | Mapa limitado al área de la red | No perderse fuera de Logroño |
+| 12 nov 2026 | Cristal más transparente; titulares a −0,02 em | Ver la ciudad; titulares demasiado apretados |
+| 12 nov 2026 | Barra de pestañas unificada; hueco de 14 px con el panel; fuera la flecha «‹» | Coherencia; una sola salida |
+| 12 nov 2026 | Favoritas con nombre y sentido; atajos del icono; parada de inicio | Lo que se consulta cada día, en un toque |
+| 12 nov 2026 | «Ruta» pasa a «Favoritas» | Prometía una función que no existía |
+| 12 nov 2026 | Evaluación de usabilidad y arreglos (radio de toque, 44 px, destino en dos líneas, sin «≈») | Paradas imposibles de tocar; símbolo sin significado |
+| 12 nov 2026 | ¿Me da tiempo?, parada más cercana, aviso del último autobús | Responder a la decisión real en la parada |
+| 12 nov 2026 | Mapa más fino y sobrio | El mapa base competía con los datos |
+| 12 nov 2026 | Panel del autobús en cristal con tinte azul sutil (antes azul sólido) | Más ligero, mismo vínculo con la marca |
+| 12 nov 2026 | Marca «Trazo» (ruta 2 de 3) | La ñ de Logroño como recorrido |
+| 12 nov 2026 | Ruta de diseño A «Cristal» (de 3) | Todo sobre el mapa, pensado para el pulgar |
+| 12 nov 2026 | Publicación en GitLab Pages como sitio estático | Coste cero, sin servidor, sin datos personales |
+| 2 nov 2026 | Avance estimado entre lecturas (22 m de mediana frente a 34 m) | Autobuses que se mueven con fluidez y más cerca de la realidad |
+| 1 nov 2026 | Completar la lista de la parada con los autobuses que se acercan | La lista omitía el inminente en 4 de 5 casos |
+| 1 nov 2026 | Minutos solo con autobús localizado; hora si es horario | Distinguir estimación de promesa |

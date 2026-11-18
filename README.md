@@ -2,6 +2,8 @@
 
 Autobuses urbanos de Logroño en tiempo real: mapa con la posición de cada autobús, recorridos reales de las 13 líneas, paradas con próximas llegadas y horarios del día. App no oficial.
 
+Decisiones, objetivos y evolución del proyecto: [CASO.md](CASO.md) (caso de estudio interno, también en `/caso/`). Cada decisión nueva se registra allí.
+
 ## Arrancar
 
 Requisitos: Node 20 o superior.
