@@ -260,6 +260,7 @@ Formato: fecha · decisión · motivo (y alternativas si las hubo). Lo más reci
 
 | Fecha | Decisión | Motivo / alternativas |
 | --- | --- | --- |
+| 18 nov 2026 | Análisis a fondo de la app ([informe](docs/ANALISIS-2026-11-18.md)): 13 problemas (4 altos) y 9 funcionalidades nuevas propuestas | Muchos cambios desde la evaluación del 12 nov. Hallazgos clave: las posiciones se renovaban cada 20 s y no cada 10; los búhos salían como «ya no pasan» por la mañana; existe una fuente oficial de avisos sin usar |
 | 18 nov 2026 | Escritorio con el lenguaje del móvil: panel de cristal flotante sobre el mapa a pantalla completa, pestañas en cápsula, buscador en pastilla; el mapa encuadra a la derecha del panel | En escritorio la barra lateral era blanca, plana y pegada al borde: parecía otra app |
 | 18 nov 2026 | Next.js actualizado de 16.4.3 a 16.4.6 | La compilación se negaba a continuar por una vulnerabilidad de seguridad conocida en 16.4.3; parche dentro de la misma versión, sin cambios de comportamiento |
 | 13 nov 2026 | El caso de estudio vive en `CASO.md` y se muestra en `/caso/`; cada decisión nueva se registra aquí | Documento interno, detallado y vivo para el portfolio; prima el detalle sobre la estética |
