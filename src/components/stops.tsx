@@ -95,7 +95,7 @@ export function SearchField({
         onFocus={() => sheet.request("full")}
         placeholder={placeholder}
         // 16px or more, or iOS zooms the page when the field gets focus.
-        className="h-12 w-full rounded-full bg-surface pl-10 pr-4 text-[16px] ring-1 ring-rule placeholder:text-ink-3 focus:outline-none focus:ring-2 focus:ring-ink md:h-11 md:text-[15px]"
+        className="h-12 w-full rounded-full bg-surface pl-10 pr-4 text-[16px] ring-1 ring-rule placeholder:text-ink-3 focus:outline-none focus:ring-2 focus:ring-accent md:h-11 md:bg-white/55 md:text-[15px]"
         autoComplete="off"
         enterKeyHint="search"
       />

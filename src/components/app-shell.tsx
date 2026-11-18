@@ -423,8 +423,9 @@ function Shell({ children }: { children: ReactNode }) {
     <div className="flex h-dvh flex-col">
       {mode === "demo" && <DemoBanner referenceTime={referenceTime} />}
       <div className="relative flex min-h-0 flex-1">
-        {/* Desktop sidebar (on the roadmap: it will take the glass language after mobile) */}
-        <aside className="relative z-10 hidden w-[var(--sidebar)] shrink-0 flex-col border-r border-rule bg-paper-raised md:flex">
+        {/* Desktop: the same language as the phone. A floating glass panel over a full-bleed map,
+            clear of the edges, instead of a flat column beside it. */}
+        <aside className="glass-strong absolute bottom-4 left-4 top-4 z-10 hidden w-[var(--sidebar)] flex-col overflow-hidden rounded-[28px] md:flex">
           <header className="flex items-center justify-between px-5 pb-3 pt-4">
             <HomeWordmark />
             <div className="flex items-center gap-2">
@@ -452,8 +453,9 @@ function Shell({ children }: { children: ReactNode }) {
           <div className="whitespace-nowrap px-5 pb-3">
             <LiveStatus />
           </div>
-          <nav aria-label="Principal" className="px-3">
-            <ul className="flex gap-1">
+          <nav aria-label="Principal" className="px-4">
+            {/* Tabs in one capsule, like the phone's tab bar. */}
+            <ul className="flex gap-1 rounded-full bg-ink/[0.05] p-1">
               {NAV.map((item) => {
                 const active = isActive(pathname, item.href);
                 return (
@@ -461,10 +463,10 @@ function Shell({ children }: { children: ReactNode }) {
                     <Link
                       href={item.href}
                       aria-current={active ? "page" : undefined}
-                      className={`flex items-center justify-center gap-1.5 rounded-[var(--radius-s)] px-2 py-2 text-[14px] font-medium ${
+                      className={`flex h-9 items-center justify-center gap-1.5 rounded-full px-2 text-[14px] font-medium ${
                         active
                           ? "bg-accent-soft text-accent"
-                          : "text-ink-2 hover:bg-white/60"
+                          : "text-ink-2 hover:bg-white/60 hover:text-ink"
                       }`}
                     >
                       {item.label}
@@ -477,7 +479,7 @@ function Shell({ children }: { children: ReactNode }) {
           <div className="scroll-thin min-h-0 flex-1 overflow-y-auto px-5 pb-6 pt-5">
             {children}
           </div>
-          <footer className="flex gap-4 border-t border-rule px-5 py-2.5 text-[12px] text-ink-3">
+          <footer className="flex gap-4 border-t border-rule px-5 py-3 text-[12px] text-ink-3">
             <Link href="/avisos" className="hover:text-ink">
               Avisos del servicio
             </Link>
@@ -501,7 +503,7 @@ function Shell({ children }: { children: ReactNode }) {
           </div>
           {/* Selected bus: floating card on desktop */}
           {selectedVehicleId && (
-            <div className="pointer-events-none absolute bottom-6 left-6 hidden md:block">
+            <div className="pointer-events-none absolute bottom-6 left-[calc(var(--sidebar)+40px)] hidden md:block">
               <VehiclePanel />
             </div>
           )}

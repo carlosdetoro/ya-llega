@@ -61,7 +61,7 @@ Principios de interfaz (también en `DESIGN.md`): mapa primero; directo frente a
 ## 4. Rol, alcance y herramientas
 
 - **Rol:** todo el proyecto: investigación de datos, producto, UX, interfaz, marca, sistema de diseño, accesibilidad, desarrollo y medición.
-- **Plataforma:** web móvil instalable (PWA). La versión de escritorio existe pero va por detrás (pendiente unificarla).
+- **Plataforma:** web móvil instalable (PWA), con versión de escritorio que comparte el mismo lenguaje visual (panel de cristal flotante sobre el mapa).
 - **Tecnología:** Next.js 16 (export estático), TypeScript, Tailwind CSS v4, MapLibre GL con teselas de OpenFreeMap (datos de OpenStreetMap), service worker propio.
 - **Publicación:** GitLab Pages; integración continua de GitLab (que además ejecuta las mediciones programadas).
 - **Forma de trabajo:** iteración rápida con publicación continua; capturas reales de cada cambio antes de darlo por bueno; documentación en `README.md` (datos y técnica), `DESIGN.md` (diseño), `USABILITY.md` (usabilidad) y este documento.
@@ -140,6 +140,7 @@ La API JSON que usa la web oficial `transporteurbano.logrono.es/api/` (del Ayunt
 - **Barra de pestañas** unificada en una cápsula con hueco fijo de 14 px respecto al panel. La pestaña «Ruta» (que llevaba a una función inexistente) pasó a ser «Favoritas».
 - **Ajustes tras el botón del logo** (arriba a la izquierda), explicado en la introducción; en escritorio, botón en la barra lateral y enlace en el pie.
 - **Cabecera de parada:** nombre en su propia línea; debajo, número y líneas a la izquierda y «Compartir» y «Guardar» a la derecha. La estrella suelta arriba a la derecha pasaba desapercibida.
+- **Escritorio:** mismo lenguaje que el móvil. El panel lateral flota sobre el mapa en cristal, separado 16 px de los bordes y redondeado; pestañas en una cápsula; buscador en pastilla; al encuadrar una parada o línea, el mapa reserva el ancho del panel para que nada quede debajo. Antes era una columna blanca y plana pegada al borde.
 - **Créditos del mapa** (obligatorios por OpenStreetMap): un círculo de cristal pequeño bajo el botón de ubicación, en vez de flotar sueltos.
 
 ![Inicio](public/caso/inicio.jpg) ![Modo oscuro](public/caso/oscuro.jpg)
@@ -250,7 +251,6 @@ Evaluación del 12 nov 2026 (informe completo en `USABILITY.md`):
 
 - Pruebas con 5 personas de Logroño (tres tareas: cuándo llega tu autobús, guardar tu parada, si te da tiempo).
 - Probar el cristal al sol en exterior.
-- Llevar el escritorio al mismo lenguaje que el móvil.
 - Repasar las mediciones programadas cuando terminen (8 tandas) y ajustar la corrección.
 - Pedir permiso al Ayuntamiento antes de difundirla.
 
@@ -260,6 +260,7 @@ Formato: fecha · decisión · motivo (y alternativas si las hubo). Lo más reci
 
 | Fecha | Decisión | Motivo / alternativas |
 | --- | --- | --- |
+| 18 nov 2026 | Escritorio con el lenguaje del móvil: panel de cristal flotante sobre el mapa a pantalla completa, pestañas en cápsula, buscador en pastilla; el mapa encuadra a la derecha del panel | En escritorio la barra lateral era blanca, plana y pegada al borde: parecía otra app |
 | 18 nov 2026 | Next.js actualizado de 16.4.3 a 16.4.6 | La compilación se negaba a continuar por una vulnerabilidad de seguridad conocida en 16.4.3; parche dentro de la misma versión, sin cambios de comportamiento |
 | 13 nov 2026 | El caso de estudio vive en `CASO.md` y se muestra en `/caso/`; cada decisión nueva se registra aquí | Documento interno, detallado y vivo para el portfolio; prima el detalle sobre la estética |
 | 13 nov 2026 | Insignias con contraste 4,5:1 (rojo de 4 y B1, verde de 1 un punto más oscuros); mapa con color oficial | Ningún texto llegaba a 4,5:1 sobre el rojo oficial |

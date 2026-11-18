@@ -162,9 +162,13 @@ function bounds(points: LngLat[]): maplibregl.LngLatBounds | null {
   return b;
 }
 
+/** Width of the desktop panel (--sidebar in globals.css). */
+const SIDEBAR_PX = 400;
+
 /** Frame things in the part of the map the person can actually see. */
 function padding() {
-  if (!isMobile()) return { top: 64, bottom: 64, left: 64, right: 64 };
+  // Desktop: the panel floats over the left of the map, so frame things to its right.
+  if (!isMobile()) return { top: 64, bottom: 64, left: SIDEBAR_PX + 16 + 48, right: 64 };
   const bottom = Math.min(window.innerHeight * 0.75, sheet.height + 24);
   return { top: 88, bottom: Math.round(bottom), left: 28, right: 28 };
 }
