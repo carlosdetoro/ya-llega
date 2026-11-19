@@ -481,8 +481,11 @@ export function ArrivalsBoard({
       Date.parse(a.expectedAt) >= now - 60_000 && keep(a.lineId, a.direction),
   );
   const allGroups = group(upcoming);
-  // Lines that will not pass again today (their last bus has gone, or no service at all).
+  // Lines that will not pass again today: their last bus has gone (finished), or they do not run
+  // today at all (noService, e.g. the night buses on a weekday, whose timetable comes empty).
+  // Kept apart: "ya no pasan" in the morning wrongly suggests the owl buses already went by.
   const finished: BusLine[] = [];
+  const noService: BusLine[] = [];
   if (stop) {
     for (const id of stop.lineIds) {
       const line = lineById.get(id);
@@ -490,6 +493,10 @@ export function ArrivalsBoard({
       if (!line || !t || allGroups.some((g) => g.lineId === id)) continue;
       if (only && only.length > 0 && !only.some((k) => k.startsWith(`${id}|`)))
         continue;
+      if (t.directions.every((d) => d.departures.length === 0)) {
+        noService.push(line);
+        continue;
+      }
       const lasts = line.directions
         .filter(
           (d) =>
@@ -544,15 +551,25 @@ export function ArrivalsBoard({
       </p>
     ) : null;
   const finishedNote =
-    finished.length > 0 ? (
-      <div className="mt-2 px-1 text-[12.5px] text-ink-2">
-        <p className="flex flex-wrap items-center gap-1.5">
-          Ya no pasan hoy:
-          {finished.map((l) => (
-            <LineBadge key={l.id} line={l} size={11} />
-          ))}
-        </p>
-        {firstRow}
+    finished.length > 0 || noService.length > 0 ? (
+      <div className="mt-2 space-y-1 px-1 text-[12.5px] text-ink-2">
+        {finished.length > 0 && (
+          <p className="flex flex-wrap items-center gap-1.5">
+            Ya no pasan hoy:
+            {finished.map((l) => (
+              <LineBadge key={l.id} line={l} size={11} />
+            ))}
+          </p>
+        )}
+        {finished.length > 0 && firstRow}
+        {noService.length > 0 && (
+          <p className="flex flex-wrap items-center gap-1.5">
+            {noService.every((l) => l.isNight) ? "Hoy no circulan los búhos:" : "Hoy no circulan:"}
+            {noService.map((l) => (
+              <LineBadge key={l.id} line={l} size={11} />
+            ))}
+          </p>
+        )}
       </div>
     ) : null;
   const earliest = nextReady
@@ -563,12 +580,15 @@ export function ArrivalsBoard({
       only && only.length > 0
         ? new Set(only.map((k) => k.split("|")[0])).size
         : stop?.lineIds.length;
-    const allDone = stop && finished.length === watched;
+    const allDone = stop && finished.length + noService.length === watched;
+    const noneToday = stop && noService.length === watched;
     return (
       <>
         <Empty
           title={
-            allDone
+            noneToday
+              ? "Hoy no pasan autobuses por esta parada"
+              : allDone
               ? only && only.length > 0
                 ? "Tus autobuses ya no pasan hoy por esta parada"
                 : "Ya no pasan más autobuses hoy por esta parada"
@@ -649,7 +669,7 @@ export function ArrivalsBoard({
                 <Link
                   href={lineHref(line.id)}
                   aria-label={`Línea ${line.code}`}
-                  className="shrink-0"
+                  className="tap shrink-0"
                 >
                   <LineBadge line={line} size={15} />
                 </Link>

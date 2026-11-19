@@ -34,7 +34,7 @@ function Option({ mode, title, who }: { mode: CvdMode; title: string; who: strin
   const { cvd } = useSettings();
   const on = cvd === mode;
   return (
-    <li>
+    <div>
       <button
         type="button"
         role="radio"
@@ -54,7 +54,7 @@ function Option({ mode, title, who }: { mode: CvdMode; title: string; who: strin
           <Swatches mode={mode} />
         </span>
       </button>
-    </li>
+    </div>
   );
 }
 
@@ -91,13 +91,13 @@ export function AccessibilitySettings() {
           Elige el modo con el que mejor distingas las líneas. Los tres añaden un trazo distinto a cada línea y su número sobre
           el recorrido.
         </p>
-        <ul role="radiogroup" aria-label="Modo daltónicos" className="list-card">
+        <div role="radiogroup" aria-label="Modo daltónicos" className="list-card">
           <Option mode="off" title="Colores oficiales" who="Los de los autobuses de Logroño" />
           {CVD_MODES.map((m) => (
             <Option key={m.id} mode={m.id} title={m.title} who={m.who} />
           ))}
-        </ul>
-        <Link href="/daltonismo" className="block px-1 text-[14px] font-medium text-accent">
+        </div>
+        <Link href="/daltonismo" className="flex min-h-[44px] items-center px-1 text-[14px] font-medium text-accent">
           Cómo funcionan los modos
         </Link>
       </section>

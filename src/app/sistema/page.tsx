@@ -295,7 +295,7 @@ export default function DesignSystemPage() {
                   <span className="inline-flex min-h-[44px] items-center rounded-full bg-accent px-5 text-[15px] font-semibold text-on-accent">Guardar</span>
                   <span className="inline-flex min-h-[44px] items-center rounded-full px-4 text-[15px] font-medium text-ink-2">Cancelar</span>
                   <span className="inline-flex min-h-[44px] items-center gap-1 rounded-full bg-accent-soft px-3 text-[13px] font-semibold text-accent">
-                    ★ Casa <span className="font-normal opacity-80">· Editar</span>
+                    ★ Casa <span className="font-normal">· Editar</span>
                   </span>
                 </div>
               </div>

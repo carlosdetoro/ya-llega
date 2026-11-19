@@ -95,7 +95,7 @@ export function ShareButton({ stop }: { stop: BusStop }) {
       type="button"
       onClick={share}
       aria-label={note ?? `Compartir la parada ${stop.name}`}
-      className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-rule-strong px-3 text-[14px] font-medium text-ink hover:bg-white/60 active:bg-white/60"
+      className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full border border-rule-strong px-3 text-[14px] font-medium text-ink hover:bg-white/60 active:bg-white/60"
     >
       <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden>
         <path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />

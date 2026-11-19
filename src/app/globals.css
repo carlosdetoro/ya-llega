@@ -641,3 +641,18 @@ html[data-cvd] .badge {
 .caso th, .caso td { border-bottom: 1px solid var(--rule); padding: 8px 10px 8px 0; text-align: left; vertical-align: top; min-width: 90px; }
 .caso th { color: var(--ink); font-weight: 600; }
 .caso img { display: inline-block; width: calc(50% - 6px); max-width: 300px; margin: 6px 8px 6px 0; border-radius: 18px; box-shadow: 0 4px 18px rgb(0 0 0 / 0.1); vertical-align: top; }
+
+/* A touch area of at least 44 × 44 px around a small control (badge links, text links, the live
+   chip) without changing how it looks. */
+.tap {
+  position: relative;
+}
+.tap::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}

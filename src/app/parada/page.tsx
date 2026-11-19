@@ -81,7 +81,7 @@ function StopPage() {
                 <path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="currentColor" />
               </svg>
               {favourites.labels?.[stop.id]?.name ?? "Favorita"}
-              <span className="font-normal opacity-80">· Editar</span>
+              <span className="font-normal">· Editar</span>
             </span>
           </button>
         </div>
@@ -93,7 +93,7 @@ function StopPage() {
         </div>
       )}
 
-      <div role="tablist" aria-label="Vista de la parada" className="mt-4 grid h-11 grid-cols-2 rounded-full bg-ink/[0.07] p-[3px]">
+      <div role="tablist" aria-label="Vista de la parada" className="mt-4 grid h-[50px] grid-cols-2 rounded-full bg-ink/[0.07] p-[3px]">
         {(
           [
             ["next", "Próximos"],

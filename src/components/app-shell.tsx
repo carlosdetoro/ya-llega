@@ -157,7 +157,7 @@ function LiveChip() {
       href="/red"
       aria-label={`${copy}. Ver el estado de la red`}
       onClick={() => sheet.snap === "hidden" && sheet.request("half")}
-      className={`glass tnum pointer-events-auto mx-auto flex h-[30px] w-max items-center gap-2 rounded-full px-3 text-[13px] font-medium ${
+      className={`tap glass tnum pointer-events-auto mx-auto flex h-[30px] w-max items-center gap-2 rounded-full px-3 text-[13px] font-medium ${
         vehiclesState === "live" ? "text-ink" : "text-amber"
       }`}
     >

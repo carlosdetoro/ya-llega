@@ -41,6 +41,9 @@ export function useApi<T>(
   });
   const urlRef = useRef(url);
   urlRef.current = url;
+  // After a failure, try again by itself (20 s, 40 s, then every 60 s) while the screen is on,
+  // so a hiccup of the city service heals without anyone tapping "Reintentar".
+  const retry = useRef<{ timer: ReturnType<typeof setTimeout> | null; n: number }>({ timer: null, n: 0 });
 
   const load = useCallback(async () => {
     const target = urlRef.current;
@@ -48,6 +51,7 @@ export function useApi<T>(
     try {
       const body = (await request(target)) as Envelope<T>;
       if (urlRef.current !== target) return;
+      retry.current.n = 0;
       setState((s) => ({
         data: body.data,
         mode: body.mode,
@@ -71,7 +75,16 @@ export function useApi<T>(
         error: message,
         loading: false,
       }));
+      if (retry.current.timer === null && navigator.onLine) {
+        const wait = [20_000, 40_000][retry.current.n] ?? 60_000;
+        retry.current.n++;
+        retry.current.timer = setTimeout(() => {
+          retry.current.timer = null;
+          if (!document.hidden && urlRef.current === target) void load();
+        }, wait);
+      }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -101,6 +114,8 @@ export function useApi<T>(
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
       stop();
+      if (retry.current.timer !== null) clearTimeout(retry.current.timer);
+      retry.current = { timer: null, n: 0 };
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("online", onOnline);
     };

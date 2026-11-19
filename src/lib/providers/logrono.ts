@@ -16,13 +16,18 @@ async function get(path: string, params?: Record<string, string>): Promise<unkno
       cache: "no-store",
     });
   } catch (err) {
-    throw new UpstreamError(`No se pudo conectar con el servicio municipal (${(err as Error).name})`);
+    // Plain words for people; the technical cause stays in the console.
+    console.warn("[api]", url, err);
+    throw new UpstreamError("No se pudo conectar con el servicio de autobuses del Ayuntamiento.");
   }
-  if (!res.ok) throw new UpstreamError(`El servicio municipal respondió ${res.status}`, res.status);
+  if (!res.ok) {
+    console.warn("[api]", url, res.status);
+    throw new UpstreamError("El servicio de autobuses del Ayuntamiento no responde ahora mismo.", res.status);
+  }
   try {
     return await res.json();
   } catch {
-    throw new UpstreamError("El servicio municipal devolvió una respuesta no válida");
+    throw new UpstreamError("El servicio de autobuses del Ayuntamiento ha enviado datos que no se pueden leer.");
   }
 }
 

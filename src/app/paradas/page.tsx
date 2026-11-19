@@ -23,7 +23,7 @@ export default function StopsPage() {
       </div>
       {q.trim() ? (
         <div className="mt-4">
-          {results.length ? <StopList stops={results} /> : <p className="text-[14px] text-ink-2">Ninguna parada coincide con «{q}».</p>}
+          {results.length ? <StopList stops={results} /> : <p className="text-[14px] text-ink-2">Ninguna parada se llama «{q}». Prueba con el número del poste de la parada.</p>}
         </div>
       ) : (
         <>

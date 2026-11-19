@@ -77,7 +77,7 @@ export default function FavouritesPage() {
         return (
         <section key={s.id} className="mb-6">
           <div className="mb-2 flex items-center gap-2 px-1">
-            <Link href={stopHref(s.id)} className="min-w-0 flex-1">
+            <Link href={stopHref(s.id)} className="tap min-w-0 flex-1">
               <h2 className="brand-title truncate text-[21px] leading-tight">{label?.name ?? s.name}</h2>
               {label?.name && <p className="truncate text-[13px] text-ink-2">{s.name}</p>}
             </Link>

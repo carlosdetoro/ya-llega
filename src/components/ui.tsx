@@ -140,7 +140,7 @@ export function FavouriteButton({ active, onClick, label }: { active: boolean; o
       aria-pressed={active}
       aria-label={active ? `Quitar ${label} de Favoritas` : `Guardar ${label} en Favoritas`}
       // Next to the title, with a word: a lone star in a corner went unnoticed.
-      className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-medium ${
+      className={`inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-medium ${
         active ? "bg-accent-soft text-accent" : "border border-rule-strong text-ink hover:bg-white/60 active:bg-white/60"
       }`}
     >

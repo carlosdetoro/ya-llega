@@ -52,7 +52,7 @@ export default function LinesPage() {
     <div>
       <div className="mb-3 flex items-baseline justify-between gap-3 px-1">
         <h1 className="text-[28px] brand-title">Líneas</h1>
-        <Link href="/red" className="text-[14px] font-medium text-accent">
+        <Link href="/red" className="tap text-[14px] font-medium text-accent">
           Estado de la red
         </Link>
       </div>

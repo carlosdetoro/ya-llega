@@ -126,11 +126,11 @@ function NearestStop({
       ?.headsign ?? null;
   return (
     <section className="mb-6">
-      <div className="mb-2.5 flex items-baseline justify-between gap-3 px-1">
+      <div className="mb-2.5 px-1">
+        <p className="mb-0.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-3">Cerca de ti</p>
         <h2 className="min-w-0 truncate text-[22px] brand-title">
-          <Link href={stopHref(stop.id)}>{stop.name}</Link>
+          <Link href={stopHref(stop.id)} className="tap">{stop.name}</Link>
         </h2>
-        <span className="shrink-0 text-[13px] text-ink-2">Cerca de ti</span>
       </div>
       <ArrivalsBoard stopId={stop.id} limit={4} />
       {also.length > 0 && (
@@ -325,7 +325,7 @@ function SearchStart() {
 }
 
 export default function HomePage() {
-  const { network, networkError, stopById, favourites } = useTransit();
+  const { network, networkError, retryNetwork, stopById, favourites } = useTransit();
   const searching = useSearching();
   const { onboarded } = useSettings();
   useLaunchTarget();
@@ -335,8 +335,8 @@ export default function HomePage() {
 
   if (networkError && !network) {
     return (
-      <ErrorNote>
-        No se pudo cargar la red de autobuses. {networkError}
+      <ErrorNote onRetry={retryNetwork}>
+        {networkError} La app lo vuelve a intentar sola en unos segundos.
       </ErrorNote>
     );
   }
@@ -413,9 +413,16 @@ export default function HomePage() {
             <StopList stops={results} />
           ) : (
             lineHits.length === 0 && (
-              <p className="text-[14px] text-ink-2">
-                Ninguna parada coincide con «{q}».
-              </p>
+              <div className="text-[14px] leading-relaxed text-ink-2">
+                <p className="font-medium text-ink">Ninguna parada se llama «{q}».</p>
+                <p className="mt-1">
+                  Prueba con el número que aparece en el poste de la parada (por ejemplo, 105) o con el número de una
+                  línea.
+                </p>
+                <Link href="/paradas" className="mt-1 inline-flex min-h-[44px] items-center font-medium text-accent">
+                  Ver las paradas cerca de mí
+                </Link>
+              </div>
             )
           )}
         </div>
@@ -433,8 +440,14 @@ export default function HomePage() {
           {favStops.length > 0 ? (
             favStops.map((s, i) => (
               <section key={s.id} className={i > 0 ? "mt-6" : ""}>
-                <div className="mb-2.5 flex items-baseline justify-between gap-3 px-1">
-                  <Link href={stopHref(s.id)} className="min-w-0">
+                <div className="mb-2.5 px-1">
+                  {/* What this stop is to you, as a small line above its name (it floated loose on the right). */}
+                  <p className="tnum mb-0.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-3">
+                    {geo.status === "ok"
+                      ? `${i === 0 && !nearest ? "Favorita, la más cercana" : "Favorita"} · ${formatDistance(distanceM(geo, s))}`
+                      : "Favorita"}
+                  </p>
+                  <Link href={stopHref(s.id)} className="tap block min-w-0">
                     <h2 className="truncate text-[22px] brand-title">
                       {favourites.labels?.[s.id]?.name ?? s.name}
                     </h2>
@@ -444,13 +457,6 @@ export default function HomePage() {
                       </p>
                     )}
                   </Link>
-                  <span className="shrink-0 text-[13px] text-ink-2">
-                    {geo.status === "ok"
-                      ? `${i === 0 && !nearest ? "Favorita, la más cercana" : "Favorita"} · ${formatDistance(distanceM(geo, s))}`
-                      : i === 0
-                        ? "Tu parada favorita"
-                        : "Favorita"}
-                  </span>
                 </div>
                 <ArrivalsBoard
                   stopId={s.id}

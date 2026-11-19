@@ -32,6 +32,7 @@ interface TransitValue {
   referenceTime: string | null;
   network: Network | null;
   networkError: string | null;
+  retryNetwork: () => void;
   lineById: Map<string, BusLine>;
   stopById: Map<string, BusStop>;
   vehicles: PlacedVehicle[];
@@ -165,6 +166,7 @@ export function TransitProvider({ children }: { children: ReactNode }) {
     referenceTime,
     network,
     networkError: net.error,
+    retryNetwork: net.refresh,
     lineById: useMemo(() => new Map((network?.lines ?? []).map((l) => [l.id, l])), [network]),
     stopById: useMemo(() => new Map((network?.stops ?? []).map((s) => [s.id, s])), [network]),
     vehicles: vehiclesState === "stale" ? vehicles.map((v) => ({ ...v, state: "stale" as const })) : vehicles,

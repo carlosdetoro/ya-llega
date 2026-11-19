@@ -55,7 +55,9 @@ async function cached<T>(key: string, ttl: number, staleFor: number, load: () =>
 
 const HOUR = 3_600_000;
 /** The official site refreshes positions every 10 s; never ask more often than that. */
-const VEHICLES_TTL = 10_000;
+// A bit shorter than the 10 s poll: with equal values, every other poll found the last answer still
+// "fresh" and positions renewed only every 20 s.
+const VEHICLES_TTL = 8_000;
 
 async function envelope<T>(value: T, stale: boolean): Promise<Envelope<T>> {
   const referenceTime = MODE === "demo" ? (await loadDemo()).referenceTime : null;
