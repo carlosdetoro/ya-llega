@@ -1,5 +1,6 @@
 "use client";
 
+import { NoticeBanner } from "@/components/notices";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
@@ -217,6 +218,8 @@ function LinePage() {
           label={`la línea ${line.code}`}
         />
       </div>
+      {/* A current disruption on this line (official notices), only when there is one. */}
+      <NoticeBanner lineIds={[line.id]} />
 
       <DirectionSwitch line={line} />
 

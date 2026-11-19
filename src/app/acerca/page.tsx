@@ -78,6 +78,7 @@ export default function AboutPage() {
             ["Llegadas a cada parada", "cada 15 segundos mientras miras la parada"],
             ["Horarios del día", "una vez al día por línea"],
             ["Líneas, paradas y recorridos", "cada 6 horas, y se guardan para abrir al instante"],
+            ["Avisos del servicio (desvíos, cambios)", "cada 15 minutos"],
           ].map(([what, how]) => (
             <li key={what} className="flex items-baseline justify-between gap-3 px-4 py-2.5">
               <span className="text-ink">{what}</span>

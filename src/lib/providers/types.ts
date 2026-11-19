@@ -1,4 +1,5 @@
 import type { DataMode, LineTimetable, Network, StopArrivals, VehicleSnapshot } from "../domain";
+import type { ServiceNotice } from "../notices";
 
 /**
  * Anything that can feed the app. The live municipal API is one implementation, the recorded
@@ -11,6 +12,8 @@ export interface TransitProvider {
   arrivals(network: Network, stopId: string): Promise<StopArrivals>;
   /** `date` (YYYY-MM-DD, Logroño) for another service day; today when missing. */
   timetable(network: Network, lineId: string, date?: string): Promise<LineTimetable>;
+  /** Service notices published by the operator (empty when the source has none). */
+  notices(network: Network): Promise<ServiceNotice[]>;
 }
 
 export class UpstreamError extends Error {

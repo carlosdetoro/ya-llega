@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useTransit, type PlacedVehicle } from "@/components/transit-context";
+import { useNotices } from "@/components/notices";
 import { LineStatus } from "@/components/line-status";
 import { useApi } from "@/components/use-api";
 import { ErrorNote, LineBadge, PageBack, SectionTitle, Skeleton } from "@/components/ui";
@@ -183,6 +184,30 @@ function AccuracySection() {
   );
 }
 
+/** Official notices: how many disruptions are current, and the way to all of them. */
+function NoticesRow() {
+  const { current, loading } = useNotices();
+  const n = current.length;
+  return (
+    <Link
+      href="/avisos"
+      className={`mb-3 flex min-h-[52px] items-center justify-between gap-3 rounded-[var(--radius-m)] px-4 py-3 text-[15px] font-medium ${
+        n > 0 ? "bg-amber-soft text-amber" : "list-card text-ink"
+      }`}
+    >
+      <span>
+        Avisos del servicio
+        <span className={`block text-[13px] font-normal ${n > 0 ? "" : "text-ink-3"}`}>
+          {loading && !n ? "Consultando…" : n === 0 ? "Ningún desvío ni cambio publicado ahora" : n === 1 ? "1 aviso activo" : `${n} avisos activos`}
+        </span>
+      </span>
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden className="shrink-0">
+        <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+      </svg>
+    </Link>
+  );
+}
+
 export default function NetworkPage() {
   const { network, networkError, vehicles, vehiclesState, vehiclesUpdatedAt, discardedVehicles, now } = useTransit();
   if (networkError && !network) return <ErrorNote>{networkError}</ErrorNote>;
@@ -209,6 +234,8 @@ export default function NetworkPage() {
       <PageBack href="/">Volver</PageBack>
       <h1 className="mb-1 px-1 text-[28px] brand-title">Estado de la red</h1>
       <p className={`mb-4 px-1 text-[14px] ${vehiclesState === "live" ? "text-ink-2" : "font-medium text-amber"}`}>{dataCopy}</p>
+
+      <NoticesRow />
 
       <div className="grid grid-cols-2 gap-2">
         <Tile value={String(live.length)} label="autobuses en directo" />

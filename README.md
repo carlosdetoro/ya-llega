@@ -214,6 +214,7 @@ Del [informe de usabilidad](USABILITY.md) (los arreglos rápidos, U1, U3, U4, U7
 | 33 | Texturas en uso: portada de la introducción (Trazo) y franja sobre la portada del sistema de diseño (Trazo). Compartir una parada: botón junto a «Guardar» que genera una imagen 1080 × 1350 con la textura Cruces y el próximo autobús, y la manda con el menú de compartir del móvil (o copia el texto y el enlace) | Petición | ✅ |
 | 34 | Pulido: cabecera de parada en dos filas (número / líneas) con Compartir y Guardar a la derecha; créditos del mapa en un círculo de cristal bajo el botón de ubicación; insignias con contraste 4,5:1 (rojo de 4 y B1, verde de 1); introducción con botones fijos abajo; escritorio con pestaña activa en azul suave | Revisión | ✅ |
 | 35 | Escritorio con el lenguaje del móvil: panel de cristal flotante sobre el mapa, pestañas en cápsula, buscador en pastilla | Revisión | ✅ |
+| 36 | Avisos reales del servicio (`api/cms/news`): página de avisos, banda en la ficha de la línea y en sus paradas mientras están vigentes, fila en el estado de la red | Análisis F1 | ✅ |
 
 Más adelante:
 

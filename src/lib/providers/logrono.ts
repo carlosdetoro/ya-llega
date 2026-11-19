@@ -1,6 +1,7 @@
 import type { Network } from "../domain";
 import { normaliseArrivals, normaliseNetwork, normaliseTimetable, normaliseVehicles } from "./normalize";
 import { type TransitProvider, UpstreamError } from "./types";
+import { normaliseNotices } from "../notices";
 
 const BASE_URL = process.env.NEXT_PUBLIC_LOGRONO_API_BASE ?? "https://transporteurbano.logrono.es/api/";
 
@@ -59,5 +60,11 @@ export const logronoProvider: TransitProvider = {
     // `date` gives another day's timetable (checked: Saturday 14 Nov differs from Thursday's).
     const payload = await get(`productionTimetable/byLine/${encodeURIComponent(lineId)}`, date ? { date } : undefined);
     return normaliseTimetable(payload, network, lineId, date);
+  },
+
+  async notices(network: Network) {
+    // The same "Noticias y avisos" the official site shows (its CMS, open to other sites).
+    const payload = await get("cms/news", { page: "1", pageSize: "20" });
+    return normaliseNotices(payload, network.lines.map((l) => l.code));
   },
 };

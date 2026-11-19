@@ -89,6 +89,12 @@ export async function request(key: string): Promise<Envelope<unknown>> {
     const { value, stale } = await vehicles();
     return envelope(value, stale);
   }
+  if (key === "notices") {
+    // Notices change a few times a month: 15 minutes fresh, usable for 6 hours if the CMS fails.
+    const net = (await network()).value;
+    const { value, stale } = await cached("notices", 15 * 60_000, 6 * 3600_000, () => p.notices(net));
+    return envelope(value, stale);
+  }
   const [kind, id, date] = key.split(":");
   if (kind === "arrivals" && id) {
     const { value: net } = await network();

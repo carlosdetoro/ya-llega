@@ -50,4 +50,8 @@ export const demoProvider: TransitProvider = {
     if (!payload) throw new UpstreamError("En modo demo solo hay horario grabado para la línea 2", 404);
     return { ...normaliseTimetable(payload, network, lineId), serviceDate: "2026-10-30" };
   },
+
+  async notices() {
+    return [];
+  },
 };
