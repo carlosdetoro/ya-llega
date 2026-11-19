@@ -35,6 +35,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="es" suppressHydrationWarning>
       <head>
+        {/* Open the connections early: the bus data and the map tiles are on other servers. */}
+        <link rel="preconnect" href="https://transporteurbano.logrono.es" crossOrigin="" />
+        <link rel="preconnect" href="https://tiles.openfreemap.org" crossOrigin="" />
+        {/* Lines and stops are needed before anything else: ask for them while the code downloads. */}
+        <link rel="preload" as="fetch" href="https://transporteurbano.logrono.es/api/linesDiscovery/lines" crossOrigin="anonymous" />
+        <link rel="preload" as="fetch" href="https://transporteurbano.logrono.es/api/linesDiscovery/stops" crossOrigin="anonymous" />
         {/* Theme and colour-blind mode before the first paint, so a chosen theme never flashes. */}
         <script
           dangerouslySetInnerHTML={{

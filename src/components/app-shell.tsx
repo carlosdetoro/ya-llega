@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { AppIcon, TrazoLoader, TrazoMark, Wordmark } from "./brand";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { type ReactNode, Suspense, useEffect, useRef } from "react";
+import { type ReactNode, Suspense, useEffect, useRef, useState } from "react";
 import { BottomSheet } from "./bottom-sheet";
 import { useOnline } from "./online-store";
 import { sheet } from "./sheet-store";
@@ -29,6 +29,32 @@ const MapView = dynamic(() => import("./map-view").then((m) => m.MapView), {
     </div>
   ),
 });
+
+/**
+ * The map is the heaviest part of the app (≈290 KB compressed). Loaded at once, it competed with
+ * the arrivals for the connection and the processor, so on a modest phone the times people came
+ * for appeared later. Now it starts once the network (lines and stops) is in and the browser is
+ * free, or after 2.5 s at the latest.
+ */
+function DeferredMap() {
+  const { network } = useTransit();
+  const [go, setGo] = useState(false);
+  useEffect(() => {
+    if (go) return;
+    const late = setTimeout(() => setGo(true), 2500);
+    if (!network) return () => clearTimeout(late);
+    const idle = window.requestIdleCallback
+      ? window.requestIdleCallback(() => setGo(true), { timeout: 800 })
+      : window.setTimeout(() => setGo(true), 200);
+    return () => {
+      clearTimeout(late);
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idle as number);
+      else clearTimeout(idle as number);
+    };
+  }, [network, go]);
+  if (!go) return <div className="absolute inset-0 bg-paper" aria-hidden />;
+  return <MapView />;
+}
 
 const ICONS = {
   map: "M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14",
@@ -494,7 +520,7 @@ function Shell({ children }: { children: ReactNode }) {
 
         {/* Map */}
         <main className="relative min-w-0 flex-1">
-          <MapView />
+          <DeferredMap />
           <div
             className="pointer-events-none absolute inset-x-4 top-0 z-10 md:hidden"
             style={{ paddingTop: "var(--top-inset)" }}

@@ -31,6 +31,8 @@ pages:
     - npm run build
     # GitLab Pages publishes the folder called "public": swap Next's source assets for the export.
     - rm -rf public && mv out public
+    # Pages only serves compressed files that already exist next to the originals.
+    - node scripts/precompress.mjs public
   artifacts:
     paths: [public]
   rules:

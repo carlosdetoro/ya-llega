@@ -215,6 +215,7 @@ Del [informe de usabilidad](USABILITY.md) (los arreglos rápidos, U1, U3, U4, U7
 | 34 | Pulido: cabecera de parada en dos filas (número / líneas) con Compartir y Guardar a la derecha; créditos del mapa en un círculo de cristal bajo el botón de ubicación; insignias con contraste 4,5:1 (rojo de 4 y B1, verde de 1); introducción con botones fijos abajo; escritorio con pestaña activa en azul suave | Revisión | ✅ |
 | 35 | Escritorio con el lenguaje del móvil: panel de cristal flotante sobre el mapa, pestañas en cápsula, buscador en pastilla | Revisión | ✅ |
 | 36 | Avisos reales del servicio (`api/cms/news`): página de avisos, banda en la ficha de la línea y en sus paradas mientras están vigentes, fila en el estado de la red | Análisis F1 | ✅ |
+| 37 | Carga más rápida: precompresión brotli/gzip al publicar (`scripts/precompress.mjs`), precarga de líneas y paradas, mapa diferido | Análisis A4 | ✅ |
 
 Más adelante:
 
