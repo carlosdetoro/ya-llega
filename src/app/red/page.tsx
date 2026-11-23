@@ -238,7 +238,7 @@ export default function NetworkPage() {
       <NoticesRow />
 
       <div className="grid grid-cols-2 gap-2">
-        <Tile value={String(live.length)} label="autobuses en directo" />
+        <Tile value={String(live.length)} label={live.length === 1 ? "autobús en directo" : "autobuses en directo"} />
         <Tile value={`${linesWithBuses} de ${network.lines.length}`} label="líneas con autobuses" />
         <Tile value={delay ?? "—"} label="retraso típico frente al horario" />
         <Tile value={String(stale + offRoute)} label="sin actualizar o fuera de recorrido" tone={stale + offRoute > 0 ? "warn" : undefined} />

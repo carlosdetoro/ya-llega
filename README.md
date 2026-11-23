@@ -216,6 +216,7 @@ Del [informe de usabilidad](USABILITY.md) (los arreglos rápidos, U1, U3, U4, U7
 | 35 | Escritorio con el lenguaje del móvil: panel de cristal flotante sobre el mapa, pestañas en cápsula, buscador en pastilla | Revisión | ✅ |
 | 36 | Avisos reales del servicio (`api/cms/news`): página de avisos, banda en la ficha de la línea y en sus paradas mientras están vigentes, fila en el estado de la red | Análisis F1 | ✅ |
 | 37 | Carga más rápida: precompresión brotli/gzip al publicar (`scripts/precompress.mjs`), precarga de líneas y paradas, mapa diferido | Análisis A4 | ✅ |
+| 38 | En el autobús: paradas siguientes con hora aproximada y «Avísame al llegar» (banda de viaje, vibración, sonido, notificación, pantalla encendida) | Análisis F2 y F3 | ✅ |
 
 Más adelante:
 

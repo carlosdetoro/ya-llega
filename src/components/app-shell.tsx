@@ -20,6 +20,7 @@ import {
 } from "./ui-store";
 import { useDetail } from "@/lib/routes";
 import { VehiclePanel } from "./vehicle-panel";
+import { TripBanner } from "./trip";
 
 const MapView = dynamic(() => import("./map-view").then((m) => m.MapView), {
   ssr: false,
@@ -131,7 +132,7 @@ function LiveStatus() {
     <div className="flex items-center gap-2">
       <StatusPill state={vehiclesState} tick={tick} />
       {vehiclesState === "live" && (
-        <span className="tnum text-[12px] text-ink-3">{count} autobuses</span>
+        <span className="tnum text-[12px] text-ink-3">{count} {count === 1 ? "autobús" : "autobuses"}</span>
       )}
     </div>
   );
@@ -172,7 +173,7 @@ function LiveChip() {
   if (mode === "demo") return null;
   const count = vehicles.filter((v) => v.state === "live").length;
   const copy = {
-    live: `En directo, ${count} autobuses`,
+    live: `En directo, ${count} ${count === 1 ? "autobús" : "autobuses"}`,
     stale: "Posiciones sin actualizar",
     unavailable: "Posiciones no disponibles",
     scheduled: "Según horario",
@@ -526,6 +527,13 @@ function Shell({ children }: { children: ReactNode }) {
             style={{ paddingTop: "var(--top-inset)" }}
           >
             <TopBar />
+            {/* A trip in progress ("Avísame al llegar") stays in sight on every screen. */}
+            <div className="mt-2">
+              <TripBanner />
+            </div>
+          </div>
+          <div className="pointer-events-none absolute left-[calc(var(--sidebar)+40px)] top-4 z-10 hidden w-[380px] md:block">
+            <TripBanner />
           </div>
           {/* Selected bus: floating card on desktop */}
           {selectedVehicleId && (

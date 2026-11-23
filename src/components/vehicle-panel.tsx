@@ -1,7 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
+import type { BusVehicle } from "@/lib/domain";
 import { ago, formatClock, minutesUntil } from "@/lib/time";
+import { endTrip, startTrip, useTrip, useUpcoming } from "./trip";
 import { useTransit } from "./transit-context";
 import { DemoTag, LineBadge, StatusPill } from "./ui";
 import { stopHref, lineHref } from "@/lib/routes";
@@ -26,6 +29,75 @@ function NextStopEta({ iso, now, rough }: { iso: string; now: number; rough: boo
       </span>
       <span className="tnum mt-1 block text-[12px] text-ink-3">{formatClock(iso)}</span>
     </span>
+  );
+}
+
+function BellIcon({ on }: { on: boolean }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
+      <path
+        d="M6 16V11a6 6 0 1112 0v5l1.5 2h-15zM10 20.5a2 2 0 004 0"
+        fill={on ? "currentColor" : "none"}
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/**
+ * The stops still ahead of this bus with an estimated time, and a bell on each: "tell me when we
+ * get there". Times past the next stop are estimates (average city speed plus the measured bias),
+ * hence "hacia".
+ */
+function UpcomingStops({ v }: { v: BusVehicle }) {
+  const upcoming = useUpcoming(v).slice(1); // the next stop has its own card above
+  const trip = useTrip();
+  const [all, setAll] = useState(false);
+  if (upcoming.length === 0) return null;
+  const shown = all ? upcoming : upcoming.slice(0, 4);
+  const mine = trip && trip.vehicleId === v.id ? trip.stopId : null;
+  return (
+    <div className="mt-3">
+      <p className="px-1 text-[12px] text-ink-3">
+        Siguientes paradas · toca <span aria-hidden>la campana</span> para que te avise al llegar
+      </p>
+      <ul className="list-card mt-1.5">
+        {shown.map((u) => {
+          const on = mine === u.stop.id;
+          return (
+            <li key={u.stop.id} className="flex items-center gap-2 pl-3.5">
+              <Link href={stopHref(u.stop.id)} className="min-w-0 flex-1 py-2.5">
+                <span className="block truncate text-[15px]">{u.stop.name}</span>
+                {on && <span className="block text-[12px] font-medium text-accent">Te aviso antes de llegar</span>}
+              </Link>
+              <span className="tnum shrink-0 text-[13px] text-ink-2" aria-label={`hacia las ${formatClock(new Date(u.at).toISOString())}`}>
+                hacia {formatClock(new Date(u.at).toISOString())}
+              </span>
+              <button
+                type="button"
+                aria-pressed={on}
+                aria-label={on ? `Quitar el aviso de ${u.stop.name}` : `Avísame al llegar a ${u.stop.name}`}
+                onClick={() => (on ? endTrip() : startTrip(v, u.stop.id))}
+                className={`grid h-11 w-11 shrink-0 place-items-center rounded-full ${on ? "text-accent" : "text-ink-3 hover:text-ink"}`}
+              >
+                <BellIcon on={on} />
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {upcoming.length > 4 && (
+        <button
+          type="button"
+          onClick={() => setAll(!all)}
+          className="mt-1 inline-flex min-h-[44px] items-center px-1 text-[14px] font-medium text-accent"
+        >
+          {all ? "Ver menos" : `Ver las ${upcoming.length} paradas hasta el final`}
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -81,6 +153,8 @@ export function VehiclePanel() {
       ) : (
         <p className="mt-4 text-[14px] text-ink-2">Detenido en una parada o sin dato de la siguiente.</p>
       )}
+
+      {!v.offRoute && <UpcomingStops v={v} />}
 
       <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[14px]">
         <dt className="text-ink-3">Puntualidad</dt>
