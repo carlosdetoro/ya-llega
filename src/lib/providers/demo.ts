@@ -54,4 +54,8 @@ export const demoProvider: TransitProvider = {
   async notices() {
     return [];
   },
+
+  async rechargePoints() {
+    return [];
+  },
 };

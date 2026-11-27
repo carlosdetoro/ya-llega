@@ -5,7 +5,8 @@ import { sheet } from "@/components/sheet-store";
 import { ShareButton } from "@/components/share-button";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { rememberStop } from "@/components/recents-store";
 import { ArrivalsBoard } from "@/components/arrivals";
 import { useTransit } from "@/components/transit-context";
 import { BackLink, Empty, ErrorNote, FavouriteButton, LineBadge, Skeleton } from "@/components/ui";
@@ -20,6 +21,10 @@ function StopPage() {
   const { network, networkError, stopById, lineById, favourites, toggleFavouriteStop } = useTransit();
   const [tab, setTab] = useState<Tab>("next");
   const editing = useEditingFavourite();
+  const known = stopById.has(id);
+  useEffect(() => {
+    if (known) rememberStop(id);
+  }, [id, known]);
   if (networkError && !network) return <ErrorNote>{networkError}</ErrorNote>;
   if (!network) return <Skeleton rows={6} />;
   const stop = stopById.get(id);
@@ -120,7 +125,7 @@ function StopPage() {
 
       <div className="mt-3" role="tabpanel">
         {tab === "next" ? (
-          <ArrivalsBoard stopId={stop.id} legend />
+          <ArrivalsBoard stopId={stop.id} legend alerts />
         ) : (
           <ul className="list-card">
             {lines.map((l) => (

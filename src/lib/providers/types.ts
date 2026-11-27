@@ -1,5 +1,6 @@
 import type { DataMode, LineTimetable, Network, StopArrivals, VehicleSnapshot } from "../domain";
 import type { ServiceNotice } from "../notices";
+import type { RechargePoint } from "../recharge";
 
 /**
  * Anything that can feed the app. The live municipal API is one implementation, the recorded
@@ -14,6 +15,8 @@ export interface TransitProvider {
   timetable(network: Network, lineId: string, date?: string): Promise<LineTimetable>;
   /** Service notices published by the operator (empty when the source has none). */
   notices(network: Network): Promise<ServiceNotice[]>;
+  /** Shops where the bus card can be topped up (empty when the source has none). */
+  rechargePoints(): Promise<RechargePoint[]>;
 }
 
 export class UpstreamError extends Error {

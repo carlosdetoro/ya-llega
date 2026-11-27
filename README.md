@@ -217,6 +217,11 @@ Del [informe de usabilidad](USABILITY.md) (los arreglos rápidos, U1, U3, U4, U7
 | 36 | Avisos reales del servicio (`api/cms/news`): página de avisos, banda en la ficha de la línea y en sus paradas mientras están vigentes, fila en el estado de la red | Análisis F1 | ✅ |
 | 37 | Carga más rápida: precompresión brotli/gzip al publicar (`scripts/precompress.mjs`), precarga de líneas y paradas, mapa diferido | Análisis A4 | ✅ |
 | 38 | En el autobús: paradas siguientes con hora aproximada y «Avísame al llegar» (banda de viaje, vibración, sonido, notificación, pantalla encendida) | Análisis F2 y F3 | ✅ |
+| 39 | «Avísame cuando falten 3 / 5 / 10 min» desde la ficha de la parada | Análisis F4 | ✅ |
+| 40 | Pagar y recargar (`/pagar/`): formas de pago y puntos de recarga de `api/tscs/recharge-points` | Análisis F5 y F9 | ✅ |
+| 41 | Paradas vistas hace poco en el buscador | Análisis F6 | ✅ |
+| 42 | Llevar las favoritas a otro móvil con un enlace | Análisis F7 | ✅ |
+| 43 | Llegadas anunciadas al lector de pantalla | Análisis F8 | ✅ |
 
 Más adelante:
 

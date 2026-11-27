@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import type { BusVehicle } from "@/lib/domain";
 import { biasFor, loadAccuracy, type Accuracy } from "@/lib/accuracy";
 import { officialAt, tripPhase, upcomingStops, type TripPhase, type UpcomingStop } from "@/lib/trip";
+import { alertNow, primeAlerts } from "./alerts";
 import { useArrivals } from "./arrivals";
 import { useTransit } from "./transit-context";
 
@@ -66,13 +67,7 @@ export function useTrip(): Trip | null {
 
 export function startTrip(v: BusVehicle, stopId: string) {
   set({ vehicleId: v.id, lineId: v.lineId, stopId, startedAt: Date.now(), warned: false });
-  // Asked here, right after the tap: a notification helps if the phone is in a pocket.
-  try {
-    if (typeof Notification !== "undefined" && Notification.permission === "default") void Notification.requestPermission();
-  } catch {
-    /* ignore */
-  }
-  primeSound();
+  primeAlerts();
 }
 
 export function endTrip() {
@@ -98,57 +93,12 @@ export function useUpcoming(v: BusVehicle | undefined): UpcomingStop[] {
   );
 }
 
-// ---------- Alerts: sound, vibration, notification ----------
-
-let audio: AudioContext | null = null;
-/** Create the audio context inside a tap, so the alert can sound later. */
-function primeSound() {
-  try {
-    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (Ctx && !audio) audio = new Ctx();
-    void audio?.resume();
-  } catch {
-    audio = null;
-  }
-}
-
-function chime() {
-  if (!audio) return;
-  const t = audio.currentTime;
-  // Two soft rising tones: noticeable without being an alarm.
-  [660, 880].forEach((f, i) => {
-    const o = audio!.createOscillator();
-    const g = audio!.createGain();
-    o.frequency.value = f;
-    g.gain.setValueAtTime(0, t + i * 0.28);
-    g.gain.linearRampToValueAtTime(0.25, t + i * 0.28 + 0.03);
-    g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.28 + 0.45);
-    o.connect(g).connect(audio!.destination);
-    o.start(t + i * 0.28);
-    o.stop(t + i * 0.28 + 0.5);
-  });
-}
-
 function alertStopNext(stopName: string) {
-  try {
-    navigator.vibrate?.([250, 120, 250, 120, 400]);
-  } catch {
-    /* ignore */
-  }
-  chime();
-  try {
-    if (typeof Notification !== "undefined" && Notification.permission === "granted" && document.hidden) {
-      void navigator.serviceWorker?.ready.then((r) =>
-        r.showNotification("Tu parada es la siguiente", { body: `Prepárate para bajar en ${stopName}.`, tag: "trip" }),
-      );
-    }
-  } catch {
-    /* ignore */
-  }
+  alertNow("Tu parada es la siguiente", `Prepárate para bajar en ${stopName}.`, "trip");
 }
 
 /** Keeps the screen on while a trip is going (where the browser allows it). */
-function useWakeLock(on: boolean) {
+export function useWakeLock(on: boolean) {
   useEffect(() => {
     if (!on || !("wakeLock" in navigator)) return;
     let lock: WakeLockSentinel | null = null;

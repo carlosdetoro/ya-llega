@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PayLink } from "@/components/pay-link";
 import { useTransit } from "@/components/transit-context";
 import { ErrorNote, LineBadge, Skeleton } from "@/components/ui";
 import type { BusLine } from "@/lib/domain";
@@ -67,6 +68,7 @@ export default function LinesPage() {
           </ul>
         </>
       )}
+      <PayLink className="mt-6" />
     </div>
   );
 }

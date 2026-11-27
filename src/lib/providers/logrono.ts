@@ -2,6 +2,7 @@ import type { Network } from "../domain";
 import { normaliseArrivals, normaliseNetwork, normaliseTimetable, normaliseVehicles } from "./normalize";
 import { type TransitProvider, UpstreamError } from "./types";
 import { normaliseNotices } from "../notices";
+import { normaliseRecharge } from "../recharge";
 
 const BASE_URL = process.env.NEXT_PUBLIC_LOGRONO_API_BASE ?? "https://transporteurbano.logrono.es/api/";
 
@@ -66,5 +67,10 @@ export const logronoProvider: TransitProvider = {
     // The same "Noticias y avisos" the official site shows (its CMS, open to other sites).
     const payload = await get("cms/news", { page: "1", pageSize: "20" });
     return normaliseNotices(payload, network.lines.map((l) => l.code));
+  },
+
+  async rechargePoints() {
+    // The list the official site shows under "Puntos de recarga" (public, no login).
+    return normaliseRecharge(await get("tscs/recharge-points"));
   },
 };

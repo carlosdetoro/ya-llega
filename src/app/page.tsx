@@ -14,6 +14,8 @@ import { useTransit } from "@/components/transit-context";
 import { ErrorNote, LineBadge, SectionTitle, Skeleton } from "@/components/ui";
 import { setQuery, useQuery, useSearching } from "@/components/ui-store";
 import { Onboarding } from "@/components/onboarding";
+import { PayLink } from "@/components/pay-link";
+import { clearRecents, useRecentStops } from "@/components/recents-store";
 import { InstallHint } from "@/components/install-hint";
 import { useSettings } from "@/components/settings-store";
 import { stopHref, lineHref } from "@/lib/routes";
@@ -270,7 +272,13 @@ function LineLegend() {
 function SearchStart() {
   const { network, stopById, favourites, lineById } = useTransit();
   const router = useRouter();
+  const recentIds = useRecentStops();
   if (!network) return null;
+  // Favourites already have their own list; recents are the ones you did not save.
+  const recents = recentIds
+    .filter((id) => !favourites.stops.includes(id))
+    .map((id) => stopById.get(id))
+    .filter((s) => s !== undefined);
   const favs = favourites.stops
     .map((id) => stopById.get(id))
     .filter((s) => s !== undefined);
@@ -305,6 +313,42 @@ function SearchStart() {
           </ul>
         </>
       )}
+      {recents.length > 0 && (
+        <>
+          <SectionTitle
+            aside={
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={clearRecents}
+                className="-my-3 min-h-[44px] px-1 text-[13px] font-medium text-ink-3"
+              >
+                Borrar
+              </button>
+            }
+          >
+            Vistas hace poco
+          </SectionTitle>
+          <ul className="list-card">
+            {recents.map((s) => (
+              <li key={s.id}>
+                <Link
+                  href={stopHref(s.id)}
+                  onMouseDown={(e) => e.preventDefault()}
+                  className="flex min-h-[48px] items-center gap-3 px-4 text-[15px]"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden className="shrink-0 text-ink-3">
+                    <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+                    <path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                  </svg>
+                  <span className="min-w-0 flex-1 truncate">{s.name}</span>
+                  <span className="tnum text-[13px] text-ink-3">{s.id}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       <SectionTitle>Líneas</SectionTitle>
       <div className="flex flex-wrap gap-2 px-1">
         {lines.map((l) => (
@@ -320,6 +364,7 @@ function SearchStart() {
           </button>
         ))}
       </div>
+      <PayLink className="mt-6" keepFocus />
     </div>
   );
 }

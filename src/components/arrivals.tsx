@@ -11,6 +11,7 @@ import type {
   StopArrivals,
 } from "@/lib/domain";
 import { useEffect, useState } from "react";
+import { endWait, sameRow, startWait, useWait } from "./wait-store";
 import { request } from "@/lib/client-data";
 import { firstBusAtStop, lastBusAtStop, localMinutes } from "@/lib/last-bus";
 import { displayClock, nowMinutesLocal, serviceDate } from "@/lib/time";
@@ -422,12 +423,135 @@ function useHeadlineRate(on: boolean): number | null {
 /** How long before the last bus the warning appears. */
 const LAST_WARN_MIN = Number(process.env.NEXT_PUBLIC_LAST_WARN_MIN) || 90;
 
+function BellMark() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 24 24" aria-label="Con aviso" role="img" className="mr-1 inline -translate-y-px text-accent">
+      <path d="M6 16V11a6 6 0 1112 0v5l1.5 2h-15zM10 20.5a2 2 0 004 0" fill="currentColor" />
+    </svg>
+  );
+}
+
+/** On the stop page a row opens (tap anywhere on it) to set a wait alert; elsewhere it is static. */
+function RowBody({
+  expandable,
+  expanded,
+  onToggle,
+  children,
+}: {
+  expandable: boolean;
+  expanded: boolean;
+  onToggle: () => void;
+  children: React.ReactNode;
+}) {
+  if (!expandable) return <>{children}</>;
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-expanded={expanded}
+      className="-my-2.5 flex min-h-[56px] min-w-0 flex-1 items-center gap-3 py-2.5 text-left"
+    >
+      {children}
+    </button>
+  );
+}
+
+/**
+ * For screen readers: the next bus, announced when it changes. Exact minutes once it is 5 or less,
+ * rounded to five before that, so VoiceOver speaks every few minutes rather than every minute.
+ */
+function SpokenNext({ arrivals }: { arrivals: StopArrival[] }) {
+  const { lineById, now } = useTransit();
+  const next = arrivals
+    .filter((a) => !a.cancelled && Date.parse(a.expectedAt) >= now - 30_000)
+    .sort((a, b) => Date.parse(a.expectedAt) - Date.parse(b.expectedAt))[0];
+  let text = "";
+  if (next) {
+    const m = minutesUntil(next.expectedAt, now);
+    const when =
+      m === 0 ? "está llegando" : m <= 5 ? `llega en ${m} ${m === 1 ? "minuto" : "minutos"}` : `llega en unos ${Math.round(m / 5) * 5} minutos`;
+    const code = lineById.get(next.lineId)?.code ?? next.lineId;
+    text = `Próximo autobús: línea ${code}${next.headsign ? `, hacia ${next.headsign}` : ""}, ${when}${next.kind === "live" ? "" : ", según horario"}.`;
+  }
+  return (
+    <p className="sr-only" aria-live="polite" aria-atomic="true">
+      {text}
+    </p>
+  );
+}
+
+const WAIT_OPTIONS = [3, 5, 10];
+
+/** "Avísame cuando falten 3 / 5 / 10 min": follows the first bus that is still further away than that. */
+function WaitPicker({ stopId, g, now }: { stopId: string; g: Group; now: number }) {
+  const wait = useWait();
+  if (sameRow(wait, stopId, g.lineId, g.direction) && wait) {
+    return (
+      <div className="flex items-center justify-between gap-3 px-3.5 pb-3 text-[14px]">
+        <span className="text-ink-2">
+          Te aviso cuando falten <b className="whitespace-nowrap font-semibold text-ink">{wait.minutes} min</b>.
+        </span>
+        <button
+          type="button"
+          onClick={endWait}
+          aria-label="Quitar el aviso"
+          className="min-h-[44px] shrink-0 whitespace-nowrap rounded-full px-2 font-semibold text-accent"
+        >
+          Quitar
+        </button>
+      </div>
+    );
+  }
+  const options = WAIT_OPTIONS.map((m) => ({
+    m,
+    bus: g.items.find((a) => !a.cancelled && Date.parse(a.expectedAt) - now > m * 60_000 + 30_000),
+  }));
+  const any = options.some((o) => o.bus);
+  return (
+    <div className="px-3.5 pb-3">
+      <p className="text-[13px] text-ink-2">
+        {any ? "Avísame cuando falten" : "Llega enseguida: no da tiempo a avisarte."}
+      </p>
+      {any && (
+        <div className="mt-1.5 flex gap-2">
+          {options.map(({ m, bus }) => (
+            <button
+              key={m}
+              type="button"
+              disabled={!bus}
+              onClick={() =>
+                bus &&
+                startWait({
+                  stopId,
+                  lineId: g.lineId,
+                  direction: g.direction,
+                  headsign: g.headsign,
+                  minutes: m,
+                  expectedAt: Date.parse(bus.expectedAt),
+                  scheduled: bus.kind !== "live",
+                })
+              }
+              className="tnum min-h-[44px] flex-1 rounded-full bg-accent-soft text-[15px] font-semibold text-accent disabled:opacity-40"
+            >
+              {m} min
+            </button>
+          ))}
+        </div>
+      )}
+      {any && options.some((o) => o.bus && o.bus !== g.items[0]) && (
+        <p className="mt-1.5 text-[12px] text-ink-3">Si el primero llega antes, te aviso del siguiente.</p>
+      )}
+    </div>
+  );
+}
+
 export function ArrivalsBoard({
   stopId,
   limit,
   only,
   legend = false,
   alternatives = true,
+  alerts = false,
 }: {
   stopId: string;
   limit?: number;
@@ -436,6 +560,8 @@ export function ArrivalsBoard({
   legend?: boolean;
   /** Taxis and Google Maps when no bus is coming; once per screen. */
   alternatives?: boolean;
+  /** Rows open to "avísame cuando falten X min" (the stop page). */
+  alerts?: boolean;
 }) {
   // A favourite can keep just some lines and directions ("lineId|direction").
   const keep = (lineId: string, direction: DirectionId | null) =>
@@ -446,6 +572,8 @@ export function ArrivalsBoard({
   const { lineById, stopById, now } = useTransit();
   const res = useArrivals(stopId);
   const rate = useHeadlineRate(legend);
+  const wait = useWait();
+  const [open, setOpen] = useState<string | null>(null);
   const geo = useLocation();
   const stop = stopById.get(stopId);
   const tables = useStopTimetables(stop);
@@ -617,6 +745,7 @@ export function ArrivalsBoard({
 
   return (
     <div>
+      {legend && <SpokenNext arrivals={upcoming} />}
       <WalkStrip walk={walk} metres={metres} status={geo.status} />
       <ul className="list-card">
         {groups.map((g) => {
@@ -659,12 +788,11 @@ export function ArrivalsBoard({
           }
           const advice =
             advise !== null ? catchFor(g.items, advise, now) : null;
+          const waiting = sameRow(wait, stopId, g.lineId, g.direction);
           if (advice) parts.push(advice);
           return (
-            <li
-              key={g.key}
-              className="flex min-h-[56px] items-center gap-3 px-3.5 py-2.5"
-            >
+            <li key={g.key}>
+            <div className="flex min-h-[56px] items-center gap-3 px-3.5 py-2.5">
               {line ? (
                 <Link
                   href={lineHref(line.id)}
@@ -676,22 +804,31 @@ export function ArrivalsBoard({
               ) : (
                 <span className="badge bg-rule text-ink">{g.lineId}</span>
               )}
-              <span className="min-w-0 flex-1">
-                <span className="line-clamp-2 block text-[16px] font-medium leading-tight">
-                  {g.headsign ? g.headsign : "Sentido desconocido"}
-                </span>
-                <Subline parts={parts} />
-              </span>
-              <span className="flex shrink-0 items-baseline gap-3.5">
-                {g.items.slice(0, 2).map((a, i) => (
-                  <span
-                    key={`${a.expectedAt}-${i}`}
-                    className={i === 1 ? "min-w-[26px] text-right" : ""}
-                  >
-                    <Minutes a={a} now={now} lead={i === 0} />
+              <RowBody
+                expandable={alerts}
+                expanded={open === g.key}
+                onToggle={() => setOpen(open === g.key ? null : g.key)}
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="line-clamp-2 block text-[16px] font-medium leading-tight">
+                    {waiting && <BellMark />}
+                    {g.headsign ? g.headsign : "Sentido desconocido"}
                   </span>
-                ))}
-              </span>
+                  <Subline parts={parts} />
+                </span>
+                <span className="flex shrink-0 items-baseline gap-3.5">
+                  {g.items.slice(0, 2).map((a, i) => (
+                    <span
+                      key={`${a.expectedAt}-${i}`}
+                      className={i === 1 ? "min-w-[26px] text-right" : ""}
+                    >
+                      <Minutes a={a} now={now} lead={i === 0} />
+                    </span>
+                  ))}
+                </span>
+              </RowBody>
+            </div>
+            {alerts && open === g.key && <WaitPicker stopId={stopId} g={g} now={now} />}
             </li>
           );
         })}

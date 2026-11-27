@@ -95,6 +95,11 @@ export async function request(key: string): Promise<Envelope<unknown>> {
     const { value, stale } = await cached("notices", 15 * 60_000, 6 * 3600_000, () => p.notices(net));
     return envelope(value, stale);
   }
+  if (key === "recharge") {
+    // A list of shops: a day fresh, a week usable if the service fails.
+    const { value, stale } = await cached("recharge", 24 * HOUR, 7 * 24 * HOUR, () => p.rechargePoints());
+    return envelope(value, stale);
+  }
   const [kind, id, date] = key.split(":");
   if (kind === "arrivals" && id) {
     const { value: net } = await network();

@@ -21,6 +21,7 @@ import {
 import { useDetail } from "@/lib/routes";
 import { VehiclePanel } from "./vehicle-panel";
 import { TripBanner } from "./trip";
+import { WaitBanner } from "./wait-alert";
 
 const MapView = dynamic(() => import("./map-view").then((m) => m.MapView), {
   ssr: false,
@@ -527,13 +528,15 @@ function Shell({ children }: { children: ReactNode }) {
             style={{ paddingTop: "var(--top-inset)" }}
           >
             <TopBar />
-            {/* A trip in progress ("Avísame al llegar") stays in sight on every screen. */}
-            <div className="mt-2">
+            {/* A trip in progress or a bus you are waiting for stays in sight on every screen. */}
+            <div className="mt-2 flex flex-col gap-2">
               <TripBanner />
+              <WaitBanner />
             </div>
           </div>
-          <div className="pointer-events-none absolute left-[calc(var(--sidebar)+40px)] top-4 z-10 hidden w-[380px] md:block">
+          <div className="pointer-events-none absolute left-[calc(var(--sidebar)+40px)] top-4 z-10 hidden w-[380px] flex-col gap-2 md:flex">
             <TripBanner />
+            <WaitBanner />
           </div>
           {/* Selected bus: floating card on desktop */}
           {selectedVehicleId && (

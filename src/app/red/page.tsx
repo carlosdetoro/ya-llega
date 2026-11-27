@@ -1,5 +1,7 @@
 "use client";
 
+import { PayLink } from "@/components/pay-link";
+
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useTransit, type PlacedVehicle } from "@/components/transit-context";
@@ -236,6 +238,7 @@ export default function NetworkPage() {
       <p className={`mb-4 px-1 text-[14px] ${vehiclesState === "live" ? "text-ink-2" : "font-medium text-amber"}`}>{dataCopy}</p>
 
       <NoticesRow />
+      <PayLink className="mb-3" />
 
       <div className="grid grid-cols-2 gap-2">
         <Tile value={String(live.length)} label={live.length === 1 ? "autobús en directo" : "autobuses en directo"} />

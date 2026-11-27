@@ -8,6 +8,7 @@ import { useTransit } from "@/components/transit-context";
 import { ErrorNote, LineBadge, Skeleton } from "@/components/ui";
 import { lineHref, stopHref } from "@/lib/routes";
 import { FavouriteEditor } from "@/components/favourite-editor";
+import { FavouritesImport, FavouritesShare } from "@/components/favourites-transfer";
 import { editFavourite, useEditingFavourite } from "@/components/ui-store";
 
 function StarButton({ on, label, onClick }: { on: boolean; label: string; onClick: () => void }) {
@@ -47,6 +48,7 @@ export default function FavouritesPage() {
   return (
     <div className="pb-2">
       <h1 className="brand-title mb-4 px-1 text-[28px] leading-none">Favoritas</h1>
+      <FavouritesImport />
 
       {stops.length === 0 && lines.length === 0 && (
         <div className="list-card px-5 py-6 text-center">
@@ -125,6 +127,7 @@ export default function FavouritesPage() {
           </ul>
         </section>
       )}
+      <FavouritesShare />
     </div>
   );
 }

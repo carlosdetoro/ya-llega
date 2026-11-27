@@ -56,6 +56,8 @@ interface TransitValue {
   toggleFavouriteLine: (id: string) => void;
   setFavouriteLabel: (stopId: string, label: FavouriteLabel) => void;
   setStartStop: (stopId: string | null) => void;
+  /** Replaces all favourites at once (bringing them from another phone). */
+  replaceFavourites: (next: Favourites) => void;
   /** Favourites have been read from the device (they start empty until then). */
   favouritesReady: boolean;
 }
@@ -204,6 +206,7 @@ export function TransitProvider({ children }: { children: ReactNode }) {
       saveFavourites({ ...favourites, labels });
     },
     toggleFavouriteLine: (id) => saveFavourites({ ...favourites, lines: toggleIn(favourites.lines, id) }),
+    replaceFavourites: saveFavourites,
   };
 
   return <TransitContext.Provider value={value}>{children}</TransitContext.Provider>;
