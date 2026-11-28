@@ -1,4 +1,4 @@
-# Logroño Bus · Caso de estudio
+# Ya llega · Caso de estudio
 
 Documento interno y vivo. Recoge qué es la app, por qué existe, cómo se ha hecho, cada decisión con su motivo y las pruebas que la respaldan. Es la base para el caso de estudio del portfolio.
 
@@ -32,7 +32,7 @@ Se lee también dentro de la app, en `/caso/` (fuera de buscadores).
 
 ## 1. Resumen
 
-Logroño Bus es una app web móvil, instalable y sin servidor, para saber dónde están los autobuses urbanos de Logroño y cuándo llegan a cada parada. Su rasgo distintivo es la honestidad con los datos: separa con claridad lo que se ve en directo de lo que viene del horario, descarta datos falsos que envía el servicio municipal, completa lo que este omite y corrige los tiempos con lo que se ha medido sobre el terreno.
+Ya llega (antes «Logroño Bus») es una app web móvil, instalable y sin servidor, para saber dónde están los autobuses urbanos de Logroño y cuándo llegan a cada parada. Su rasgo distintivo es la honestidad con los datos: separa con claridad lo que se ve en directo de lo que viene del horario, descarta datos falsos que envía el servicio municipal, completa lo que este omite y corrige los tiempos con lo que se ha medido sobre el terreno.
 
 Proyecto personal de Carlos de Toro (diseño de producto, marca, UX, investigación con datos y desarrollo), noviembre de 2026.
 
@@ -160,7 +160,7 @@ La API JSON que usa la web oficial `transporteurbano.logrono.es/api/` (del Ayunt
 - **Proceso:** tres rutas de marca; se eligió la 2, «Trazo».
 - **Idea:** la virgulilla de la ñ de Logroño es ya una línea con curvas; se convierte en un recorrido con una parada al final.
 - **Color:** azul ruta `#2E47E8` (marca, acciones) y lima `#C7F34A` (lo que está en directo). La lima tiñe el chip de minutos en directo: el color de marca tiene una función.
-- **Logotipo:** «logroño» en minúscula con la virgulilla-recorrido; icono azul con el trazo blanco y la parada lima.
+- **Logotipo:** «ya llega» en minúscula (hasta el 28 nov, «logroño» con la virgulilla-recorrido); icono azul con el trazo blanco y la parada lima.
 - **Aplicación a la interfaz:** chip lima de minutos, cargador con el trazo, azul ruta en acciones.
 - **Sobre la app:** habla de la app, de mí («soy de Logroño, aunque vivo en Londres») y de dónde salen los datos; no explica la marca.
 
@@ -263,7 +263,6 @@ Evaluación del 12 nov 2026 (informe completo en `USABILITY.md`):
 - Probar el cristal al sol en exterior.
 - Repasar las mediciones programadas cuando terminen (8 tandas) y ajustar la corrección.
 - Pedir permiso al Ayuntamiento antes de difundirla.
-- Resolver el nombre: la app oficial del Ayuntamiento (1 sep 2026) también se llama «Logroño Bus».
 
 ## 17. Registro de decisiones
 
@@ -271,6 +270,7 @@ Formato: fecha · decisión · motivo (y alternativas si las hubo). Lo más reci
 
 | Fecha | Decisión | Motivo / alternativas |
 | --- | --- | --- |
+| 28 nov 2026 | Nuevo nombre: «Ya llega» (subtítulo «autobuses de Logroño, en directo»). Logotipo en minúscula en Geist; el icono y el símbolo siguen siendo la ñ-recorrido de Trazo | La app oficial del Ayuntamiento se llama «Logroño Bus» desde el 1 sep 2026. Comparadas cuatro opciones con logotipo e icono en pantalla de inicio: Ya llega con el icono de Trazo, Ya llega con icono lima propio, La Eñe y Logrobús. Elegida la primera: dice lo que responde la app, se entiende sin conocerla y conserva la marca. Descartada Logrobús por sonar casi igual que la oficial; La Eñe, por menos obvia para quien visita la ciudad |
 | 27 nov 2026 | Primera calibración de «paradas siguientes» con autobuses reales (25 min a las 18:00, 230 estimaciones comparadas con el paso real): a 6–10 min vista la mediana del error es 5 s y el 65 % cae dentro de ±2 min; a menos de 6 min, en torno al 55 %. No se cambia la velocidad media de 14 km/h | El «paso real» se detecta cuando el autobús ya anuncia la parada siguiente, con hasta un minuto de retraso, así que el error a corta distancia está inflado. Las estimaciones a más de 10 min no son fiables con una sola tanda corta (solo se resuelven las de autobuses que llegaron antes de acabar). Se mantiene el «hacia» delante de la hora y queda pendiente una tanda más larga |
 | 27 nov 2026 | «Avísame cuando falten 3 / 5 / 10 min»: en la ficha de la parada cada fila se abre al tocarla; banda en todas las pantallas («Llega en 8 min · te aviso a 5 min»), y al llegar el momento, banda lima «Sal ya: el 3 llega en 5 min» con vibración, sonido y notificación, una sola vez | Esperar sin mirar el móvil. La fila entera se abre (no un botón más) porque la fila ya estaba llena y la campana no cabía con 44 px. Si el primer autobús llega antes del margen elegido, se sigue al siguiente y se dice. El autobús se vuelve a encontrar en cada actualización (misma línea y sentido, la llegada más cercana a la última hora conocida): las estimaciones se mueven. Mismo límite que el viaje en iPhone: con la app abierta |
 | 27 nov 2026 | «Vistas hace poco»: últimas 5 paradas al tocar el buscador, sin repetir favoritas, con «Borrar» | Volver a la parada de ayer sin guardarla. Solo en el móvil (localStorage); cinco se reconocen de un vistazo |

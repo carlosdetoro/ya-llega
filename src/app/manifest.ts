@@ -7,8 +7,8 @@ const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Logroño Bus",
-    short_name: "Logroño Bus",
+    name: "Ya llega · autobuses de Logroño",
+    short_name: "Ya llega",
     description: "Autobuses urbanos de Logroño en tiempo real.",
     lang: "es",
     start_url: `${base}/`,

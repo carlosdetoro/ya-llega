@@ -2,7 +2,7 @@
 @import "maplibre-gl/dist/maplibre-gl.css";
 
 /*
- * Logroño Bus tokens · route A "Cristal", brand "Trazo".
+ * Ya llega tokens · route A "Cristal", brand "Trazo".
  * Everything floats over the map in a light glass material: search, sheet and
  * tab bar. Ink is charcoal; the brand accent is "Azul ruta" for selection and links, and lime
  * "Directo" marks what is live (always with dark text on it, never as text colour). Line colours come from the operator, untouched on fills.

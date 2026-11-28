@@ -1,5 +1,5 @@
 /**
- * Turns raw payloads of the Logroño Bus API (transporteurbano.logrono.es/api) into the domain
+ * Turns raw payloads of the city bus API (transporteurbano.logrono.es/api) into the domain
  * model. The API is undocumented, so every field is read defensively. Shared by the live and the
  * demo providers: the demo replays real recorded responses through the same code.
  */

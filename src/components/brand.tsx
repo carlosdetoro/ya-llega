@@ -26,32 +26,18 @@ export function AppIcon({ size = 32 }: { size?: number }) {
 }
 
 /**
- * "logroño" in Geist, lowercase, with the ñ's tilde replaced by the route. The real ñ stays in the
- * accessible name; the drawn letters are hidden from screen readers.
+ * "ya llega" in Geist, lowercase and tight. The route stays in the symbol and the icon (the ñ of
+ * Logroño drawn as a bus route); the name says what the app answers.
  */
 export function Wordmark({ size = 20, className = "" }: { size?: number; className?: string }) {
   return (
     <span
       className={`font-brand inline-flex items-baseline font-semibold leading-none ${className}`}
       style={{ fontSize: size, letterSpacing: "-0.055em" }}
-      aria-label="logroño"
+      aria-label="Ya llega"
       role="img"
     >
-      <span aria-hidden>logro</span>
-      <span aria-hidden className="relative inline-block">
-        n
-        <svg
-          viewBox="0 0 58 26"
-          aria-hidden
-          className="absolute"
-          // Spans the width of the n and sits just above its x-height.
-          style={{ left: "4%", width: "92%", height: "auto", top: "0.02em", overflow: "visible" }}
-        >
-          <path d="M5 18 C 11 6, 20 6, 27 13 S 44 21, 50 8" fill="none" stroke="currentColor" strokeWidth="9.5" strokeLinecap="round" />
-          <circle cx="50" cy="8" r="7" fill="var(--live)" stroke="var(--ink)" strokeWidth="2" />
-        </svg>
-      </span>
-      <span aria-hidden>o</span>
+      <span aria-hidden>ya llega</span>
     </span>
   );
 }

@@ -32,7 +32,7 @@ export function ShareButton({ stop }: { stop: BusStop }) {
     headline =
       next.kind === "live" ? (m <= 0 ? "está llegando" : `llega en ${m} min`) : `pasa a las ${clock.format(new Date(next.expectedAt))}`;
   }
-  const text = line && headline ? `El ${line.code} ${headline} a ${stop.name}` : `Parada ${stop.name} en logroño bus`;
+  const text = line && headline ? `El ${line.code} ${headline} a ${stop.name}` : `Parada ${stop.name} en Ya llega`;
 
   // Draw the card in advance; redrawn only when what it says changes.
   const key = line && headline ? `${line.code}|${line.colour.fill}|${headline}|${stop.name}` : "";
@@ -69,7 +69,7 @@ export function ShareButton({ stop }: { stop: BusStop }) {
       if (f && navigator.canShare?.({ files: [f] })) {
         p = navigator.share({ files: [f], text: `${text}\n${url}` });
       } else if (navigator.share) {
-        p = navigator.share({ title: "logroño bus", text, url });
+        p = navigator.share({ title: "Ya llega", text, url });
       }
     } catch {
       p = null;
@@ -79,7 +79,7 @@ export function ShareButton({ stop }: { stop: BusStop }) {
         // Closing the share sheet is not an error.
         if (e?.name === "AbortError") return;
         // Some browsers refuse the image: fall back to the text and link.
-        if (f && navigator.share) navigator.share({ title: "logroño bus", text, url }).catch(() => undefined);
+        if (f && navigator.share) navigator.share({ title: "Ya llega", text, url }).catch(() => undefined);
         else flash("No se pudo compartir");
       });
       return;

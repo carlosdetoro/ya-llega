@@ -11,11 +11,11 @@ import { TransitProvider } from "@/components/transit-context";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Logroño Bus", template: "%s · Logroño Bus" },
+  title: { default: "Ya llega · autobuses de Logroño", template: "%s · Ya llega" },
   description: "Autobuses urbanos de Logroño en tiempo real: mapa, líneas, paradas y próximas llegadas.",
-  applicationName: "Logroño Bus",
+  applicationName: "Ya llega",
   // Installed on the home screen it opens full screen, like a native app.
-  appleWebApp: { capable: true, title: "Logroño Bus", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Ya llega", statusBarStyle: "default" },
   formatDetection: { telephone: false },
 };
 

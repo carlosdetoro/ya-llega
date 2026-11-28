@@ -22,7 +22,7 @@ export function FavouritesShare() {
     const url = `${location.origin}${location.pathname}?importar=${packFavourites(favourites)}`;
     // Called synchronously in the tap: iOS refuses a share that comes after an await.
     if (navigator.share) {
-      navigator.share({ title: "Mis favoritas de Logroño Bus", url }).catch(() => undefined);
+      navigator.share({ title: "Mis favoritas de Ya llega", url }).catch(() => undefined);
       return;
     }
     void navigator.clipboard

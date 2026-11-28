@@ -1,4 +1,4 @@
-# Logroño Bus
+# Ya llega
 
 Autobuses urbanos de Logroño en tiempo real: mapa con la posición de cada autobús, recorridos reales de las 13 líneas, paradas con próximas llegadas y horarios del día. App no oficial.
 

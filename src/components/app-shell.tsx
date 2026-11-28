@@ -112,15 +112,10 @@ function HomeWordmark() {
     <Link
       href="/"
       className="flex min-h-[40px] items-center gap-2.5"
-      aria-label="Logroño Bus, inicio"
+      aria-label="Ya llega, inicio"
     >
       <AppIcon size={32} />
-      <span className="flex items-baseline gap-1.5">
-        <Wordmark size={21} />
-        <span className="font-brand text-[21px] font-medium tracking-[-0.04em] text-ink-3">
-          bus
-        </span>
-      </span>
+      <Wordmark size={21} />
     </Link>
   );
 }

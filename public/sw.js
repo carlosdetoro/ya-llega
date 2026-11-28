@@ -1,5 +1,5 @@
 /*
- * Logroño Bus service worker: the app opens without a connection.
+ * Ya llega service worker: the app opens without a connection.
  *
  * - Pages: network first, the last copy when offline (any /parada/?id=… uses the same page).
  * - Build files (/_next/static, hashed) and the map worker: cache first.

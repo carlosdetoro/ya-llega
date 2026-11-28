@@ -1,4 +1,4 @@
-# Logroño Bus · Sistema de diseño
+# Ya llega · Sistema de diseño
 
 ![Marca Trazo: icono, símbolo y logotipo](docs/design/brand.png)
 
@@ -173,6 +173,7 @@ Objetivos táctiles de 44 px o más. Márgenes seguros con `env(safe-area-inset-
 
 | Fecha | Cambio |
 | --- | --- |
+| 28 nov 2026 | Nombre «Ya llega»: el logotipo pasa a «ya llega» en Geist seminegra, minúscula, −0,055 em; desaparece el «bus» gris. Icono, símbolo y cargador sin cambios (ñ-recorrido). |
 | 27 nov 2026 | Banda de espera («Llega en 8 min · te aviso a 5 min») con el mismo material que la de viaje y apilada debajo (8 px); lima «Sal ya» al llegar el momento. Fila de llegada desplegable en la ficha de la parada: toda la fila es el botón (`aria-expanded`), abre tres cápsulas de 44 px en azul suave (3 / 5 / 10 min); campana pequeña en azul ruta delante del destino cuando hay aviso. «Vistas hace poco» con icono de reloj en gris y «Borrar» en gris. Fila de enlace «Pagar y recargar» (tarjeta de lista con flecha), reutilizada en tres pantallas. |
 | 23 nov 2026 | Banda de viaje bajo la barra superior (móvil) o junto al panel (escritorio): cristal fuerte mientras se viaja; lima con texto oscuro y titular Geist cuando tu parada es la siguiente (`role="alert"`); ámbar si se pierde la señal. Campana de 44 px en cada parada siguiente de la ficha del autobús, rellena en azul ruta cuando está activa. |
 | 18 nov 2026 | Escritorio: panel lateral en `glass-strong`, flotante (16 px de los bordes, radio 28 px) sobre el mapa a pantalla completa; pestañas en cápsula (`bg-ink/5`, activa en azul suave); buscador en pastilla con foco azul ruta; tarjeta del autobús desplazada a la derecha del panel; encuadre del mapa con margen izquierdo del ancho del panel. |

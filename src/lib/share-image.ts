@@ -101,7 +101,7 @@ export async function drawShareCard(card: ShareCard): Promise<Blob> {
   ctx.stroke();
   ctx.fillStyle = "#16191c";
   ctx.font = `600 40px ${brand}`;
-  ctx.fillText("logroño bus", sx + 86, sy);
+  ctx.fillText("ya llega", sx + 86, sy);
 
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("toBlob"))), "image/png"));
 }

@@ -1,4 +1,4 @@
-# Logroño Bus · Evaluación de usabilidad
+# Ya llega · Evaluación de usabilidad
 
 12 de noviembre de 2026 · versión móvil · enlazada a la [hoja de ruta del README](README.md#hoja-de-ruta).
 

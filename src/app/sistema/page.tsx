@@ -110,7 +110,7 @@ export default function DesignSystemPage() {
           </div>
           <h1 className="brand-title mt-6 text-[44px] leading-[1.02] md:text-[64px]">Sistema de diseño</h1>
           <p className="mt-3 max-w-[52ch] text-[16px] leading-relaxed text-[#fff]/85">
-            Marca, color, letra, cristal y componentes de Logroño Bus. Todo lo que ves aquí está hecho con el código de la
+            Marca, color, letra, cristal y componentes de Ya llega. Todo lo que ves aquí está hecho con el código de la
             app, así que siempre está al día, también en modo oscuro.
           </p>
           <nav aria-label="Secciones" className="mt-6 flex flex-wrap gap-2">
@@ -156,10 +156,7 @@ export default function DesignSystemPage() {
               <AppIcon size={32} />
             </div>
             <div className="flex flex-wrap items-center gap-8">
-              <span className="flex items-baseline gap-2">
-                <Wordmark size={48} />
-                <span className="font-brand text-[48px] font-medium leading-none tracking-[-0.04em] text-ink-3">bus</span>
-              </span>
+              <Wordmark size={48} />
               <TrazoMark size={64} />
               <TrazoLoader size={64} />
             </div>

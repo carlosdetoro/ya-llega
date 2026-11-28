@@ -37,9 +37,8 @@ export default function AboutPage() {
       <header className="flex items-center gap-4 pt-1">
         <AppIcon size={64} />
         <div>
-          <p className="flex items-baseline gap-1.5 text-ink">
+          <p className="text-ink">
             <Wordmark size={34} />
-            <span className="font-brand text-[34px] font-medium leading-none tracking-[-0.04em] text-ink-3">bus</span>
           </p>
           <h1 className="mt-1.5 text-[14px] text-ink-2">Los autobuses urbanos de Logroño, en directo</h1>
         </div>
