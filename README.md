@@ -1,5 +1,7 @@
 # Ya llega
 
+**English** · [Español](README.es.md)
+
 **Real-time city buses for Logroño, Spain.** A mobile web app that tells you where your bus is and when it will reach your stop, and is honest about how sure it is.
 
 **[Open the app](https://logrobus-627fc3.gitlab.io)** · works on any phone, installable from the browser · Spanish interface
@@ -61,6 +63,8 @@ npm run build                               # static site in out/
 ```
 
 ## Documentation (in Spanish)
+
+This README is also available [in Spanish](README.es.md).
 
 - [CASO.md](CASO.md): the full case study and a dated log of every product, design, data and technical decision.
 - [DESIGN.md](DESIGN.md): the design system spec.
