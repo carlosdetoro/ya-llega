@@ -40,9 +40,11 @@ Proyecto personal de Carlos de Toro (diseño de producto, marca, UX, investigaci
 
 ## 2. Contexto y problema
 
+**Cómo nació.** El proyecto empezó por mi madre. Coge el autobús en Logroño y la web oficial del Ayuntamiento la sacaba de quicio: lenta en el móvil, difícil de leer y poco fiable sobre cuándo llegaba de verdad el autobús. Quería hacerle una herramienta en la que pudiera confiar: información más fiable y mejor mostrada, que se abriera en un segundo en la parada y se usara con una mano.
+
 - Logroño tiene 13 líneas de autobús urbano (10 diurnas y 3 búhos nocturnos), unos 44 autobuses en circulación en hora punta.
-- La forma habitual de consultar llegadas era la web municipal: correcta en lo esencial, pero pensada para escritorio, lenta en el móvil y sin distinguir un autobús localizado de una hora de horario.
-- Motivación personal: soy de Logroño y vivo en Londres; cuando vuelvo uso el autobús y quería una herramienta que se abriera en un segundo en la parada, con una mano.
+- La forma habitual de consultar llegadas era la web municipal: pensada para escritorio, lenta en el móvil, poco fiable y sin distinguir un autobús localizado de una hora de horario.
+- Soy de Logroño y vivo en Londres: la hice a distancia, primero para mi madre, y la pruebo en estos autobuses cuando vuelvo.
 - Problema de fondo descubierto al investigar (sección 5): los datos del servicio tienen fallos sistemáticos (autobuses fantasma, llegadas omitidas, marcas de precisión que no informan) que una app tiene que tratar, no solo mostrar.
 
 ## 3. Objetivos y principios
@@ -270,6 +272,7 @@ Formato: fecha · decisión · motivo (y alternativas si las hubo). Lo más reci
 
 | Fecha | Decisión | Motivo / alternativas |
 | --- | --- | --- |
+| 30 nov 2026 | El origen del proyecto queda explícito en el caso: una herramienta para mi madre, frustrada con la web oficial | Es la razón real del proyecto y explica las prioridades: fiabilidad antes que funciones, lectura clara y uso con una mano |
 | 30 nov 2026 | Logotipo «ya llega»: se mantiene el ajuste original (Geist 600, −0,055 em) | Comparados cuatro ajustes a 21, 34 y 56 px junto al icono: el actual, 650 a −0,04 em, el mismo con más aire en la doble «l» y 700 a −0,035 em. Se queda el original: más compacto y coherente con los titulares de la app |
 | 28 nov 2026 | Nuevo nombre: «Ya llega» (subtítulo «autobuses de Logroño, en directo»). Logotipo en minúscula en Geist; el icono y el símbolo siguen siendo la ñ-recorrido de Trazo | La app oficial del Ayuntamiento se llama «Logroño Bus» desde el 1 sep 2026. Comparadas cuatro opciones con logotipo e icono en pantalla de inicio: Ya llega con el icono de Trazo, Ya llega con icono lima propio, La Eñe y Logrobús. Elegida la primera: dice lo que responde la app, se entiende sin conocerla y conserva la marca. Descartada Logrobús por sonar casi igual que la oficial; La Eñe, por menos obvia para quien visita la ciudad |
 | 27 nov 2026 | Primera calibración de «paradas siguientes» con autobuses reales (25 min a las 18:00, 230 estimaciones comparadas con el paso real): a 6–10 min vista la mediana del error es 5 s y el 65 % cae dentro de ±2 min; a menos de 6 min, en torno al 55 %. No se cambia la velocidad media de 14 km/h | El «paso real» se detecta cuando el autobús ya anuncia la parada siguiente, con hasta un minuto de retraso, así que el error a corta distancia está inflado. Las estimaciones a más de 10 min no son fiables con una sola tanda corta (solo se resuelven las de autobuses que llegaron antes de acabar). Se mantiene el «hacia» delante de la hora y queda pendiente una tanda más larga |
