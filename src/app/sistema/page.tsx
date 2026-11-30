@@ -231,7 +231,7 @@ export default function DesignSystemPage() {
         <Section
           id="texturas"
           title="Texturas"
-          intro="Inspiradas en el sistema de telas de los asientos del metro de Londres: tramas pequeñas, densas y de muchos colores que dan identidad a la red y resisten el uso. Aquí con los colores de las líneas de Logroño y motivos propios de la app (la virgulilla, los cruces, las insignias), cada uno sobre una rejilla con los mismos huecos en las dos direcciones. Aprobadas; todavía sin uso en la app."
+          intro="Inspiradas en el sistema de telas de los asientos del metro de Londres: tramas pequeñas, densas y de muchos colores que dan identidad a la red y resisten el uso. Aquí con los colores de las líneas de Logroño y motivos propios de la app (la virgulilla, los cruces, las insignias), cada uno sobre una rejilla con los mismos huecos en las dos direcciones. Se usan solo en momentos de marca: la portada de la introducción, la imagen para compartir y esta portada. Nunca detrás de información que se lee deprisa."
         >
           <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
             <figure>

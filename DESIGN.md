@@ -173,6 +173,7 @@ Objetivos táctiles de 44 px o más. Márgenes seguros con `env(safe-area-inset-
 
 | Fecha | Cambio |
 | --- | --- |
+| 30 nov 2026 | Texto de la sección Texturas del sistema actualizado: decía «todavía sin uso en la app» y ya se usan en la portada de la introducción, la imagen para compartir y la portada del sistema. |
 | 30 nov 2026 | Logotipo revisado a tres tamaños con cuatro ajustes de peso y espaciado; se confirma Geist 600 a −0,055 em, sin abrir la doble «l». |
 | 28 nov 2026 | Nombre «Ya llega»: el logotipo pasa a «ya llega» en Geist seminegra, minúscula, −0,055 em; desaparece el «bus» gris. Icono, símbolo y cargador sin cambios (ñ-recorrido). |
 | 27 nov 2026 | Banda de espera («Llega en 8 min · te aviso a 5 min») con el mismo material que la de viaje y apilada debajo (8 px); lima «Sal ya» al llegar el momento. Fila de llegada desplegable en la ficha de la parada: toda la fila es el botón (`aria-expanded`), abre tres cápsulas de 44 px en azul suave (3 / 5 / 10 min); campana pequeña en azul ruta delante del destino cuando hay aviso. «Vistas hace poco» con icono de reloj en gris y «Borrar» en gris. Fila de enlace «Pagar y recargar» (tarjeta de lista con flecha), reutilizada en tres pantallas. |
