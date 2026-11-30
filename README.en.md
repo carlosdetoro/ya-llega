@@ -1,0 +1,78 @@
+# Ya llega
+
+[Español](README.md) · **English**
+
+**Real-time city buses for Logroño, Spain.** A mobile web app that tells you where your bus is and when it will reach your stop, and is honest about how sure it is.
+
+**[Open the app](https://logrobus-627fc3.gitlab.io)** · works on any phone, installable from the browser · Spanish interface · [case study on my portfolio](https://carlosdetoro.com)
+
+![Ya llega on a phone: the live map with the nearest stop, a stop's arrivals and a bus with its next stops](docs/images/hero.jpg)
+
+## Why it exists
+
+This project started with my mother. She takes the bus in Logroño, and the city's official website drove her up the wall: slow on her phone, hard to read, and often wrong about when the bus would actually come. I wanted to build her something she could trust: more reliable information, shown more clearly, that opens in a second at the stop and works with one hand.
+
+I live in London, so I built it remotely for her first, and I test it on these buses whenever I go home.
+
+## What it does
+
+- **Arrivals you can trust.** A bus that is actually located shows in minutes, on lime. A time copied from the timetable shows as a clock time, in grey. The two never look alike.
+- **Opens on your stop.** Your saved stop, or the nearest one, straight away. No account.
+- **Will I make it?** Subtracts your walk and tells you to leave now, in 3 minutes, or that you won't make it.
+- **Tell me when it's 5 minutes away.** Follows that bus and warns you with vibration and sound.
+- **Tell me when we arrive.** On the bus, pick your stop and the phone warns you when it is next.
+- **Service notices** on the lines and stops they affect, **last bus of the night**, and **how to pay** with the nearest top-up points.
+
+![The trip band with real buses: riding, your stop is next, arrived](docs/images/trip.jpg)
+
+## Design decisions
+
+**The data came first.** Before drawing screens I followed buses and compared the city feed with reality. The stop lists left out the imminent bus in 4 of 5 cases, the feed kept ghost buses for months, and it flagged every single estimate as "inaccurate". The app filters ghosts, fills in missing arrivals from buses it can see approaching, and ignores a flag that tells you nothing.
+
+**Measured, not assumed.** A script compares what the app shows with when each bus really passes (961 predictions in the first run). Buses arrive later than announced, more so the further away they are, so the app corrects its minutes where that measurably helps: from 32% to 48% right to the minute at 5 to 10 minutes ahead.
+
+**Accessible by default.** AA contrast, dark mode, reduced motion, 44 px touch targets, screen-reader announcements and three colour-blind modes. Simulation showed lines 5 and 7 turning the same grey for people with deuteranopia; each mode keeps every line close to its official colour while separating all of them, and every line also has its own dash pattern and number on the map.
+
+![Line colours: official, the same seen with deuteranopia, and the colour-blind mode](docs/images/colour-blind.jpg)
+
+**One language on every screen.** Floating glass over the map, a brand drawn from the tilde of the ñ of Logroño turned into a bus route, and a design system that lives inside the app at [/sistema](https://logrobus-627fc3.gitlab.io/sistema/).
+
+![Desktop: the same floating glass panel over a full-screen map](docs/images/desktop.jpg)
+
+## Numbers
+
+| | |
+| --- | --- |
+| Lines and buses | 13 lines, about 44 buses at peak, positions every 10 s |
+| Accuracy | Up to +16 points right to the minute after correction |
+| Colour-blind separation | Minimum ΔE from 4 to 22.5 between line colours |
+| Accessibility audit | 0 axe violations on mobile light, dark and desktop |
+| First load, slow 4G | Arrivals in 3.5 s (from 6.9 s) |
+
+## Built with
+
+Next.js (static export), TypeScript, Tailwind CSS, MapLibre GL on OpenStreetMap, GitLab Pages and CI. No server, no accounts, no analytics: the browser reads the city's public API directly, and your stops and settings stay on your phone.
+
+## Run it
+
+```bash
+npm install
+npm run dev                                 # http://localhost:3000, live data
+NEXT_PUBLIC_DATA_MODE=demo npm run dev      # recorded real responses, marked DEMO
+npm run build                               # static site in out/
+```
+
+## Documentation (in Spanish)
+
+This README is also available [in Spanish](README.md).
+
+- [CASO.md](CASO.md): the full case study and a dated log of every product, design, data and technical decision.
+- [DESIGN.md](DESIGN.md): the design system spec.
+- [USABILITY.md](USABILITY.md): usability review and fixes.
+- [docs/NOTAS-TECNICAS.md](docs/NOTAS-TECNICAS.md): data sources, field tests, architecture and roadmap.
+
+## About
+
+Designed and built by [Carlos de Toro](https://carlosdetoro.com). The case study is on [my portfolio](https://carlosdetoro.com). Unofficial: not affiliated with the Ayuntamiento de Logroño. Data from the city's urban bus service; map © OpenStreetMap contributors.
+
+The main repository is on [GitLab](https://gitlab.com/carlosdetoro/logrobus); [GitHub](https://github.com/carlosdetoro/ya-llega) is a mirror.

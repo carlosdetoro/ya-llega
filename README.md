@@ -1,78 +1,76 @@
 # Ya llega
 
-**English** · [Español](README.es.md)
+**Español** · [English](README.en.md)
 
-**Real-time city buses for Logroño, Spain.** A mobile web app that tells you where your bus is and when it will reach your stop, and is honest about how sure it is.
+**Los autobuses urbanos de Logroño, en directo.** Una app web para el móvil que te dice dónde está tu autobús y cuándo llega a tu parada, y que es honesta sobre lo segura que está.
 
-**[Open the app](https://logrobus-627fc3.gitlab.io)** · works on any phone, installable from the browser · Spanish interface
+**[Abrir la app](https://logrobus-627fc3.gitlab.io)** · funciona en cualquier móvil y se instala desde el navegador · [caso de estudio en mi portfolio](https://carlosdetoro.com) (en inglés)
 
-![Ya llega on a phone: the live map with the nearest stop, a stop's arrivals and a bus with its next stops](docs/images/hero.jpg)
+![Ya llega en el móvil: el mapa en directo con la parada más cercana, las llegadas de una parada y un autobús con sus siguientes paradas](docs/images/hero.jpg)
 
-## Why it exists
+## Por qué existe
 
-This project started with my mother. She takes the bus in Logroño, and the city's official website drove her up the wall: slow on her phone, hard to read, and often wrong about when the bus would actually come. I wanted to build her something she could trust: more reliable information, shown more clearly, that opens in a second at the stop and works with one hand.
+Este proyecto empezó por mi madre. Coge el autobús en Logroño y la web oficial del Ayuntamiento la sacaba de quicio: lenta en el móvil, difícil de leer y muchas veces equivocada sobre cuándo llegaba de verdad el autobús. Quería hacerle algo en lo que pudiera confiar: información más fiable, mejor mostrada, que se abriera en un segundo en la parada y se usara con una mano.
 
-I live in London, so I built it remotely for her first, and I test it on these buses whenever I go home.
+Vivo en Londres, así que la hice a distancia, primero para ella, y la pruebo en estos autobuses cada vez que vuelvo.
 
-## What it does
+## Qué hace
 
-- **Arrivals you can trust.** A bus that is actually located shows in minutes, on lime. A time copied from the timetable shows as a clock time, in grey. The two never look alike.
-- **Opens on your stop.** Your saved stop, or the nearest one, straight away. No account.
-- **Will I make it?** Subtracts your walk and tells you to leave now, in 3 minutes, or that you won't make it.
-- **Tell me when it's 5 minutes away.** Follows that bus and warns you with vibration and sound.
-- **Tell me when we arrive.** On the bus, pick your stop and the phone warns you when it is next.
-- **Service notices** on the lines and stops they affect, **last bus of the night**, and **how to pay** with the nearest top-up points.
+- **Llegadas en las que puedes confiar.** Un autobús localizado aparece en minutos, en lima. Una hora sacada del horario aparece como hora, en gris. Nunca se parecen.
+- **Se abre en tu parada.** La que tengas guardada o la más cercana, al instante. Sin cuentas.
+- **¿Me da tiempo?** Resta lo que tardas andando y te dice que salgas ya, en 3 minutos, o que no llegas.
+- **Avísame cuando falten 5 minutos.** Sigue a ese autobús y te avisa con vibración y sonido.
+- **Avísame al llegar.** En el autobús, eliges tu parada y el móvil te avisa cuando es la siguiente.
+- **Avisos del servicio** en las líneas y paradas afectadas, **último autobús de la noche** y **cómo pagar**, con los puntos de recarga más cercanos.
 
-![The trip band with real buses: riding, your stop is next, arrived](docs/images/trip.jpg)
+![La banda de viaje con autobuses reales: en camino, tu parada es la siguiente, has llegado](docs/images/trip.jpg)
 
-## Design decisions
+## Decisiones de diseño
 
-**The data came first.** Before drawing screens I followed buses and compared the city feed with reality. The stop lists left out the imminent bus in 4 of 5 cases, the feed kept ghost buses for months, and it flagged every single estimate as "inaccurate". The app filters ghosts, fills in missing arrivals from buses it can see approaching, and ignores a flag that tells you nothing.
+**Primero, los datos.** Antes de dibujar pantallas seguí autobuses y comparé lo que decía el servicio con lo que pasaba. Las listas de las paradas se dejaban fuera el autobús inminente 4 de cada 5 veces, el servicio mantenía autobuses fantasma durante meses y marcaba todas las estimaciones como «imprecisas». La app filtra los fantasmas, rellena las llegadas que faltan con los autobuses que ve acercarse e ignora una marca que no informa de nada.
 
-**Measured, not assumed.** A script compares what the app shows with when each bus really passes (961 predictions in the first run). Buses arrive later than announced, more so the further away they are, so the app corrects its minutes where that measurably helps: from 32% to 48% right to the minute at 5 to 10 minutes ahead.
+**Medido, no supuesto.** Un script compara lo que muestra la app con el momento en que cada autobús pasa de verdad (961 predicciones en la primera medición). Los autobuses llegan más tarde de lo anunciado, y más cuanto más lejos están, así que la app corrige sus minutos donde se demuestra que ayuda: del 32 % al 48 % de aciertos al minuto entre 5 y 10 minutos vista.
 
-**Accessible by default.** AA contrast, dark mode, reduced motion, 44 px touch targets, screen-reader announcements and three colour-blind modes. Simulation showed lines 5 and 7 turning the same grey for people with deuteranopia; each mode keeps every line close to its official colour while separating all of them, and every line also has its own dash pattern and number on the map.
+**Accesible desde el principio.** Contraste AA, modo oscuro, movimiento reducido, zonas táctiles de 44 px, anuncios para lector de pantalla y tres modos para daltonismo. La simulación mostró que las líneas 5 y 7 se convierten en el mismo gris con deuteranopía; cada modo mantiene cada línea cerca de su color oficial y las separa todas, y además cada línea tiene su propio trazo discontinuo y su número en el mapa.
 
-![Line colours: official, the same seen with deuteranopia, and the colour-blind mode](docs/images/colour-blind.jpg)
+![Colores de las líneas: oficiales, los mismos vistos con deuteranopía y el modo para daltonismo](docs/images/colour-blind.jpg)
 
-**One language on every screen.** Floating glass over the map, a brand drawn from the tilde of the ñ of Logroño turned into a bus route, and a design system that lives inside the app at [/sistema](https://logrobus-627fc3.gitlab.io/sistema/).
+**Un mismo lenguaje en todas las pantallas.** Cristal flotando sobre el mapa, una marca que convierte la virgulilla de la ñ de Logroño en un recorrido de autobús y un sistema de diseño que vive dentro de la app, en [/sistema](https://logrobus-627fc3.gitlab.io/sistema/).
 
-![Desktop: the same floating glass panel over a full-screen map](docs/images/desktop.jpg)
+![Escritorio: el mismo panel de cristal flotante sobre un mapa a pantalla completa](docs/images/desktop.jpg)
 
-## Numbers
+## Cifras
 
 | | |
 | --- | --- |
-| Lines and buses | 13 lines, about 44 buses at peak, positions every 10 s |
-| Accuracy | Up to +16 points right to the minute after correction |
-| Colour-blind separation | Minimum ΔE from 4 to 22.5 between line colours |
-| Accessibility audit | 0 axe violations on mobile light, dark and desktop |
-| First load, slow 4G | Arrivals in 3.5 s (from 6.9 s) |
+| Líneas y autobuses | 13 líneas, unos 44 autobuses en hora punta, posiciones cada 10 s |
+| Precisión | Hasta 16 puntos más de aciertos al minuto tras la corrección |
+| Separación para daltonismo | ΔE mínima entre colores de línea de 4 a 22,5 |
+| Auditoría de accesibilidad | 0 fallos de axe en móvil claro, oscuro y escritorio |
+| Primera carga, 4G lento | Llegadas en 3,5 s (antes 6,9 s) |
 
-## Built with
+## Con qué está hecha
 
-Next.js (static export), TypeScript, Tailwind CSS, MapLibre GL on OpenStreetMap, GitLab Pages and CI. No server, no accounts, no analytics: the browser reads the city's public API directly, and your stops and settings stay on your phone.
+Next.js (exportación estática), TypeScript, Tailwind CSS, MapLibre GL sobre OpenStreetMap, GitLab Pages y CI. Sin servidor, sin cuentas y sin analítica: el navegador lee directamente la API pública del Ayuntamiento, y tus paradas y ajustes se quedan en tu móvil.
 
-## Run it
+## Arrancar
 
 ```bash
 npm install
-npm run dev                                 # http://localhost:3000, live data
-NEXT_PUBLIC_DATA_MODE=demo npm run dev      # recorded real responses, marked DEMO
-npm run build                               # static site in out/
+npm run dev                                 # http://localhost:3000, datos en directo
+NEXT_PUBLIC_DATA_MODE=demo npm run dev      # respuestas reales grabadas, con etiqueta DEMO
+npm run build                               # sitio estático en out/
 ```
 
-## Documentation (in Spanish)
+## Documentación
 
-This README is also available [in Spanish](README.es.md).
+- [CASO.md](CASO.md): el caso de estudio completo y el registro con fecha de cada decisión de producto, diseño, datos y técnica.
+- [DESIGN.md](DESIGN.md): la especificación del sistema de diseño.
+- [USABILITY.md](USABILITY.md): la evaluación de usabilidad y sus arreglos.
+- [docs/NOTAS-TECNICAS.md](docs/NOTAS-TECNICAS.md): fuentes de datos, pruebas de campo, arquitectura y hoja de ruta.
 
-- [CASO.md](CASO.md): the full case study and a dated log of every product, design, data and technical decision.
-- [DESIGN.md](DESIGN.md): the design system spec.
-- [USABILITY.md](USABILITY.md): usability review and fixes.
-- [docs/NOTAS-TECNICAS.md](docs/NOTAS-TECNICAS.md): data sources, field tests, architecture and roadmap.
+## Sobre el proyecto
 
-## About
+Diseñada y desarrollada por [Carlos de Toro](https://carlosdetoro.com). El caso de estudio resumido, en inglés, está en [mi portfolio](https://carlosdetoro.com). No oficial: sin relación con el Ayuntamiento de Logroño. Datos del servicio de autobuses urbanos; mapa © colaboradores de OpenStreetMap.
 
-Designed and built by [Carlos de Toro](https://carlosdetoro.com). Unofficial: not affiliated with the Ayuntamiento de Logroño. Data from the city's urban bus service; map © OpenStreetMap contributors.
-
-The main repository is on [GitLab](https://gitlab.com/carlosdetoro/logrobus); [GitHub](https://github.com/carlosdetoro/ya-llega) is a mirror.
+El repositorio principal está en [GitLab](https://gitlab.com/carlosdetoro/logrobus); [GitHub](https://github.com/carlosdetoro/ya-llega) es un espejo.
