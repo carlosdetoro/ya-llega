@@ -1,231 +1,74 @@
 # Ya llega
 
-Autobuses urbanos de Logroño en tiempo real: mapa con la posición de cada autobús, recorridos reales de las 13 líneas, paradas con próximas llegadas y horarios del día. App no oficial.
+**Real-time city buses for Logroño, Spain.** A mobile web app that tells you where your bus is and when it will reach your stop, and is honest about how sure it is.
 
-Decisiones, objetivos y evolución del proyecto: [CASO.md](CASO.md) (caso de estudio interno, también en `/caso/`). Cada decisión nueva se registra allí.
+**[Open the app](https://logrobus-627fc3.gitlab.io)** · works on any phone, installable from the browser · Spanish interface
 
-## Arrancar
+![Ya llega on a phone: the live map with the nearest stop, a stop's arrivals and a bus with its next stops](docs/images/hero.jpg)
 
-Requisitos: Node 20 o superior.
+## Why it exists
+
+This project started with my mother. She takes the bus in Logroño, and the city's official website drove her up the wall: slow on her phone, hard to read, and often wrong about when the bus would actually come. I wanted to build her something she could trust: more reliable information, shown more clearly, that opens in a second at the stop and works with one hand.
+
+I live in London, so I built it remotely for her first, and I test it on these buses whenever I go home.
+
+## What it does
+
+- **Arrivals you can trust.** A bus that is actually located shows in minutes, on lime. A time copied from the timetable shows as a clock time, in grey. The two never look alike.
+- **Opens on your stop.** Your saved stop, or the nearest one, straight away. No account.
+- **Will I make it?** Subtracts your walk and tells you to leave now, in 3 minutes, or that you won't make it.
+- **Tell me when it's 5 minutes away.** Follows that bus and warns you with vibration and sound.
+- **Tell me when we arrive.** On the bus, pick your stop and the phone warns you when it is next.
+- **Service notices** on the lines and stops they affect, **last bus of the night**, and **how to pay** with the nearest top-up points.
+
+![The trip band with real buses: riding, your stop is next, arrived](docs/images/trip.jpg)
+
+## Design decisions
+
+**The data came first.** Before drawing screens I followed buses and compared the city feed with reality. The stop lists left out the imminent bus in 4 of 5 cases, the feed kept ghost buses for months, and it flagged every single estimate as "inaccurate". The app filters ghosts, fills in missing arrivals from buses it can see approaching, and ignores a flag that tells you nothing.
+
+**Measured, not assumed.** A script compares what the app shows with when each bus really passes (961 predictions in the first run). Buses arrive later than announced, more so the further away they are, so the app corrects its minutes where that measurably helps: from 32% to 48% right to the minute at 5 to 10 minutes ahead.
+
+**Accessible by default.** AA contrast, dark mode, reduced motion, 44 px touch targets, screen-reader announcements and three colour-blind modes. Simulation showed lines 5 and 7 turning the same grey for people with deuteranopia; each mode keeps every line close to its official colour while separating all of them, and every line also has its own dash pattern and number on the map.
+
+![Line colours: official, the same seen with deuteranopia, and the colour-blind mode](docs/images/colour-blind.jpg)
+
+**One language on every screen.** Floating glass over the map, a brand drawn from the tilde of the ñ of Logroño turned into a bus route, and a design system that lives inside the app at [/sistema](https://logrobus-627fc3.gitlab.io/sistema/).
+
+![Desktop: the same floating glass panel over a full-screen map](docs/images/desktop.jpg)
+
+## Numbers
+
+| | |
+| --- | --- |
+| Lines and buses | 13 lines, about 44 buses at peak, positions every 10 s |
+| Accuracy | Up to +16 points right to the minute after correction |
+| Colour-blind separation | Minimum ΔE from 4 to 22.5 between line colours |
+| Accessibility audit | 0 axe violations on mobile light, dark and desktop |
+| First load, slow 4G | Arrivals in 3.5 s (from 6.9 s) |
+
+## Built with
+
+Next.js (static export), TypeScript, Tailwind CSS, MapLibre GL on OpenStreetMap, GitLab Pages and CI. No server, no accounts, no analytics: the browser reads the city's public API directly, and your stops and settings stay on your phone.
+
+## Run it
 
 ```bash
 npm install
-npm run dev                                 # http://localhost:3000, datos en directo
-NEXT_PUBLIC_DATA_MODE=demo npm run dev      # respuestas reales grabadas, con etiqueta DEMO
-npm run build                               # sitio estático en out/
+npm run dev                                 # http://localhost:3000, live data
+NEXT_PUBLIC_DATA_MODE=demo npm run dev      # recorded real responses, marked DEMO
+npm run build                               # static site in out/
 ```
 
-## Despliegue en GitLab Pages
+## Documentation (in Spanish)
 
-La app es un sitio estático: no tiene servidor. El navegador consulta directamente la API municipal, que lo permite (CORS abierto en todos los endpoints), igual que hace la web oficial.
+- [CASO.md](CASO.md): the full case study and a dated log of every product, design, data and technical decision.
+- [DESIGN.md](DESIGN.md): the design system spec.
+- [USABILITY.md](USABILITY.md): usability review and fixes.
+- [docs/NOTAS-TECNICAS.md](docs/NOTAS-TECNICAS.md): data sources, field tests, architecture and roadmap.
 
-1. Haz push a la rama principal. El pipeline de `.gitlab-ci.yml` instala, compila y publica.
-2. La dirección aparece en **Deploy › Pages** del proyecto: `https://carlosdetoro.gitlab.io/logrobus/`, o un dominio propio `*.gitlab.io` si está activada la opción «Use unique domain».
-3. La ruta base se toma de `CI_PAGES_URL`, así que funciona en los dos casos sin tocar nada. Para un dominio personalizado en la raíz, define la variable de CI `NEXT_PUBLIC_BASE_PATH` vacía.
+## About
 
-Las fichas usan parámetros (`/parada/?id=61`, `/linea/?id=3`): una sola página por tipo, así que una parada nueva funciona sin recompilar.
+Designed and built by [Carlos de Toro](https://carlosdetoro.com). Unofficial: not affiliated with the Ayuntamiento de Logroño. Data from the city's urban bus service; map © OpenStreetMap contributors.
 
-Limitación: si el Ayuntamiento cerrara el acceso desde otras webs (CORS), la versión estática dejaría de recibir datos. La alternativa sería volver a un pequeño servidor intermedio (por ejemplo, en Vercel).
-
-## Datos
-
-Origen: la API JSON que usa la web oficial `transporteurbano.logrono.es/api/` (Indra para el Ayuntamiento). Es pública, sin autenticación y con CORS abierto, pero **no está documentada ni tiene licencia publicada**. Antes de lanzarla en abierto conviene pedir permiso al Ayuntamiento.
-
-| Endpoint | Uso | Caché en el navegador |
-| --- | --- | --- |
-| `linesDiscovery/lines` | Líneas, colores, paradas por sentido y geometría (`onwardShape`) | 6 h |
-| `linesDiscovery/stops` | Paradas con coordenadas | 6 h |
-| `vehicleMonitoring/all` | Posición de todos los autobuses | 10 s |
-| `estimatedTimetable/byStop/{id}?lines=…` | Próximas llegadas | 15 s |
-| `productionTimetable/byLine/{id}` | Salidas del día y frecuencias | 1 petición por línea y día |
-
-Reglas de confianza (en `src/lib/providers/normalize.ts`):
-
-- Posición con más de 2 min: **sin actualizar** (STALE). Con más de 30 min o línea desconocida: descartada. La API mantiene autobuses fantasma con meses de antigüedad.
-- Llegada con autobús asignado: **en directo**. Sin autobús: **según horario**. La API marca `predictionInaccurate` en todas las estimaciones en directo (42 de 42 en una muestra de 30 paradas, 12 nov 2026), así que no se muestra: no distingue nada, y el error medido con autobús localizado es de unos ±30 s.
-- El sentido de una llegada se deduce por la posición de la parada en el recorrido; si hay duda, se dice «sentido desconocido».
-- Ida = lista `asc` de la API, Vuelta = `desc` (comprobado con las posiciones en vivo).
-- Los campos `nextStop*ArrivalTime` de las posiciones vienen en hora de Logroño etiquetada como UTC; se corrigen (`madridWallClockToIso`, probado también en los cambios de hora).
-- Un autobús a más de 150 m de su recorrido se marca como fuera de recorrido (desvío o cocheras) y no se le estima llegada.
-
-### Prueba de campo (1 nov 2026)
-
-Siguiendo 5 autobuses hasta que pasaban por su próxima parada:
-
-| Fuente | Error frente a la realidad |
-| --- | --- |
-| Hora de llegada en la posición del autobús (corregida) | entre −30 y +25 s |
-| Lista de llegadas de la parada | omitía el autobús inminente en 4 de 5 casos (mostraba el siguiente, a 20–30 min) |
-
-Por eso las llegadas de cada parada se completan con los autobuses que el mapa ve acercarse (`mergeApproachingVehicles`), sin peticiones extra: comparten la caché de posiciones de la pestaña.
-
-Posiciones ese día: antigüedad de 2 a 6 s; distancia al recorrido, mediana 3 m y p90 11 m.
-
-### Avance entre lecturas (2 nov 2026, hora punta, 44 autobuses)
-
-Cada autobús avanza por su recorrido a la velocidad medida entre sus dos últimas lecturas, con tope en la siguiente parada del trazado y 20 s como máximo (`src/lib/motion.ts`). Distancia entre el autobús dibujado y su posición real en la lectura siguiente:
-
-| Método | Mediana | p90 |
-| --- | --- | --- |
-| Última lectura, sin estimar | 34 m | 98 m |
-| Avance estimado (el que se usa) | 22 m | 63 m |
-
-Se probaron y descartaron: velocidad suavizada, velocidad derivada de la hora de llegada y tope en la «próxima parada» del servicio (ese dato va con retraso respecto a la posición; con él la estimación no mejoraba nada). En uno de cada cinco casos el estimado queda algo peor (sobre todo al frenar ante un semáforo). No se aplica en modo demo ni con movimiento reducido.
-
-### ¿Acierta la app? (medición continua)
-
-`scripts/measure-accuracy.ts` observa la red en directo y compara lo que la app habría dicho con lo que pasó de verdad. Usa el mismo código que la app (proveedor, normalización y la fusión con los autobuses que se acercan), así que mide exactamente lo que ve la gente.
-
-```
-NODE_USE_ENV_PROXY=1 npx tsx scripts/measure-accuracy.ts --minutes 60 --stops 30 --out public/accuracy.json
-```
-
-- **Predicciones**: cada minuto, en 30 paradas repartidas por todas las líneas y sentidos, la lista que muestra la app y, aparte, la lista municipal sola. Solo se comprueban las entradas en directo (con autobús detrás).
-- **Realidad**: el GPS de cada autobús. Pasa por la parada en su punto más cercano (a menos de 50 m), interpolado entre lecturas.
-- **Error**: paso real menos hora predicha, por antelación (0–2, 2–5, 5–10, 10–20 min): porcentaje que acierta al minuto, error típico (mediana) y el peor 10 %.
-- **Cobertura**: de los autobuses vistos pasar, cuántos mostraba la lista entre 2 y 5 minutos antes.
-- Carga: una petición de posiciones cada 10 s y cada parada una vez por minuto, lo que harían unas pocas personas usando la app.
-
-- **Dos numeraciones**: la lista de la parada nombra cada autobús por su número de flota («38») y las posiciones por su unidad GPS («0841»). El script aprende la pareja (un número de flota anunciado en una parada va seguido, una y otra vez, del paso de la misma unidad GPS de esa línea). La app no lo necesita: une por línea y hora.
-- Volver a analizar sin medir: `--analyse fichero-bruto.json` (con `--raw` el script guarda los datos en bruto).
-
-El resultado (`public/accuracy.json`) se publica con la web y se muestra en «Estado de la red». Con `--history public/accuracy-history.json` cada tanda se suma a las anteriores y la página muestra el total; `--max-runs N` hace que deje de medir cuando ya hay N tandas.
-
-**Tandas programadas**: un horario de GitLab (Build → Pipeline schedules) lanza el despliegue; en esas ejecuciones mide `MEASURE_MINUTES` (30) antes de construir y publica sin hacer commit. `scripts/keep-live-accuracy.mjs` recupera de la web las mediciones antes de cada despliegue, para que un push no las pierda. Al llegar a `MAX_RUNS` (8) deja de medir: entonces conviene borrar el horario.
-
-**Primera medición** (viernes 13 nov 2026, 12:34–13:34, 30 paradas, 44 autobuses, 961 predicciones comprobadas):
-
-| Antelación | Acierta al minuto | Error típico | Sesgo | Con corrección |
-| --- | --- | --- | --- | --- |
-| 0–2 min | 65 % | 35 s | +14 s | 66 % (no se corrige) |
-| 2–5 min | 45 % | 1 min 09 s | +48 s | 47 % (no se corrige) |
-| 5–10 min | 32 % | 1 min 34 s | +1 min 13 s | 48 % |
-| 10–20 min | 16 % | 2 min 54 s | +2 min 16 s | 29 % |
-
-Los autobuses llegan más tarde de lo anunciado, y más cuanto más lejos están. La app corrige los minutos en directo solo donde la corrección mejora el acierto 5 puntos o más. Es una hora de un viernes a mediodía: conviene repetirla en hora punta, por la tarde y en fin de semana antes de fiarse del todo.
-
-## Arquitectura
-
-```
-src/
-  lib/
-    domain.ts              modelo interno (BusLine, BusStop, BusVehicle, StopArrival…)
-    providers/
-      types.ts             interfaz TransitProvider
-      normalize.ts         API municipal → modelo interno
-      logrono.ts           proveedor en directo
-      demo.ts              proveedor demo (src/data/demo, respuestas reales grabadas)
-    client-data.ts         proveedor activo, caché en la pestaña con single-flight y stale-if-error
-    routes.ts              enlaces a fichas (?id=) y ruta base de GitLab Pages
-    colour.ts              colores oficiales + variante accesible para texto
-    service.ts             estado de la línea (en servicio, terminado…)
-  app/
-    page.tsx               mapa: búsqueda, favoritas, cerca de ti, leyenda
-    lineas/, paradas/      listados y detalle
-    planificar/, avisos/   estados vacíos honestos (ver pendientes)
-  components/
-    transit-context.tsx    red, posiciones (cada 10 s, pausa con la pestaña oculta), favoritos
-    map-view.tsx           MapLibre + teselas OpenFreeMap
-```
-
-Un origen nuevo (por ejemplo GTFS-RT si el Ayuntamiento lo publica tras la nueva concesión de 2027) es otro `TransitProvider`; la interfaz no cambia.
-
-## Móvil
-
-- Hoja inferior con tres alturas (asomada, media, completa): se arrastra, se toca o se mueve con las flechas. Tocar el mapa la baja; buscar la sube; tocar un autobús la deja a media altura. Todas tienen X: las fichas vuelven al mapa y el panel de explorar se oculta (también deslizándolo hacia abajo) y vuelve tocando cualquier pestaña.
-- El mapa encuadra líneas y paradas en la parte que queda visible sobre la hoja.
-- Sin botones +/− ni rotación en móvil: se usa el pellizco.
-- Objetivos táctiles de 44 px o más, búsqueda a 16 px (iOS no hace zoom), márgenes seguros para el notch.
-- La red se guarda en el dispositivo (7 días) y el mapa aparece al instante en la siguiente visita; las posiciones se piden solo con la app visible.
-- Instalable en la pantalla de inicio (manifiesto, iconos, modo pantalla completa en iOS).
-- Sin conexión (`public/sw.js`): la app abre igual, con el mapa ya visto, la red y los horarios consultados. Las posiciones y llegadas en directo nunca se sirven de caché. Un aviso ámbar en todas las pantallas dice «Sin conexión · el móvil no está conectado», y al volver la conexión todo se refresca solo.
-- Atajos del icono (`?abrir=favorita`, `?abrir=cerca`) y parada de inicio para la app instalada: solo redirige la primera vez que se abre en cada sesión y nunca en la web normal.
-
-## Diseño
-
-El sistema de diseño completo (marca, color, tipografía, cristal, componentes y registro de cambios) está en [DESIGN.md](DESIGN.md).
-
-Ruta A, «Cristal», elegida entre tres exploraciones. En el móvil todo flota sobre el mapa en un material de cristal claro:
-
-- Buscador en cápsula y botón de ubicación arriba; debajo, el estado en directo.
-- Hoja inferior separada de los bordes (radio 34 px), con tres alturas.
-- Barra de pestañas en cápsula (Mapa, Líneas, Paradas) con «Ruta» como círculo aparte.
-- En las fichas, volver y favorito flotan sobre el mapa.
-- Autobuses como cápsulas del color oficial con borde de cristal; los búho llevan un anillo oscuro.
-
-Marca «Trazo» (elegida entre tres rutas): la virgulilla de la ñ dibujada como un recorrido con un autobús en la punta. Logotipo «logroño» en minúsculas con Geist (solo en la marca), azul ruta `#2E47E8` para selección y enlaces, verde lima `#C7F34A` para lo que va en directo (siempre con texto oscuro encima). Piezas en `src/components/brand.tsx`; iconos en `src/app/icon.svg`, `src/app/apple-icon.png` y `public/icon-*.png`.
-
-Estilos de cristal para probar en el móvil: añade `?glass=transparente`, `?glass=lente`, `?glass=iris` o `?glass=cristal` (el de siempre) a la dirección. El dispositivo lo recuerda.
-
-Tokens en `src/app/globals.css` (`--glass`, `--glass-strong`, `--glass-blur`, utilidades `glass` y `glass-strong`). Sin `backdrop-filter`, o con «reducir transparencia», el cristal pasa a ser opaco.
-
-Tipografía: San Francisco en dispositivos Apple (solo puede usarse como fuente del sistema, no se descarga), Roboto en Android (la del sistema) y Roboto servida desde la propia web en el resto (`@fontsource-variable/roboto`, que solo se descarga donde hace falta). Cifras tabulares en tiempos y números. 
-
-## Hoja de ruta
-
-**Prioridad actual: la versión móvil.** Las funcionalidades se hacen una a una, en este orden. Estado: ⏳ en curso · ⬜ pendiente · ✅ hecha.
-
-Cuando una línea ya no pasa, la parada dice a qué hora pasa (aprox.) el primero del día siguiente: horario de ese día (`productionTimetable/byLine/{id}?date=AAAA-MM-DD`, comprobado que cambia en sábado) más el tiempo hasta la parada estimado por distancia. En Líneas, «Terminado por hoy · mañana desde las 06:50» (salida de cabecera, exacta).
-
-La hora del último autobús en cada parada sale de la última salida de cabecera más lo que tarda el autobús en llegar a esa parada, aprendido de las llegadas del día (en la prueba, todas las llegadas de una misma línea daban el mismo tiempo, al minuto). Sin llegadas de las que aprender, se estima por la distancia a 14 km/h y se marca con «≈».
-
-«¿Me da tiempo?» cuenta la distancia en línea recta × 1,3 (las calles no son rectas) a 4,5 km/h, con un minuto de margen. Solo pide la ubicación tras un toque; después la recuerda y la sigue mientras la app está a la vista.
-
-| # | Funcionalidad | Qué hace | Estado |
-| --- | --- | --- | --- |
-| 1 | ¿Me da tiempo? | Tiempo andando desde tu ubicación hasta la parada frente a cada llegada: «Sal en 4 min», «Sal ya», «Vas justo», «No llegas» | ✅ |
-| 2 | Parada más cercana al abrir | Sin favoritas, o lejos de ellas, la app abre con las llegadas de la parada que tienes al lado (entre las que están a dos minutos, la que tiene más líneas) y las de enfrente | ✅ |
-| 3 | Aviso del último autobús | En las llegadas, desde 90 min antes: «Último: 22:53», «Último del día» o «El siguiente es el último». Debajo, «Ya no pasan hoy» con las líneas terminadas | ✅ |
-| 4 | Favoritas con nombre y sentido | Al guardar una parada: nombre («Casa», «Trabajo»…) y qué líneas y sentidos te interesan. Inicio y Favoritas muestran solo esos autobuses | ✅ |
-| 5 | Accesos directos desde el icono | Android: al mantener pulsado el icono, «Mi parada», «Parada más cercana», «Favoritas» y «Líneas». iPhone (no admite atajos en apps web): «Abrir la app en esta parada» en el editor de favorita | ✅ |
-| 6 | Mapa más fino | Trazados de línea más finos y elegantes, mapa base más sobrio, y el mapa no deja salir del área de la red | ✅ |
-
-Del [informe de usabilidad](USABILITY.md) (los arreglos rápidos, U1, U3, U4, U7, U8 y U15, ya están hechos):
-
-| # | Mejora | Hallazgo | Estado |
-| --- | --- | --- | --- |
-| 7 | Sustituir la pestaña «Ruta» por «Favoritas» (paradas con llegadas, más cercana primero, y líneas con su estado) | [U2](USABILITY.md#u2) | ✅ |
-| 8 | Agrupar autobuses solapados en el mapa | [U5](USABILITY.md#u5) | Descartado |
-| 9 | Una sola forma de cerrar las fichas: la X de la hoja (sin flecha «‹» en el móvil) | [U6](USABILITY.md#u6) | ✅ |
-| 10 | Llegadas más legibles: destino en dos líneas, sin el «≈» que la API pone a todo, leyenda solo en la ficha de parada | [U9](USABILITY.md#u9), [U13](USABILITY.md#u13), [U14](USABILITY.md#u14) | ✅ |
-| 11 | Buscar calles y lugares | [U10](USABILITY.md#u10) | Descartado |
-| 12 | Probar en el iPhone al sol y con 5 personas | [U12](USABILITY.md#u12), [U17](USABILITY.md#u17) | ⬜ |
-
-| 13 | Modo oscuro (sigue el ajuste del móvil) | Petición | ✅ |
-| 14 | Funcionar sin conexión, avisando claramente de que el móvil no está conectado | Petición | ✅ |
-| 15 | Página del sistema de diseño dentro de la app (`/sistema/`, enlazada desde «Sobre la app»), con la marca y los componentes reales | Petición | ✅ |
-| 16 | Introducción la primera vez: tiempos, ubicación y favoritas, en tres pasos que se pueden saltar | Petición | ✅ |
-| 17 | Modo daltónicos (en «Sobre la app»): cada línea con su trazo, más gruesa y con su número sobre el recorrido; insignias con contorno firme | Petición | ✅ |
-| 18 | Estado de la red (`/red/`, tocando el chip «En directo» o desde Líneas): autobuses por línea y sentido, retraso típico, líneas que deberían tener un autobús en marcha y no lo tienen, datos sin actualizar | Petición | ✅ |
-| 19 | Medir si la app acierta (`scripts/measure-accuracy.ts`) y publicar el resultado en el estado de la red | Petición | ✅ |
-| 20 | La pestaña de la pantalla en la que estás abre y cierra el panel | Petición | ✅ |
-| 21 | Corregir los minutos en directo con la medición: si los autobuses llegan siempre antes o después de lo dicho (sesgo de 30 s o más, con 30 muestras o más, y solo si la corrección mejora el acierto), la app lo compensa; la leyenda de la parada dice cuánto acierta | Petición | ✅ |
-| 22 | Horario de hoy discreto: una fila plegada al final de la ficha de línea (primera y última salida, número de salidas) | Petición | ✅ |
-| 23 | Aviso, una vez, para añadir la app a la pantalla de inicio (en iPhone explica Compartir; en Android, botón «Instalar») | Petición | ✅ |
-| 24 | La introducción explica cómo añadirla a la pantalla de inicio (paso 4, solo si no está instalada); el aviso suelto queda para quien ya la pasó | Petición | ✅ |
-| 25 | Paradas más grandes y visibles en el mapa (radio ×1,5–1,8, borde más grueso) y radio de toque de 26 px | Petición | ✅ |
-| 26 | Mediciones programadas durante unos días: el despliegue de GitLab mide 30 min en cada ejecución programada, suma el resultado y deja de medir a las 8 tandas | Petición | ✅ |
-| 27 | Modos para daltónicos 1, 2 y 3 (deuteranopía, protanopía, tritanopía): paleta propia para cada tipo, buscada por simulación (Machado et al. 2009) para separar todas las líneas ΔE ≥ 22 con el menor cambio sobre el color oficial; trazos y números siempre. Página `/daltonismo/` con el estudio y las decisiones | Petición | ✅ |
-| 28 | Ajustes en el botón del logo (`/ajustes/`): tema automático, claro u oscuro; modo daltónicos; introducción. La introducción explica el botón | Petición | ✅ |
-| 29 | Favoritas: botón «Guardar» junto al nombre en las fichas de parada y línea (antes, una estrella suelta arriba a la derecha) | Petición | ✅ |
-| 30 | «De dónde salen los datos» en «Sobre la app»: fuente, frecuencia de cada dato, qué hace la app con ellos, privacidad | Petición | ✅ |
-| 31 | «Guardar» debajo del nombre, a la derecha (el nombre ocupa su propia línea). Botón de volver en Ajustes, Sobre la app, Daltonismo y Estado de la red (vuelve a la pantalla anterior; si se abrió directamente, a su sitio lógico) | Petición | ✅ |
-| 32 | Texturas de la marca (inspiradas en las telas de los asientos del metro de Londres) en el sistema de diseño, para decidir después dónde usarlas | Petición | ✅ |
-| 33 | Texturas en uso: portada de la introducción (Trazo) y franja sobre la portada del sistema de diseño (Trazo). Compartir una parada: botón junto a «Guardar» que genera una imagen 1080 × 1350 con la textura Cruces y el próximo autobús, y la manda con el menú de compartir del móvil (o copia el texto y el enlace) | Petición | ✅ |
-| 34 | Pulido: cabecera de parada en dos filas (número / líneas) con Compartir y Guardar a la derecha; créditos del mapa en un círculo de cristal bajo el botón de ubicación; insignias con contraste 4,5:1 (rojo de 4 y B1, verde de 1); introducción con botones fijos abajo; escritorio con pestaña activa en azul suave | Revisión | ✅ |
-| 35 | Escritorio con el lenguaje del móvil: panel de cristal flotante sobre el mapa, pestañas en cápsula, buscador en pastilla | Revisión | ✅ |
-| 36 | Avisos reales del servicio (`api/cms/news`): página de avisos, banda en la ficha de la línea y en sus paradas mientras están vigentes, fila en el estado de la red | Análisis F1 | ✅ |
-| 37 | Carga más rápida: precompresión brotli/gzip al publicar (`scripts/precompress.mjs`), precarga de líneas y paradas, mapa diferido | Análisis A4 | ✅ |
-| 38 | En el autobús: paradas siguientes con hora aproximada y «Avísame al llegar» (banda de viaje, vibración, sonido, notificación, pantalla encendida) | Análisis F2 y F3 | ✅ |
-| 39 | «Avísame cuando falten 3 / 5 / 10 min» desde la ficha de la parada | Análisis F4 | ✅ |
-| 40 | Pagar y recargar (`/pagar/`): formas de pago y puntos de recarga de `api/tscs/recharge-points` | Análisis F5 y F9 | ✅ |
-| 41 | Paradas vistas hace poco en el buscador | Análisis F6 | ✅ |
-| 42 | Llevar las favoritas a otro móvil con un enlace | Análisis F7 | ✅ |
-| 43 | Llegadas anunciadas al lector de pantalla | Análisis F8 | ✅ |
-
-Más adelante:
-
-- **Versión de escritorio**: aparcada hasta cerrar el móvil. Funciona hoy, pero heredará el lenguaje visual nuevo (barra lateral, ficha flotante, atajos de teclado).
-- **Notificaciones con la app cerrada** («avísame cuando falten 5 minutos»): necesitan un pequeño servidor aparte; GitLab Pages no puede enviarlas.
-- **Avisos del servicio**: no hay fuente legible; la página lo dice en vez de inventar.
-- Inglés.
+The main repository is on [GitLab](https://gitlab.com/carlosdetoro/logrobus); [GitHub](https://github.com/carlosdetoro/ya-llega) is a mirror.

@@ -23,7 +23,7 @@ function render(): string {
     return `<h${depth} id="${slug(text)}">${text}</h${depth}>`;
   };
   const html = marked.parse(md, { renderer, async: false }) as string;
-  return html.replace(/src="public\//g, `src="${BASE_PATH}/`).replace(/href="(?:\.\/)?(README|DESIGN|USABILITY)\.md/g, 'href="#');
+  return html.replace(/src="public\//g, `src="${BASE_PATH}/`).replace(/href="(?:\.\/)?(README|DESIGN|USABILITY|docs/NOTAS-TECNICAS)\.md/g, 'href="#');
 }
 
 export default function CaseStudyPage() {

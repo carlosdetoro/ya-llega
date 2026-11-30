@@ -9,7 +9,7 @@ import { CVD_MODES, CVD_PALETTES, simulate, type CvdMode } from "@/lib/cvd";
 /**
  * How the colour-blind modes work and why: types and how common they are, what the official
  * colours look like for each, how the palettes were found, and the rule that colour is never
- * the only cue. Figures computed with scripts in the project (see README, "Daltonismo").
+ * the only cue. Figures computed with scripts in the project (see docs/NOTAS-TECNICAS.md, "Daltonismo").
  */
 
 const CODES = ["1", "2", "3", "4", "5", "6", "7", "9", "10", "11", "B3"];

@@ -2,7 +2,7 @@
 
 Documento interno y vivo. Recoge qué es la app, por qué existe, cómo se ha hecho, cada decisión con su motivo y las pruebas que la respaldan. Es la base para el caso de estudio del portfolio.
 
-**Cómo se mantiene:** cada decisión nueva (de producto, diseño, datos o técnica) se añade al [registro de decisiones](#17-registro-de-decisiones) con fecha, motivo y alternativas, y se actualiza la sección correspondiente si cambia algo de fondo. Las cifras salen de las mediciones del README, del informe de usabilidad y del estudio de daltonismo; si estos cambian, se actualizan aquí.
+**Cómo se mantiene:** cada decisión nueva (de producto, diseño, datos o técnica) se añade al [registro de decisiones](#17-registro-de-decisiones) con fecha, motivo y alternativas, y se actualiza la sección correspondiente si cambia algo de fondo. Las cifras salen de las mediciones de las notas técnicas (docs/NOTAS-TECNICAS.md), del informe de usabilidad y del estudio de daltonismo; si estos cambian, se actualizan aquí.
 
 Se lee también dentro de la app, en `/caso/` (fuera de buscadores).
 
@@ -66,7 +66,7 @@ Principios de interfaz (también en `DESIGN.md`): mapa primero; directo frente a
 - **Plataforma:** web móvil instalable (PWA), con versión de escritorio que comparte el mismo lenguaje visual (panel de cristal flotante sobre el mapa).
 - **Tecnología:** Next.js 16 (export estático), TypeScript, Tailwind CSS v4, MapLibre GL con teselas de OpenFreeMap (datos de OpenStreetMap), service worker propio.
 - **Publicación:** GitLab Pages; integración continua de GitLab (que además ejecuta las mediciones programadas).
-- **Forma de trabajo:** iteración rápida con publicación continua; capturas reales de cada cambio antes de darlo por bueno; documentación en `README.md` (datos y técnica), `DESIGN.md` (diseño), `USABILITY.md` (usabilidad) y este documento.
+- **Forma de trabajo:** iteración rápida con publicación continua; capturas reales de cada cambio antes de darlo por bueno; documentación en `docs/NOTAS-TECNICAS.md` (datos y técnica), `README.md` (presentación en inglés), `DESIGN.md` (diseño), `USABILITY.md` (usabilidad) y este documento.
 
 ## 5. Los datos: fuente, pruebas y reglas de confianza
 
@@ -272,6 +272,7 @@ Formato: fecha · decisión · motivo (y alternativas si las hubo). Lo más reci
 
 | Fecha | Decisión | Motivo / alternativas |
 | --- | --- | --- |
+| 30 nov 2026 | README nuevo en inglés para GitHub y el portfolio: historia del proyecto, funciones, decisiones de diseño, cifras y cómo ejecutarlo, con cuatro capturas. El README técnico en español pasa a `docs/NOTAS-TECNICAS.md`. Espejo público en GitHub (`carlosdetoro/ya-llega`) desde GitLab | El README es lo primero que ve quien llega desde el portfolio; tiene que contar el porqué y el resultado, no la hoja de trabajo. GitLab sigue siendo el repositorio principal (publicación, mediciones, dirección de la app); GitHub da visibilidad sin cambiar nada de lo que funciona |
 | 30 nov 2026 | El origen del proyecto queda explícito en el caso: una herramienta para mi madre, frustrada con la web oficial | Es la razón real del proyecto y explica las prioridades: fiabilidad antes que funciones, lectura clara y uso con una mano |
 | 30 nov 2026 | Logotipo «ya llega»: se mantiene el ajuste original (Geist 600, −0,055 em) | Comparados cuatro ajustes a 21, 34 y 56 px junto al icono: el actual, 650 a −0,04 em, el mismo con más aire en la doble «l» y 700 a −0,035 em. Se queda el original: más compacto y coherente con los titulares de la app |
 | 28 nov 2026 | Nuevo nombre: «Ya llega» (subtítulo «autobuses de Logroño, en directo»). Logotipo en minúscula en Geist; el icono y el símbolo siguen siendo la ñ-recorrido de Trazo | La app oficial del Ayuntamiento se llama «Logroño Bus» desde el 1 sep 2026. Comparadas cuatro opciones con logotipo e icono en pantalla de inicio: Ya llega con el icono de Trazo, Ya llega con icono lima propio, La Eñe y Logrobús. Elegida la primera: dice lo que responde la app, se entiende sin conocerla y conserva la marca. Descartada Logrobús por sonar casi igual que la oficial; La Eñe, por menos obvia para quien visita la ciudad |

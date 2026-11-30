@@ -1,6 +1,6 @@
 # Ya llega · Evaluación de usabilidad
 
-12 de noviembre de 2026 · versión móvil · enlazada a la [hoja de ruta del README](README.md#hoja-de-ruta).
+12 de noviembre de 2026 · versión móvil · enlazada a la [hoja de ruta de las notas técnicas](docs/NOTAS-TECNICAS.md#hoja-de-ruta).
 
 ## Cómo se ha hecho
 
@@ -10,7 +10,7 @@
 | Auditoría automática de accesibilidad (axe-core, WCAG 2.1 AA) | Mapa, parada, línea, Líneas, Paradas, Sobre la app, Ruta |
 | Auditoría de objetivos táctiles (mínimo 44 × 44 px) | Las mismas 7 pantallas, a 390 × 844 |
 | Prueba de toque en paradas | 9 toques a 6, 14 y 20 px de la parada, con zoom 13,5, 14,5 y 15,5 |
-| Datos de campo anteriores | Precisión de posiciones y llegadas (ver README) |
+| Datos de campo anteriores | Precisión de posiciones y llegadas (ver docs/NOTAS-TECNICAS.md) |
 
 No hay pruebas con usuarios reales todavía: es lo siguiente que conviene hacer (ver [U17](#u17)).
 
@@ -45,12 +45,12 @@ Gravedad: **Alta** impide o confunde una tarea principal · **Media** la entorpe
 | <a id="u9"></a>U9 | Media | Llegadas | El destino se corta cuando hay chip de minutos («Palacio de Con…») | Destino en dos líneas | ✅ Arreglado |
 | <a id="u10"></a>U10 | Media | Buscador | Solo encuentra paradas por nombre o número y líneas por código; no calles ni sitios («Gran Vía», «hospital») | Buscar calles y lugares y mostrar las paradas cercanas | Descartado |
 | <a id="u11"></a>U11 | Media | Insignias | B1 y 4 (rojo oficial `#FD0200`) dan 4,1:1 con texto oscuro; con blanco, 4,0:1. Ningún texto llega a 4,5:1 | En el mapa, el rojo oficial; en las insignias, un tono un punto más oscuro (#EE0200) con cifras blancas, que llega a 4,5:1. La 1 pasa igual a #228704 con cifras blancas | ✅ Arreglado |
-| <a id="u12"></a>U12 | Media | Cristal | Con el cristal más transparente, la lectura sobre un mapa cargado al sol no está comprobada | Probar en el iPhone en exterior; si falla, subir el velo de la hoja (no el de los controles) | [Hoja de ruta 12](README.md#hoja-de-ruta) |
+| <a id="u12"></a>U12 | Media | Cristal | Con el cristal más transparente, la lectura sobre un mapa cargado al sol no está comprobada | Probar en el iPhone en exterior; si falla, subir el velo de la hoja (no el de los controles) | [Hoja de ruta 12](docs/NOTAS-TECNICAS.md#hoja-de-ruta) |
 | <a id="u13"></a>U13 | Baja | Llegadas | Casi todas las estimaciones llevan «≈» (la API las marca como poco precisas): el símbolo pierde significado | Medido: la API lo marca en el 100 % de las estimaciones en directo. Se deja de mostrar | ✅ Arreglado |
 | <a id="u14"></a>U14 | Baja | Llegadas | La leyenda «Minutos en directo; horas…» se repite debajo de cada parada | Solo en la ficha de parada | ✅ Arreglado |
 | <a id="u15"></a>U15 | Baja | Varios | Objetivos pequeños: selector Próximos/Líneas (34 px), «¿Me da tiempo?» (36 px), autobuses en la ficha de línea (26 px) | Todos a 44 px | ✅ Arreglado |
 | <a id="u16"></a>U16 | Baja | Favoritas | La estrella solo está arriba en las fichas; guardar no se descubre fácil | Favoritas con nombre y sentido (hecho); queda un aviso tras consultar la misma parada varias veces | Parcial: hoja de ruta 4 ✅ |
-| <a id="u17"></a>U17 | Baja | Proceso | Sin pruebas con personas | 5 personas de Logroño, 3 tareas: «¿cuándo llega tu autobús?», «guarda tu parada», «¿te da tiempo?» | [Hoja de ruta 12](README.md#hoja-de-ruta) |
+| <a id="u17"></a>U17 | Baja | Proceso | Sin pruebas con personas | 5 personas de Logroño, 3 tareas: «¿cuándo llega tu autobús?», «guarda tu parada», «¿te da tiempo?» | [Hoja de ruta 12](docs/NOTAS-TECNICAS.md#hoja-de-ruta) |
 
 ![Pestaña Ruta sin función (U2) y destino cortado en las llegadas (U9)](docs/usability/ruta-y-parada.jpg)
 
