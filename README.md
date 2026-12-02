@@ -84,7 +84,7 @@ Ya llega usa los datos públicos de ese servicio, pero no tiene relación con el
 
 Soy **Carlos de Toro**, diseñador de tipografías y de producto. Soy de Logroño y vivo en Londres. Trabajo entre el diseño de tipografías, las interfaces y los sistemas de diseño.
 
-- **Font developer en una fundición tipográfica de Londres** desde 2019. Construyo sistemas tipográficos multiescritura para productos digitales globales, y he trabajado en proyectos para clientes internacionales como Netflix y Amazon.
+- **Font developer en una fundición tipográfica de Londres** desde 2019. Construyo sistemas tipográficos multiescritura para productos digitales globales y clientes internacionales.
 - **Diseñador de tipografías.** Estudié en KABK Type and Media, en La Haya, y en EINA, en Barcelona. Entre mis tipografías están Recia (Indian Type Foundry), Azor y Spui, además de un revival de Jannon y trabajo en tipografía árabe.
 - **Herramientas.** Escribo scripts y herramientas en Python para automatizar la producción de fuentes.
 - **Diseño de producto.** Proyectos propios como Ya llega, donde hago todo el recorrido: investigación, datos, diseño, sistema de diseño y código.

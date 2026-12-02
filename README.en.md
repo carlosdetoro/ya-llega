@@ -86,7 +86,7 @@ Ya llega uses that service's public data but is not affiliated with the city cou
 
 I'm **Carlos de Toro**, a type and product designer from Logroño, based in London. I work in the space between type design, UI and design systems.
 
-- **Font developer at a London type foundry** since 2019. I build multi-script type systems for global digital products, and have contributed to projects for international clients such as Netflix and Amazon.
+- **Font developer at a London type foundry** since 2019. I build multi-script type systems for global digital products and international clients.
 - **Type designer.** I studied at KABK Type and Media in The Hague and at EINA in Barcelona. My typefaces include Recia (Indian Type Foundry), Azor and Spui, plus a Jannon revival and Arabic type design.
 - **Tools.** I write Python scripts and tools to automate font production.
 - **Product design.** Personal projects like Ya llega, where I do the whole journey: research, data, design, design system and code.
