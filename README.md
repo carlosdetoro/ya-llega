@@ -2,7 +2,9 @@
 
 **Español** · [English](README.en.md)
 
-**Los autobuses urbanos de Logroño, en directo.** Una app web para el móvil que te dice dónde está tu autobús y cuándo llega a tu parada, y que es honesta sobre lo segura que está.
+**Ya llega es una app web para los autobuses urbanos de Logroño (La Rioja, España).** Te dice en directo dónde está tu autobús y cuándo llega a tu parada, y es honesta sobre lo segura que está. Se abre en el navegador de cualquier móvil, sin instalar nada.
+
+> App **no oficial**, hecha por un particular. Para comprar billetes, recargar el bonobús o consultar avisos oficiales, usa los canales del Ayuntamiento de Logroño (ver [Canales oficiales](#canales-oficiales)).
 
 **[Abrir la app](https://logrobus-627fc3.gitlab.io)** · funciona en cualquier móvil y se instala desde el navegador · [caso de estudio en mi portfolio](https://carlosdetoro.com) (en inglés)
 
@@ -68,6 +70,23 @@ npm run build                               # sitio estático en out/
 - [DESIGN.md](DESIGN.md): la especificación del sistema de diseño.
 - [USABILITY.md](USABILITY.md): la evaluación de usabilidad y sus arreglos.
 - [docs/NOTAS-TECNICAS.md](docs/NOTAS-TECNICAS.md): fuentes de datos, pruebas de campo, arquitectura y hoja de ruta.
+
+## Canales oficiales
+
+El servicio de autobús urbano es del Ayuntamiento de Logroño. Sus canales oficiales son:
+
+- **App «Logroño Bus»** del Ayuntamiento: [App Store](https://apps.apple.com/es/app/logro%C3%B1o-bus/id6795094418) · [Google Play](https://play.google.com/store/apps/details?id=com.logrono.logronioapp). Billetes con código QR, recarga del bonobús, tiempos de paso y avisos.
+- **Web del transporte urbano:** [transporteurbano.logrono.es](https://transporteurbano.logrono.es/)
+
+Ya llega usa los datos públicos de ese servicio, pero no tiene relación con el Ayuntamiento.
+
+## Sobre mí
+
+Soy **Carlos de Toro**, diseñador visual y tipográfico. Soy de Logroño y vivo en Londres. Vengo del diseño de tipografías (estudié en KABK TypeMedia, en La Haya, y en EINA, en Barcelona) y hoy me centro en el diseño de producto y los sistemas de diseño: interfaces claras, accesibles y construidas con datos reales. Ya llega es un ejemplo de cómo trabajo, desde la investigación hasta el código.
+
+- Web y portfolio: [carlosdetoro.com](https://carlosdetoro.com)
+- Instagram: [@carlosdetoro](https://www.instagram.com/carlosdetoro/)
+- Threads: [@carlosdetoro](https://www.threads.net/@carlosdetoro)
 
 ## Sobre el proyecto
 

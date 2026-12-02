@@ -2,7 +2,9 @@
 
 [Español](README.md) · **English**
 
-**Real-time city buses for Logroño, Spain.** A mobile web app that tells you where your bus is and when it will reach your stop, and is honest about how sure it is.
+**Ya llega is a web app for the city buses of Logroño (La Rioja, Spain).** It shows live where your bus is and when it will reach your stop, and is honest about how sure it is. It opens in any phone's browser, with nothing to install.
+
+> **Unofficial** app, made by an individual. To buy tickets, top up the bus card or read official notices, use the Logroño city council's own channels (see [Official channels](#official-channels)).
 
 **[Open the app](https://logrobus-627fc3.gitlab.io)** · works on any phone, installable from the browser · Spanish interface · [case study on my portfolio](https://carlosdetoro.com)
 
@@ -70,6 +72,23 @@ This README is also available [in Spanish](README.md).
 - [DESIGN.md](DESIGN.md): the design system spec.
 - [USABILITY.md](USABILITY.md): usability review and fixes.
 - [docs/NOTAS-TECNICAS.md](docs/NOTAS-TECNICAS.md): data sources, field tests, architecture and roadmap.
+
+## Official channels
+
+The city bus service belongs to the Ayuntamiento de Logroño (city council). Its official channels are:
+
+- **"Logroño Bus" app** by the city council: [App Store](https://apps.apple.com/es/app/logro%C3%B1o-bus/id6795094418) · [Google Play](https://play.google.com/store/apps/details?id=com.logrono.logronioapp). QR tickets, bus card top-ups, arrival times and notices.
+- **Urban transport website:** [transporteurbano.logrono.es](https://transporteurbano.logrono.es/)
+
+Ya llega uses that service's public data but is not affiliated with the city council.
+
+## About me
+
+I'm **Carlos de Toro**, a visual and type designer from Logroño, based in London. I come from type design (KABK TypeMedia in The Hague and EINA in Barcelona) and now focus on product design and design systems: clear, accessible interfaces built on real data. Ya llega shows how I work, from research to code.
+
+- Website and portfolio: [carlosdetoro.com](https://carlosdetoro.com)
+- Instagram: [@carlosdetoro](https://www.instagram.com/carlosdetoro/)
+- Threads: [@carlosdetoro](https://www.threads.net/@carlosdetoro)
 
 ## About
 
