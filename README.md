@@ -82,11 +82,19 @@ Ya llega usa los datos públicos de ese servicio, pero no tiene relación con el
 
 ## Sobre mí
 
-Soy **Carlos de Toro**, diseñador visual y tipográfico. Soy de Logroño y vivo en Londres. Vengo del diseño de tipografías (estudié en KABK TypeMedia, en La Haya, y en EINA, en Barcelona) y hoy me centro en el diseño de producto y los sistemas de diseño: interfaces claras, accesibles y construidas con datos reales. Ya llega es un ejemplo de cómo trabajo, desde la investigación hasta el código.
+Soy **Carlos de Toro**, diseñador de tipografías y de producto. Soy de Logroño y vivo en Londres. Trabajo entre el diseño de tipografías, las interfaces y los sistemas de diseño.
+
+- **Font developer en una fundición tipográfica de Londres** desde 2019. Construyo sistemas tipográficos multiescritura para productos digitales globales, y he trabajado en proyectos para clientes internacionales como Netflix y Amazon.
+- **Diseñador de tipografías.** Estudié en KABK Type and Media, en La Haya, y en EINA, en Barcelona. Entre mis tipografías están Recia (Indian Type Foundry), Azor y Spui, además de un revival de Jannon y trabajo en tipografía árabe.
+- **Herramientas.** Escribo scripts y herramientas en Python para automatizar la producción de fuentes.
+- **Diseño de producto.** Proyectos propios como Ya llega, donde hago todo el recorrido: investigación, datos, diseño, sistema de diseño y código.
+
+Enlaces:
 
 - Web y portfolio: [carlosdetoro.com](https://carlosdetoro.com)
-- Instagram: [@carlosdetoro](https://www.instagram.com/carlosdetoro/)
-- Threads: [@carlosdetoro](https://www.threads.net/@carlosdetoro)
+- LinkedIn: [carlosdetoro](https://www.linkedin.com/in/carlosdetoro/)
+- Instagram: [@carlosdetoro](https://www.instagram.com/carlosdetoro)
+- Threads: [@carlosdetoro](https://www.threads.com/@carlosdetoro)
 
 ## Sobre el proyecto
 
