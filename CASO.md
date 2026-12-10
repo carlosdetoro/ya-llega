@@ -231,6 +231,7 @@ Evaluación del 12 nov 2026 (informe completo en `USABILITY.md`):
 
 | Idea | Motivo |
 | --- | --- |
+| «Cuánto se retrasa» (puntualidad por línea y hora) | Se diseñó y se programó (10 dic 2026), pero para que la cifra siga siendo cierta habría que volver a medir cada pocos meses, cuando cambian horarios u obras. Carlos no quiere mediciones continuas: si hay que medir a menudo, la función no compensa. |
 | Colores de línea en pastel | Se planteó y no se hizo: se perdería el vínculo con los colores reales de los autobuses; la accesibilidad se resolvió con los modos daltónicos. |
 | Agrupar autobuses solapados en el mapa | Descartado por decisión de producto. |
 | Buscar calles y lugares | Descartado por decisión de producto. |
@@ -274,6 +275,7 @@ Formato: fecha · decisión · motivo (y alternativas si las hubo). Lo más reci
 
 | Fecha | Decisión | Motivo / alternativas |
 | --- | --- | --- |
+| 10 dic 2026 | Se descarta «Cuánto se retrasa» antes de publicarla | Medirla bien pedía unas 4 semanas de tandas y repetirlas cada pocos meses para que no se quedara vieja; Carlos prefiere no tener mediciones constantes. Queda en ideas descartadas |
 | 10 dic 2026 | «A qué hora llego»: trayectos guardados, **solo directos**, varios y con nombre, arriba en Inicio y en Favoritas. Hora de llegada desde el propio autobús cuando se ve en el mapa (sus paradas siguientes) o, si no, salida más el recorrido a velocidad media con el sesgo medido. Se crean en `/trayecto/` («Desde», «Hasta» solo con paradas con autobús directo, nombre) o desde la ficha de la parada | Decidido con Carlos: sin transbordos (dos estimaciones encadenadas y la espera entre ellas dejarían de ser fiables); varios trayectos con nombre en vez de uno solo que se invierte por la hora |
 | 10 dic 2026 | La vuelta busca sola las paradas de enfrente: si el trayecto invertido no tiene autobús directo, prueba las paradas a menos de 300 m de origen y destino y elige la pareja con menos metros a pie, y lo dice («Subes en Portillejo (70), a 25 m») | Al probarlo, la vuelta casi siempre salía «sin autobús directo»: en Logroño el autobús de vuelta para en la acera de enfrente o en otra calle, con otro número de parada. Elegido por Carlos frente a proponer la vuelta al crear el trayecto o quitar las flechas |
 | 10 dic 2026 | «Escuchar»: lee las llegadas con la voz del móvil (Web Speech API, sin servidor), **solo al tocar**, en la ficha de la parada y en cada trayecto; frases cortas («El 2 hacia Manresa, en 6 minutos»; horas «las 8 y 3»). Los trayectos viajan también en el enlace para llevar las favoritas a otro móvil | Elegido por Carlos frente a leer al abrir la app (podría sonar en un sitio en silencio). El enlace permite preparar los trayectos de otra persona y pasárselos |
