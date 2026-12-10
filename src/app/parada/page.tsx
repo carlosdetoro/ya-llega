@@ -7,7 +7,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { rememberStop } from "@/components/recents-store";
-import { ArrivalsBoard } from "@/components/arrivals";
+import { ArrivalsBoard, useArrivals } from "@/components/arrivals";
+import { SpeakButton, stopSpeech } from "@/components/speak";
 import { useTransit } from "@/components/transit-context";
 import { BackLink, Empty, ErrorNote, FavouriteButton, LineBadge, Skeleton } from "@/components/ui";
 import { lineHref } from "@/lib/routes";
@@ -18,10 +19,12 @@ type Tab = "next" | "lines";
 
 function StopPage() {
   const id = useSearchParams().get("id") ?? "";
-  const { network, networkError, stopById, lineById, favourites, toggleFavouriteStop } = useTransit();
+  const { network, networkError, stopById, lineById, favourites, toggleFavouriteStop, now } = useTransit();
   const [tab, setTab] = useState<Tab>("next");
   const editing = useEditingFavourite();
   const known = stopById.has(id);
+  // Same cached request as the board below: for "Escuchar".
+  const feed = useArrivals(known ? id : null);
   useEffect(() => {
     if (known) rememberStop(id);
   }, [id, known]);
@@ -125,7 +128,24 @@ function StopPage() {
 
       <div className="mt-3" role="tabpanel">
         {tab === "next" ? (
-          <ArrivalsBoard stopId={stop.id} legend alerts />
+          <>
+            <ArrivalsBoard stopId={stop.id} legend alerts />
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1">
+              <SpeakButton
+                text={() =>
+                  stopSpeech(
+                    favourites.labels?.[stop.id]?.name ?? stop.name,
+                    feed.data?.arrivals ?? [],
+                    (id) => lineById.get(id)?.code ?? id,
+                    now,
+                  )
+                }
+              />
+              <Link href={`/trayecto/?from=${stop.id}`} className="inline-flex min-h-[44px] items-center text-[14px] font-medium text-accent">
+                Crear un trayecto desde aquí
+              </Link>
+            </div>
+          </>
         ) : (
           <ul className="list-card">
             {lines.map((l) => (

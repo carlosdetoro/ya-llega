@@ -146,6 +146,8 @@ export interface Favourites {
   labels?: Record<string, FavouriteLabel>;
   /** Stop the installed app opens on. */
   startStop?: string;
+  /** Saved direct journeys ("Casa → Trabajo"). */
+  journeys?: { id: string; name: string; from: string; to: string }[];
 }
 
 export interface FavouriteLabel {

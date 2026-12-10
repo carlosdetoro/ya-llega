@@ -222,6 +222,8 @@ Del [informe de usabilidad](../USABILITY.md) (los arreglos rápidos, U1, U3, U4,
 | 41 | Paradas vistas hace poco en el buscador | Análisis F6 | ✅ |
 | 42 | Llevar las favoritas a otro móvil con un enlace | Análisis F7 | ✅ |
 | 43 | Llegadas anunciadas al lector de pantalla | Análisis F8 | ✅ |
+| 44 | «A qué hora llego»: trayectos directos guardados, llegada estimada, vuelta por las paradas de enfrente (`src/lib/journey.ts`, `/trayecto/`) | Petición | ✅ |
+| 45 | «Escuchar»: llegadas en voz alta con Web Speech API, solo al tocar (`src/components/speak.tsx`) | Petición | ✅ |
 
 Más adelante:
 

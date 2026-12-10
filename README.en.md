@@ -24,6 +24,8 @@ I live in London, so I built it remotely for her first, and I test it on these b
 - **Tell me when it's 5 minutes away.** Follows that bus and warns you with vibration and sound.
 - **Tell me when we arrive.** On the bus, pick your stop and the phone warns you when it is next.
 - **Service notices** on the lines and stops they affect, **last bus of the night**, and **how to pay** with the nearest top-up points.
+- **What time do I get there?** Save your journeys ("Home → Centre") and the app tells you when your bus leaves and when you'll arrive. For the way back it finds the stop across the street.
+- **Listen.** A button reads a stop's or a journey's arrivals out loud.
 
 ![The trip band with real buses: riding, your stop is next, arrived](docs/images/trip.jpg)
 

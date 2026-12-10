@@ -14,6 +14,7 @@ import { useTransit } from "@/components/transit-context";
 import { ErrorNote, LineBadge, SectionTitle, Skeleton } from "@/components/ui";
 import { setQuery, useQuery, useSearching } from "@/components/ui-store";
 import { Onboarding } from "@/components/onboarding";
+import { JourneyCard } from "@/components/journey";
 import { PayLink } from "@/components/pay-link";
 import { clearRecents, useRecentStops } from "@/components/recents-store";
 import { InstallHint } from "@/components/install-hint";
@@ -475,6 +476,14 @@ export default function HomePage() {
         <>
           {!onboarded && <Onboarding />}
           <InstallHint />
+          {/* Saved journeys first: they answer the question you open the app with. */}
+          {(favourites.journeys?.length ?? 0) > 0 && (
+            <div className="mb-6 space-y-3">
+              {favourites.journeys!.map((j) => (
+                <JourneyCard key={j.id} journey={j} />
+              ))}
+            </div>
+          )}
           {nearest && (
             <NearestStop
               stop={nearest.stop}

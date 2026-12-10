@@ -24,6 +24,8 @@ Vivo en Londres, así que la hice a distancia, primero para ella, y la pruebo en
 - **Avísame cuando falten 5 minutos.** Sigue a ese autobús y te avisa con vibración y sonido.
 - **Avísame al llegar.** En el autobús, eliges tu parada y el móvil te avisa cuando es la siguiente.
 - **Avisos del servicio** en las líneas y paradas afectadas, **último autobús de la noche** y **cómo pagar**, con los puntos de recarga más cercanos.
+- **¿A qué hora llego?** Guardas tus trayectos («Casa → Centro») y la app te dice cuándo sale tu autobús y a qué hora llegarás. Para la vuelta busca sola la parada de enfrente.
+- **Escuchar.** Un botón lee en voz alta las llegadas de la parada o del trayecto.
 
 ![La banda de viaje con autobuses reales: en camino, tu parada es la siguiente, has llegado](docs/images/trip.jpg)
 

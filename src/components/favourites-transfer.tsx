@@ -9,14 +9,17 @@ function count(f: Favourites): string {
   const parts: string[] = [];
   if (f.stops.length) parts.push(f.stops.length === 1 ? "1 parada" : `${f.stops.length} paradas`);
   if (f.lines.length) parts.push(f.lines.length === 1 ? "1 línea" : `${f.lines.length} líneas`);
-  return parts.join(" y ");
+  const j = f.journeys?.length ?? 0;
+  if (j) parts.push(j === 1 ? "1 trayecto" : `${j} trayectos`);
+  if (parts.length <= 1) return parts.join("");
+  return `${parts.slice(0, -1).join(", ")} y ${parts[parts.length - 1]}`;
 }
 
 /** "Llevar mis favoritas a otro móvil": a link that carries them, shared or copied in the tap. */
 export function FavouritesShare() {
   const { favourites } = useTransit();
   const [copied, setCopied] = useState(false);
-  if (favourites.stops.length + favourites.lines.length === 0) return null;
+  if (favourites.stops.length + favourites.lines.length + (favourites.journeys?.length ?? 0) === 0) return null;
 
   const send = () => {
     const url = `${location.origin}${location.pathname}?importar=${packFavourites(favourites)}`;
@@ -44,7 +47,7 @@ export function FavouritesShare() {
         <span className="min-w-0 flex-1">
           <span className="block text-[15px] font-semibold">{copied ? "Enlace copiado" : "Llevar mis favoritas a otro móvil"}</span>
           <span className="block text-[13px] text-ink-2">
-            Un enlace con tus paradas, sus nombres y filtros. Ábrelo en el otro móvil. No hace falta cuenta.
+            Un enlace con tus paradas, sus nombres y filtros, y tus trayectos. Ábrelo en el otro móvil. No hace falta cuenta.
           </span>
         </span>
       </button>
@@ -79,6 +82,9 @@ export function FavouritesImport() {
   const fresh: Favourites = {
     stops: valid.stops.filter((id) => !favourites.stops.includes(id)),
     lines: valid.lines.filter((id) => !favourites.lines.includes(id)),
+    journeys: (valid.journeys ?? []).filter(
+      (j) => stopById.has(j.from) && stopById.has(j.to) && !(favourites.journeys ?? []).some((m) => m.from === j.from && m.to === j.to),
+    ),
   };
   const what = count(fresh);
 

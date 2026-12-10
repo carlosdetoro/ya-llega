@@ -11,6 +11,8 @@ interface Packed {
   l: string[];
   n?: Record<string, FavouriteLabel>;
   h?: string;
+  /** Journeys: [name, from, to]. */
+  j?: [string, string, string][];
 }
 
 const ID = /^[\w-]{1,16}$/;
@@ -33,6 +35,7 @@ export function packFavourites(f: Favourites): string {
   const labels = Object.fromEntries(Object.entries(f.labels ?? {}).filter(([id]) => f.stops.includes(id)));
   if (Object.keys(labels).length > 0) p.n = labels;
   if (f.startStop) p.h = f.startStop;
+  if (f.journeys?.length) p.j = f.journeys.map((x) => [x.name, x.from, x.to]);
   return toBase64Url(JSON.stringify(p));
 }
 
@@ -52,7 +55,12 @@ export function unpackFavourites(code: string): Favourites | null {
       if (label.name || label.only?.length) labels[id] = label;
     }
     const startStop = typeof p.h === "string" && stops.includes(p.h) ? p.h : undefined;
-    return { stops, lines, labels, startStop };
+    const journeys = (Array.isArray(p.j) ? p.j : [])
+      .filter((x): x is [string, string, string] => Array.isArray(x) && x.length === 3 && x.every((v) => typeof v === "string"))
+      .filter(([name, a, b]) => ID.test(a) && ID.test(b) && name.trim().length > 0)
+      .slice(0, 20)
+      .map(([name, from, to], i) => ({ id: `j${Date.now().toString(36)}${i}`, name: name.trim().slice(0, 40), from, to }));
+    return { stops, lines, labels, startStop, journeys };
   } catch {
     return null;
   }
@@ -63,5 +71,10 @@ export function mergeFavourites(mine: Favourites, incoming: Favourites): Favouri
   const stops = [...mine.stops, ...incoming.stops.filter((id) => !mine.stops.includes(id))];
   const lines = [...mine.lines, ...incoming.lines.filter((id) => !mine.lines.includes(id))];
   const labels = { ...(incoming.labels ?? {}), ...(mine.labels ?? {}) };
-  return { stops, lines, labels, startStop: mine.startStop ?? incoming.startStop };
+  const mineJ = mine.journeys ?? [];
+  const journeys = [
+    ...mineJ,
+    ...(incoming.journeys ?? []).filter((j) => !mineJ.some((m) => m.from === j.from && m.to === j.to)),
+  ];
+  return { stops, lines, labels, startStop: mine.startStop ?? incoming.startStop, journeys };
 }
