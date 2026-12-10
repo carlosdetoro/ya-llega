@@ -224,6 +224,10 @@ Del [informe de usabilidad](../USABILITY.md) (los arreglos rápidos, U1, U3, U4,
 | 43 | Llegadas anunciadas al lector de pantalla | Análisis F8 | ✅ |
 | 44 | «A qué hora llego»: trayectos directos guardados, llegada estimada, vuelta por las paradas de enfrente (`src/lib/journey.ts`, `/trayecto/`) | Petición | ✅ |
 | 45 | «Escuchar»: llegadas en voz alta con Web Speech API, solo al tocar (`src/components/speak.tsx`) | Petición | ✅ |
+| 46 | Buscar por sitios conocidos (Espolón, Gran Vía, Universidad…) además de por nombre y número de parada | [U18](../USABILITY.md#u18) | ⬜ |
+| 47 | Distinguir paradas con el mismo nombre: sentido de sus líneas en los resultados | [U19](../USABILITY.md#u19) | ⬜ |
+| 48 | Texto mínimo de 13 px en pestañas, insignias y «min» | [U20](../USABILITY.md#u20) | ⬜ |
+| 49 | Corregir la errata «Pradoviejoo» de los datos del servicio | [U21](../USABILITY.md#u21) | ⬜ |
 
 Más adelante:
 

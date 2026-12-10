@@ -51,6 +51,10 @@ Gravedad: **Alta** impide o confunde una tarea principal · **Media** la entorpe
 | <a id="u15"></a>U15 | Baja | Varios | Objetivos pequeños: selector Próximos/Líneas (34 px), «¿Me da tiempo?» (36 px), autobuses en la ficha de línea (26 px) | Todos a 44 px | ✅ Arreglado |
 | <a id="u16"></a>U16 | Baja | Favoritas | La estrella solo está arriba en las fichas; guardar no se descubre fácil | Favoritas con nombre y sentido (hecho); queda un aviso tras consultar la misma parada varias veces | Parcial: hoja de ruta 4 ✅ |
 | <a id="u17"></a>U17 | Baja | Proceso | Sin pruebas con personas | 5 personas de Logroño, 3 tareas: «¿cuándo llega tu autobús?», «guarda tu parada», «¿te da tiempo?» | [Hoja de ruta 12](docs/NOTAS-TECNICAS.md#hoja-de-ruta) |
+| <a id="u18"></a>U18 | Alta | Buscar | Los sitios conocidos no se encuentran: «Gran Vía», «Universidad» o «Espolón» dan «Ninguna parada se llama…»; las paradas tienen nombres de calles o personas | Sinónimos de los sitios más conocidos apuntando a sus paradas; «Ver en el mapa» cuando no hay resultado | [Hoja de ruta 46](docs/NOTAS-TECNICAS.md#hoja-de-ruta) |
+| <a id="u19"></a>U19 | Alta | Buscar | 86 de los 147 nombres de parada se repiten («Ayuntamiento» ×4, «Club Deportivo» ×5) y los resultados no dicen hacia dónde van los autobuses de cada una | En cada resultado con nombre repetido, el sentido de sus líneas («hacia Varea») | [Hoja de ruta 47](docs/NOTAS-TECNICAS.md#hoja-de-ruta) |
+| <a id="u20"></a>U20 | Media | Lectura | Textos por debajo de 13 px en elementos que se leen siempre: pestañas (11 px), insignias de línea en listas (11–12 px), «min» (12 px); 25 textos de menos de 13 px en la ficha de parada | Mínimo 13 px en esos elementos, sin cambiar la composición | [Hoja de ruta 48](docs/NOTAS-TECNICAS.md#hoja-de-ruta) |
+| <a id="u21"></a>U21 | Baja | Datos | Errata del servicio a la vista: «Palacio de Congresos – Pradoviejoo» | Corregir erratas conocidas al leer los datos | [Hoja de ruta 49](docs/NOTAS-TECNICAS.md#hoja-de-ruta) |
 
 ![Pestaña Ruta sin función (U2) y destino cortado en las llegadas (U9)](docs/usability/ruta-y-parada.jpg)
 
