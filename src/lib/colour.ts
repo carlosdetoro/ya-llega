@@ -45,7 +45,8 @@ export function lineColour(official: string): LineColour {
   // official colour.
   let fill = rgb;
   if (Math.max(contrast(rgb, WHITE), contrast(rgb, INK)) < 4.5) {
-    for (let i = 0; i < 20 && contrast(fill, WHITE) < 4.5; i++) fill = fill.map((c) => c * 0.94) as RGB;
+    // 4.6, not 4.5: a hair of margin so the badge never lands on the edge of the threshold.
+    for (let i = 0; i < 20 && contrast(fill, WHITE) < 4.6; i++) fill = fill.map((c) => c * 0.94) as RGB;
     onFill = "#ffffff";
   }
   let ink = rgb;

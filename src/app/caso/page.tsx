@@ -2,12 +2,15 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import Link from "next/link";
 import { marked } from "marked";
-import { BASE_PATH } from "@/lib/routes";
 
 /**
  * Internal case study: CASO.md rendered as it is, at build time. The document is the source of
  * truth and is edited there; this page only shows it. Image paths "public/…" become site paths.
  */
+// Read here, not from "@/lib/routes": that module is a client one, and on this server page its
+// exports arrive as client references (the images got a function as their path).
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 function render(): string {
   const md = readFileSync(join(process.cwd(), "CASO.md"), "utf8");
   const slug = (t: string) =>
@@ -23,7 +26,9 @@ function render(): string {
     return `<h${depth} id="${slug(text)}">${text}</h${depth}>`;
   };
   const html = marked.parse(md, { renderer, async: false }) as string;
-  return html.replace(/src="public\//g, `src="${BASE_PATH}/`).replace(/href="(?:\.\/)?(README|DESIGN|USABILITY|docs\/NOTAS-TECNICAS)\.md/g, 'href="#');
+  return html.replace(/src="public\//g, `src="${BASE_PATH}/`).replace(/href="(?:\.\/)?(README|DESIGN|USABILITY|docs\/NOTAS-TECNICAS)\.md/g, 'href="#')
+    // Wide tables scroll sideways on a phone: focusable so the keyboard can scroll them too.
+    .replace(/<table>/g, '<table tabindex="0">');
 }
 
 export default function CaseStudyPage() {

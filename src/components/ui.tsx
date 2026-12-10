@@ -14,8 +14,9 @@ export function LineBadge({ line, size = 14 }: { line: BusLine; size?: number })
       className="badge"
       data-night={line.isNight}
       style={{ background: line.colour.fill, color: line.colour.onFill, fontSize: size }}
-      aria-label={`Línea ${line.code}`}
     >
+      {/* Read as "Línea 3", seen as "3": a label on a plain span is not announced everywhere. */}
+      <span className="sr-only">Línea </span>
       {line.code}
     </span>
   );
