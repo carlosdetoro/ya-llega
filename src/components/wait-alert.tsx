@@ -138,7 +138,7 @@ export function WaitBanner() {
             {w.headsign ? `, hacia ${w.headsign}` : ""}
             {w.scheduled ? " · según horario" : ""}
           </span>
-          <span className="block text-[12px] text-ink-3">Deja la app abierta: te aviso con vibración y sonido.</span>
+          <span className="block text-[13px] text-ink-3">Deja la app abierta: te aviso con vibración y sonido.</span>
         </span>
       </Link>
       <Close label="Quitar el aviso" />

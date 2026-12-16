@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { AppIcon, TrazoLoader, TrazoMark, Wordmark } from "./brand";
+import { AppIcon, TrazoLoader, Wordmark } from "./brand";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Component, type ReactNode, Suspense, useEffect, useRef, useState } from "react";
 import { requestLocation } from "./location-store";
@@ -123,6 +123,8 @@ const ICONS = {
   stops:
     "M12 21s-6-5.5-6-11a6 6 0 1112 0c0 5.5-6 11-6 11zm0-8.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z",
   star: "M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z",
+  settings:
+    "M4 7h9.8M18.2 7H20M4 17h3.8M12.2 17H20M18.2 7a2.2 2.2 0 1 1-4.4 0a2.2 2.2 0 1 1 4.4 0M12.2 17a2.2 2.2 0 1 1-4.4 0a2.2 2.2 0 1 1 4.4 0",
 };
 
 const GLASS_STYLES = ["cristal", "transparente", "lente", "iris"];
@@ -135,11 +137,19 @@ const NAV = [
   { href: "/favoritas", label: "Favoritas", icon: ICONS.star },
 ] as const;
 
+/* On the phone, Ajustes is a tab with its name: behind the logo nobody found it (usability report, roadmap 50).
+   On desktop it stays as the icon in the panel header. */
+const PHONE_NAV = [...NAV, { href: "/ajustes", label: "Ajustes", icon: ICONS.settings }] as const;
+
+/** Pages reached from Ajustes keep its tab lit. */
+const SETTINGS_PAGES = /^\/(ajustes|acerca|daltonismo|caso|sistema)(\/|$)/;
+
 function isActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
   // A stop or line page belongs to its list's tab.
   if (href === "/paradas" && /^\/parada\/?$/.test(pathname)) return true;
   if (href === "/lineas" && /^\/linea\/?$/.test(pathname)) return true;
+  if (href === "/ajustes") return SETTINGS_PAGES.test(pathname);
   return pathname.startsWith(href);
 }
 
@@ -187,7 +197,7 @@ function LiveStatus() {
     <div className="flex items-center gap-2">
       <StatusPill state={vehiclesState} tick={tick} />
       {vehiclesState === "live" && (
-        <span className="tnum text-[12px] text-ink-3">{count} {count === 1 ? "autobús" : "autobuses"}</span>
+        <span className="tnum text-[13px] text-ink-3">{count} {count === 1 ? "autobús" : "autobuses"}</span>
       )}
     </div>
   );
@@ -305,13 +315,6 @@ function TopBar() {
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-2.5">
-        <Link
-          href="/ajustes"
-          aria-label="Ajustes"
-          className={roundButton}
-        >
-          <TrazoMark size={30} />
-        </Link>
         <label className="glass pointer-events-auto flex h-[50px] min-w-0 flex-1 items-center gap-2.5 rounded-full pl-[18px] pr-2 focus-within:ring-2 focus-within:ring-ink/70">
           <svg
             width="19"
@@ -398,14 +401,15 @@ function TabBar({
     <nav
       ref={innerRef}
       aria-label="Principal"
-      className="absolute inset-x-[10px] z-20 md:hidden"
+      className="absolute inset-x-[6px] z-20 min-[360px]:inset-x-[10px] md:hidden"
       style={{
         bottom: "max(var(--tab-gap), calc(env(safe-area-inset-bottom) + 8px))",
       }}
     >
-      {/* One capsule for the four places, Favoritas included. */}
-      <ul className="glass grid h-[var(--tab-h)] grid-cols-4 gap-1 rounded-full p-1">
-        {NAV.map((item) => {
+      {/* One capsule for the five places, Favoritas and Ajustes included. */}
+      {/* At 320 px (iPhone SE) five 13 px names only fit without the gaps and a hair tighter. */}
+      <ul className="glass grid h-[var(--tab-h)] grid-cols-5 gap-0 rounded-full p-1 tracking-[-0.01em] min-[360px]:gap-1 min-[360px]:tracking-normal">
+        {PHONE_NAV.map((item) => {
           const active = isActive(pathname, item.href);
           const star = item.href === "/favoritas";
           return (
@@ -424,7 +428,7 @@ function TabBar({
                   }
                 }}
                 aria-current={active ? "page" : undefined}
-                className={`flex h-full flex-col items-center justify-center gap-0.5 rounded-full text-[11px] transition-colors ${
+                className={`flex h-full flex-col items-center justify-center gap-0.5 rounded-full text-[13px] transition-colors ${
                   active
                     ? "bg-white/60 font-semibold text-accent shadow-[inset_0_1px_0_rgb(255_255_255/0.95),0_2px_10px_rgb(20_24_27/0.12)]"
                     : "font-medium text-ink active:bg-white/40"
@@ -561,7 +565,7 @@ function Shell({ children }: { children: ReactNode }) {
           <div className="scroll-thin min-h-0 flex-1 overflow-y-auto px-5 pb-6 pt-5">
             {children}
           </div>
-          <footer className="flex gap-4 border-t border-rule px-5 py-3 text-[12px] text-ink-3">
+          <footer className="flex gap-4 border-t border-rule px-5 py-3 text-[13px] text-ink-3">
             <Link href="/avisos" className="hover:text-ink">
               Avisos del servicio
             </Link>

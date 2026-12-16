@@ -93,7 +93,7 @@ export default function FavouritesPage() {
               Editar
             </button>
             {geo.status === "ok" && (
-              <span className="shrink-0 text-[12.5px] text-ink-3">
+              <span className="shrink-0 text-[13px] text-ink-3">
                 {(() => {
                   const m = distanceM(geo, s);
                   return m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1).replace(".", ",")} km`;

@@ -29,7 +29,7 @@ function DirectionSwitch({ line }: { line: BusLine }) {
               on ? "bg-white/95 font-semibold shadow-[0_2px_8px_rgb(20_24_27/0.12)]" : "text-ink-2 hover:text-ink"
             }`}
           >
-            <span className="block text-[11px] font-normal text-ink-3">Hacia</span>
+            <span className="block text-[13px] font-normal text-ink-3">Hacia</span>
             {d.headsign}
           </button>
         );
@@ -70,10 +70,10 @@ function StopStrip({ line, direction, vehicles }: { line: BusLine; direction: Di
               <button
                 key={v.id}
                 onClick={() => selectVehicle(v.id)}
-                className="relative -ml-9 flex min-h-[44px] w-full items-center gap-2 py-1 pl-[5px] text-left text-[12px] text-ink-2"
+                className="relative -ml-9 flex min-h-[44px] w-full items-center gap-2 py-1 pl-[5px] text-left text-[13px] text-ink-2"
                 aria-label={`Autobús ${v.id} llegando a ${stop?.name ?? id}`}
               >
-                <span className="badge relative z-[1] text-[11px]" data-night={line.isNight} style={{ background: line.colour.fill, color: line.colour.onFill, boxShadow: "0 0 0 2px var(--paper-raised)" }}>
+                <span className="badge relative z-[1] text-[13px]" data-night={line.isNight} style={{ background: line.colour.fill, color: line.colour.onFill, boxShadow: "0 0 0 2px var(--paper-raised)" }}>
                   <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden>
                     <path d="M5 16V7a3 3 0 013-3h8a3 3 0 013 3v9M5 16h14M5 16v2m14-2v2M8 13h.01M16 13h.01M5 10h14" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" />
                   </svg>
@@ -98,7 +98,7 @@ function StopStrip({ line, direction, vehicles }: { line: BusLine; direction: Di
               <span className={`flex-1 text-[14px] group-hover:underline ${terminal ? "font-semibold" : ""}`}>
                 {stop?.name ?? `Parada ${id}`}
               </span>
-              <span className="tnum text-[12px] text-ink-3">{id}</span>
+              <span className="tnum text-[13px] text-ink-3">{id}</span>
             </Link>
           </li>
         );
@@ -151,7 +151,7 @@ function Timetable({ timetable, direction }: { timetable: LineTimetable; directi
           })}
         </ul>
       )}
-      <div className="mt-3 flex items-center justify-between text-[12px] text-ink-3">
+      <div className="mt-3 flex items-center justify-between text-[13px] text-ink-3">
         <span>Salidas desde la primera parada del recorrido, según el horario de hoy.</span>
         {d.departures.length > 12 && (
           <button onClick={() => setShowAll((s) => !s)} className="font-medium text-ink-2 underline underline-offset-2">
@@ -225,7 +225,7 @@ function LinePage() {
 
       <SectionTitle
         aside={
-          <span className="tnum text-[12px] text-ink-3">
+          <span className="tnum text-[13px] text-ink-3">
             {mode === "demo"
               ? `${inDir.length} en la grabación`
               : vehiclesState === "unavailable"

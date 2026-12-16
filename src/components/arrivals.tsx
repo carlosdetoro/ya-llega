@@ -153,7 +153,7 @@ function catchFor(
 function Subline({ parts }: { parts: { text: string; tone: string }[] }) {
   if (parts.length === 0) return null;
   return (
-    <span className="block truncate text-[12.5px] leading-tight">
+    <span className="block truncate text-[13px] leading-tight">
       {parts.map((p, i) => (
         <span key={i} className={p.tone}>
           {i > 0 && <span className="text-ink-3"> · </span>}
@@ -250,7 +250,7 @@ function Minutes({ a, now }: { a: StopArrival; now: number }) {
           <span className="brand-title text-[20px] leading-none">
             {m}
           </span>
-          <span className="text-[12px] font-medium">min</span>
+          <span className="text-[13px] font-medium">min</span>
         </span>
       )}
     </span>
@@ -561,7 +561,7 @@ function WaitPicker({ stopId, g, now }: { stopId: string; g: Group; now: number 
         </div>
       )}
       {any && options.some((o) => o.bus && o.bus !== g.items[0]) && (
-        <p className="mt-1.5 text-[12px] text-ink-3">Si el primero llega antes, te aviso del siguiente.</p>
+        <p className="mt-1.5 text-[13px] text-ink-3">Si el primero llega antes, te aviso del siguiente.</p>
       )}
     </div>
   );
@@ -692,7 +692,7 @@ export function ArrivalsBoard({
           .sort((a, b) => firstNext.get(a.id)! - firstNext.get(b.id)!)
           .map((l) => (
             <span key={l.id} className="inline-flex items-center gap-1">
-              <LineBadge line={l} size={11} />
+              <LineBadge line={l} size={13} />
               <span className="tnum font-medium text-ink">
                 {displayClock(minutesToClock(firstNext.get(l.id)!))}
               </span>
@@ -702,12 +702,12 @@ export function ArrivalsBoard({
     ) : null;
   const finishedNote =
     finished.length > 0 || noService.length > 0 ? (
-      <div className="mt-2 space-y-1 px-1 text-[12.5px] text-ink-2">
+      <div className="mt-2 space-y-1 px-1 text-[13px] text-ink-2">
         {finished.length > 0 && (
           <p className="flex flex-wrap items-center gap-1.5">
             Ya no pasan hoy:
             {finished.map((l) => (
-              <LineBadge key={l.id} line={l} size={11} />
+              <LineBadge key={l.id} line={l} size={13} />
             ))}
           </p>
         )}
@@ -716,7 +716,7 @@ export function ArrivalsBoard({
           <p className="flex flex-wrap items-center gap-1.5">
             {noService.every((l) => l.isNight) ? "Hoy no circulan los búhos:" : "Hoy no circulan:"}
             {noService.map((l) => (
-              <LineBadge key={l.id} line={l} size={11} />
+              <LineBadge key={l.id} line={l} size={13} />
             ))}
           </p>
         )}
@@ -754,7 +754,7 @@ export function ArrivalsBoard({
         {/* Everything has finished: the title says so; only the next day's first buses remain. */}
         {allDone
           ? firstRow && (
-              <div className="mt-2 px-1 text-[12.5px] text-ink-2">
+              <div className="mt-2 px-1 text-[13px] text-ink-2">
                 {firstRow}
               </div>
             )
@@ -850,12 +850,12 @@ export function ArrivalsBoard({
         })}
       </ul>
       {finishedNote}
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 text-[12px] text-ink-2">
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 text-[13px] text-ink-2">
         {legend && rate !== null && <span>Los minutos son una estimación: suelen fallar ±{rate} min.</span>}
         <Updated iso={res.data?.fetchedAt ?? null} now={now} />
       </div>
       {res.stale && (
-        <p className="mt-2 text-[12px] text-amber">
+        <p className="mt-2 text-[13px] text-amber">
           El servicio municipal no responde; se muestran los últimos datos.
         </p>
       )}

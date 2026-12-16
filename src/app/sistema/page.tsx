@@ -43,8 +43,8 @@ function Swatch({ token, name, use }: { token: string; name: string; use: string
     <div>
       <div className="h-20 rounded-[22px] shadow-[inset_0_0_0_1px_rgb(128_128_128/0.18)]" style={{ background: `var(${token})` }} />
       <p className="mt-2 text-[14px] font-semibold">{name}</p>
-      <p className="tnum text-[12px] uppercase text-ink-3">{value || token}</p>
-      <p className="mt-0.5 text-[12.5px] leading-snug text-ink-2">{use}</p>
+      <p className="tnum text-[13px] uppercase text-ink-3">{value || token}</p>
+      <p className="mt-0.5 text-[13px] leading-snug text-ink-2">{use}</p>
     </div>
   );
 }
@@ -198,7 +198,7 @@ export default function DesignSystemPage() {
               ["Sección · 17 px", "text-[17px] brand-title", "Líneas en el mapa"],
               ["Fila · 16 px, sistema", "text-[16px] font-medium", "Palacio de Congresos"],
               ["Secundario · 13–14 px", "text-[14px] text-ink-2", "Cada 10 min, último a las 22:30"],
-              ["Leyenda · 12 px", "text-[12px] text-ink-3", "Actualizado hace 2 s"],
+              ["Leyenda · 13 px", "text-[13px] text-ink-3", "Actualizado hace 2 s"],
             ].map(([label, cls, sample]) => (
               <div key={label} className="grid items-baseline gap-1 border-b border-rule pb-4 md:grid-cols-[220px_1fr]">
                 <span className="text-[13px] text-ink-3">{label}</span>
@@ -270,13 +270,13 @@ export default function DesignSystemPage() {
                     <LineBadge line={l} size={15} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[16px] font-medium">{l.directions[0]?.headsign}</span>
-                      {i === 0 && <span className="block text-[12.5px] font-semibold text-accent">Sal ya</span>}
-                      {i === 1 && <span className="block text-[12.5px] font-semibold text-amber">Último: 22:53</span>}
+                      {i === 0 && <span className="block text-[13px] font-semibold text-accent">Sal ya</span>}
+                      {i === 1 && <span className="block text-[13px] font-semibold text-amber">Último: 22:53</span>}
                     </span>
                     {i < 2 ? (
                       <span className="live-chip">
                         <span className="brand-title text-[20px] leading-none">{i === 0 ? 3 : 9}</span>
-                        <span className="text-[12px] font-medium">min</span>
+                        <span className="text-[13px] font-medium">min</span>
                       </span>
                     ) : (
                       <span className="tnum text-[16px] font-medium text-ink-2">22:41</span>
@@ -298,8 +298,8 @@ export default function DesignSystemPage() {
               </div>
               <div>
                 <p className="mb-2 text-[13px] text-ink-3">Pestañas</p>
-                <div className="glass grid h-[62px] grid-cols-4 gap-1 rounded-full p-1 text-[11px]">
-                  {["Mapa", "Líneas", "Paradas", "Favoritas"].map((t, i) => (
+                <div className="glass grid h-[62px] grid-cols-5 gap-1 rounded-full p-1 text-[13px]">
+                  {["Mapa", "Líneas", "Paradas", "Favoritas", "Ajustes"].map((t, i) => (
                     <span
                       key={t}
                       className={`grid place-items-center rounded-full ${i === 0 ? "bg-white/60 font-semibold text-accent" : "font-medium"}`}

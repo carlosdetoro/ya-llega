@@ -47,17 +47,17 @@ export function StopRow({ stop, detail }: { stop: BusStop; detail?: string }) {
       prefetch={false}
       className="flex min-h-[56px] items-center gap-3 px-3.5 py-2.5 hover:bg-white/60 focus-visible:bg-white/60 active:bg-white/60"
     >
-      <span className="tnum w-9 shrink-0 text-right text-[12px] text-ink-3">{stop.id}</span>
+      <span className="tnum w-9 shrink-0 text-right text-[13px] text-ink-3">{stop.id}</span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[14px] font-medium">{stop.name}</span>
         {direction && <span className="mt-0.5 block text-[14px] leading-snug text-ink-2">{direction}</span>}
         <span className="mt-1 flex flex-wrap gap-1">
           {lines.map((l) => (
-            <LineBadge key={l.id} line={l} size={11} />
+            <LineBadge key={l.id} line={l} size={13} />
           ))}
         </span>
       </span>
-      {detail && <span className="tnum shrink-0 text-[12px] text-ink-2">{detail}</span>}
+      {detail && <span className="tnum shrink-0 text-[13px] text-ink-2">{detail}</span>}
     </Link>
   );
 }

@@ -93,7 +93,7 @@ function Points() {
           {all ? "Ver menos" : `Ver los ${points.length} puntos de Logroño`}
         </button>
       ) : null}
-      <p className="mt-1 px-1 text-[12px] text-ink-3">Lista del servicio municipal. Toca uno para verlo en el mapa.</p>
+      <p className="mt-1 px-1 text-[13px] text-ink-3">Lista del servicio municipal. Toca uno para verlo en el mapa.</p>
     </>
   );
 }

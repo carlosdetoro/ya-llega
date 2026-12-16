@@ -60,9 +60,9 @@ function StopPage() {
       <div className="mt-2 flex items-center justify-between gap-3 px-1">
         <div className="min-w-0">
           <p className="tnum text-[14px] text-ink-2">Parada {stop.id}</p>
-          <div className="mt-1 flex flex-wrap gap-1.5">
+          <div className="mt-1 flex flex-wrap gap-x-[3px] gap-y-1.5">
             {lines.map((l) => (
-              <LineBadge key={l.id} line={l} size={12} />
+              <LineBadge key={l.id} line={l} size={13} />
             ))}
           </div>
         </div>

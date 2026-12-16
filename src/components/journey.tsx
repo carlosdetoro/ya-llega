@@ -57,7 +57,7 @@ function Departure({ o, now, lead }: { o: JourneyOption; now: number; lead: bool
   return (
     <span className={`tnum inline-flex items-baseline rounded-[10px] px-2 py-0.5 ${lead ? "bg-live text-on-live" : ""}`}>
       <span className="brand-title text-[22px] leading-none">{m <= 0 ? "Ya" : m}</span>
-      {m > 0 && <span className="ml-0.5 text-[12px] font-medium">min</span>}
+      {m > 0 && <span className="ml-0.5 text-[13px] font-medium">min</span>}
     </span>
   );
 }
@@ -100,7 +100,7 @@ export function JourneyCard({ journey }: { journey: SavedJourney }) {
     <section aria-label={`Trayecto ${title}`} className="list-card px-4 pb-3 pt-3.5">
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
-          <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-3">Trayecto{back ? " · vuelta" : ""}</p>
+          <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-3">Trayecto{back ? " · vuelta" : ""}</p>
           <h2 className="brand-title truncate text-[21px] leading-tight">{title}</h2>
         </div>
         <button
@@ -149,7 +149,7 @@ export function JourneyCard({ journey }: { journey: SavedJourney }) {
                     Llegas{" "}
                     <b className={`tnum font-semibold ${i === 0 ? "text-[19px] text-ink" : "text-ink"}`}>hacia las {clock(o.arriveAt)}</b>
                   </span>
-                  <span className="block text-[12px] text-ink-3">
+                  <span className="block text-[13px] text-ink-3">
                     {o.arrival.kind === "live" ? "Sale" : "Sale según horario"} de {resolved && resolved.walkFrom > 0 ? nameOf(from) : label(from)} · {o.link.stops}{" "}
                     {o.link.stops === 1 ? "parada" : "paradas"}
                   </span>
@@ -179,7 +179,7 @@ export function JourneysManager() {
   const [draft, setDraft] = useState("");
   return (
     <section className="mb-6">
-      <h2 className="mb-2 px-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-3">Trayectos</h2>
+      <h2 className="mb-2 px-1 text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-3">Trayectos</h2>
       {list.length === 0 ? (
         <p className="mb-2 px-1 text-[14px] text-ink-2">
           Guarda el viaje que haces a menudo y verás en Inicio cuándo sale tu autobús y a qué hora llegas.
@@ -213,7 +213,7 @@ export function JourneysManager() {
                 <>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[15px] font-semibold">{j.name}</span>
-                    <span className="block truncate text-[12px] text-ink-3">
+                    <span className="block truncate text-[13px] text-ink-3">
                       {label(j.from)} → {label(j.to)}
                     </span>
                   </span>

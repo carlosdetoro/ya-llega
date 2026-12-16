@@ -33,7 +33,7 @@ export default function LinesPage() {
               <LineStatus line={l} />
             </span>
           </span>
-          <span className="tnum shrink-0 text-right text-[12px] leading-snug text-ink-3">
+          <span className="tnum shrink-0 text-right text-[13px] leading-snug text-ink-3">
             {n > 0 && (
               <span className="block font-medium text-accent">
                 {n} {n === 1 ? "bus" : "buses"}

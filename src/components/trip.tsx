@@ -240,7 +240,7 @@ export function TripBanner() {
           {stopsLeft !== null ? `${stopsLeft + 1} ${stopsLeft === 0 ? "parada" : "paradas"}` : "Siguiendo al autobús"}
           {eta ? ` · hacia las ${hhmm.format(new Date(eta))}` : ""}
         </span>
-        <span className="block text-[12px] text-ink-3">Deja la app abierta: te aviso con vibración y sonido.</span>
+        <span className="block text-[13px] text-ink-3">Deja la app abierta: te aviso con vibración y sonido.</span>
       </button>
       <Close onClick={endTrip} label="Quitar el aviso" />
     </div>
