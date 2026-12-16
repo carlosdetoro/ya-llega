@@ -4,7 +4,8 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { AppIcon, TrazoLoader, TrazoMark, Wordmark } from "./brand";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { type ReactNode, Suspense, useEffect, useRef, useState } from "react";
+import { Component, type ReactNode, Suspense, useEffect, useRef, useState } from "react";
+import { requestLocation } from "./location-store";
 import { BottomSheet } from "./bottom-sheet";
 import { useOnline } from "./online-store";
 import { sheet } from "./sheet-store";
@@ -54,8 +55,66 @@ function DeferredMap() {
       else clearTimeout(idle as number);
     };
   }, [network, go]);
+  const [attempt, setAttempt] = useState(0);
   if (!go) return <div className="absolute inset-0 bg-paper" aria-hidden />;
-  return <MapView />;
+  // Without WebGL2 MapLibre throws while building the map, and an uncaught throw there took the
+  // whole app down: lines, stops and arrivals included (seen with WebGL turned off, 16 Dec 2026).
+  // The map is now fenced off: if it cannot be drawn, the rest keeps working.
+  if (!canDrawMap()) return <MapUnavailable />;
+  return (
+    <MapBoundary key={attempt} fallback={<MapUnavailable onRetry={() => setAttempt((n) => n + 1)} />}>
+      <MapView />
+    </MapBoundary>
+  );
+}
+
+function canDrawMap() {
+  try {
+    return !!document.createElement("canvas").getContext("webgl2");
+  } catch {
+    return false;
+  }
+}
+
+class MapBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch(error: unknown) {
+    console.warn("Mapa no disponible:", error);
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
+function MapUnavailable({ onRetry }: { onRetry?: () => void }) {
+  // The locate button on the map has nothing to centre: it still finds the nearest stop.
+  useEffect(() => {
+    mapActions.locate = requestLocation;
+    return () => {
+      mapActions.locate = () => {};
+    };
+  }, []);
+  return (
+    <div className="absolute inset-0 bg-paper">
+      <div
+        role="status"
+        className="absolute inset-x-4 top-[calc(var(--top-inset)+72px)] rounded-[20px] bg-paper-raised p-5 shadow-sm ring-1 ring-rule md:top-4 md:mx-auto md:max-w-md"
+      >
+        <p className="text-[17px] font-semibold text-ink">No podemos mostrar el mapa</p>
+        <p className="mt-1.5 text-[15px] leading-snug text-ink-2">
+          Este móvil no puede dibujarlo. Puedes seguir consultando paradas, líneas y llegadas.
+        </p>
+        {onRetry && (
+          <button type="button" onClick={onRetry} className="mt-3 min-h-[44px] text-[15px] font-medium text-accent">
+            Volver a cargar el mapa
+          </button>
+        )}
+      </div>
+    </div>
+  );
 }
 
 const ICONS = {

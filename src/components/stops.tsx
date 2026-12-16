@@ -8,6 +8,7 @@ import { sheet } from "./sheet-store";
 import { useTransit } from "./transit-context";
 import { LineBadge } from "./ui";
 import { stopHref } from "@/lib/routes";
+import { sharedNames, towards, towardsLabel } from "@/lib/towards";
 
 const fold = (s: string) =>
   s
@@ -33,7 +34,8 @@ export function searchStops(stops: BusStop[], q: string, max = 12): BusStop[] {
 export { distanceM } from "./location-store";
 
 export function StopRow({ stop, detail }: { stop: BusStop; detail?: string }) {
-  const { lineById } = useTransit();
+  const { lineById, network } = useTransit();
+  const direction = network && sharedNames(network.stops).has(stop.name) ? towardsLabel(towards(stop, lineById)) : null;
   const lines = stop.lineIds
     .map((id) => lineById.get(id))
     .filter((l) => l !== undefined)
@@ -48,6 +50,7 @@ export function StopRow({ stop, detail }: { stop: BusStop; detail?: string }) {
       <span className="tnum w-9 shrink-0 text-right text-[12px] text-ink-3">{stop.id}</span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[14px] font-medium">{stop.name}</span>
+        {direction && <span className="mt-0.5 block text-[14px] leading-snug text-ink-2">{direction}</span>}
         <span className="mt-1 flex flex-wrap gap-1">
           {lines.map((l) => (
             <LineBadge key={l.id} line={l} size={11} />

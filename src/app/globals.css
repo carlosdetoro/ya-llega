@@ -19,6 +19,8 @@
   --accent: #2e47e8;
   --accent-soft: #e4e8ff;
   --live: #c7f34a;
+  /* Dot beside «Autobús localizado»: the lime of the chip is too pale as a small mark on paper. */
+  --located: #3d8f00;
   /* Text that sits on lime or on an ink button: fixed, so a brand-toned panel can't flip it. */
   --on-live: #1c2023;
   --on-ink: #ffffff;
@@ -80,6 +82,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
+    --located: #c7f34a;
     --paper: #0f1216;
     --paper-raised: #151a1f;
     --surface: #1b2127;
@@ -138,6 +141,7 @@
 /* Dark chosen by hand in Ajustes, whatever the system says. */
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --located: #c7f34a;
   --paper: #0f1216;
   --paper-raised: #151a1f;
   --surface: #1b2127;
@@ -204,6 +208,7 @@
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
   --color-live: var(--live);
+  --color-located: var(--located);
   --color-on-live: var(--on-live);
   --color-on-ink: var(--on-ink);
   --color-on-accent: var(--on-accent);
