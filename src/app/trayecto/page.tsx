@@ -4,11 +4,13 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useState } from "react";
 import { useJourneys, useStopLabel } from "@/components/journey";
 import { distanceM, useLocation } from "@/components/location-store";
-import { SearchField, searchStops } from "@/components/stops";
+import { SearchSections } from "@/components/search-results";
+import { SearchField, StopDestinations, useRepeatedNames } from "@/components/stops";
 import { useTransit } from "@/components/transit-context";
 import { ErrorNote, LineBadge, PageBack, Skeleton } from "@/components/ui";
 import type { BusStop } from "@/lib/domain";
 import { directLinks, reachableFrom } from "@/lib/journey";
+import { searchSections } from "@/lib/stop-search";
 
 /**
  * New journey: where you get on, where you get off, a name. Only stops reachable without
@@ -34,6 +36,7 @@ function Pick({
 }) {
   const [q, setQ] = useState("");
   const label = useStopLabel();
+  const repeated = useRepeatedNames();
   if (chosen) {
     return (
       <div className="list-card flex items-center gap-3 px-4 py-3">
@@ -48,31 +51,41 @@ function Pick({
       </div>
     );
   }
-  const results = searchStops(candidates, q, 8);
+  const sections = searchSections(candidates, q, 8);
+  const row = (stop: BusStop, why: string, detail?: string) => (
+    <li key={stop.id}>
+      <button
+        type="button"
+        onClick={() => onPick(stop)}
+        className="flex min-h-[52px] w-full items-center gap-3 px-4 py-2 text-left"
+      >
+        <span className="tnum w-9 shrink-0 text-right text-[12px] text-ink-3">{stop.id}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[15px] font-medium">{label(stop.id)}</span>
+          {why && <span className="block truncate text-[12px] text-ink-3">{why}</span>}
+          {repeated.has(stop.name) && <StopDestinations stop={stop} />}
+        </span>
+        {detail && <span className="tnum shrink-0 text-[12px] text-ink-2">{detail}</span>}
+      </button>
+    </li>
+  );
   return (
     <div>
       <p className="mb-1.5 px-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-3">{title}</p>
       <SearchField value={q} onChange={setQ} placeholder={placeholder} />
-      <ul className="list-card mt-2">
-        {(q.trim() ? results.map((s) => ({ stop: s, why: "" })) : suggestions).map(({ stop, why }) => (
-          <li key={stop.id}>
-            <button
-              type="button"
-              onClick={() => onPick(stop)}
-              className="flex min-h-[52px] w-full items-center gap-3 px-4 py-2 text-left"
-            >
-              <span className="tnum w-9 shrink-0 text-right text-[12px] text-ink-3">{stop.id}</span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-[15px] font-medium">{label(stop.id)}</span>
-                {why && <span className="block truncate text-[12px] text-ink-3">{why}</span>}
-              </span>
-            </button>
-          </li>
-        ))}
-        {q.trim() && results.length === 0 && (
-          <li className="px-4 py-3 text-[14px] text-ink-2">Ninguna parada coincide{title === "Hasta" ? " entre las que tienen autobús directo" : ""}.</li>
+      <div className="mt-2">
+        {!q.trim() ? (
+          <ul className="list-card">{suggestions.map(({ stop, why }) => row(stop, why))}</ul>
+        ) : sections.length > 0 ? (
+          <SearchSections sections={sections}>
+            {(stops, detail) => <ul className="list-card">{stops.map((s) => row(s, "", detail?.(s)))}</ul>}
+          </SearchSections>
+        ) : (
+          <p className="list-card px-4 py-3 text-[14px] text-ink-2">
+            Ninguna parada coincide{title === "Hasta" ? " entre las que tienen autobús directo" : ""}.
+          </p>
         )}
-      </ul>
+      </div>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { NearbyStops, SearchField, StopList, searchStops } from "@/components/stops";
+import { SearchResults } from "@/components/search-results";
+import { NearbyStops, SearchField, StopList } from "@/components/stops";
 import { useTransit } from "@/components/transit-context";
 import { ErrorNote, SectionTitle, Skeleton } from "@/components/ui";
 import { setQuery, useQuery } from "@/components/ui-store";
@@ -11,7 +12,6 @@ export default function StopsPage() {
   if (networkError && !network) return <ErrorNote>{networkError}</ErrorNote>;
   if (!network) return <Skeleton rows={8} />;
 
-  const results = q.trim() ? searchStops(network.stops, q, 40) : [];
   const favStops = favourites.stops.map((id) => stopById.get(id)).filter((s) => s !== undefined);
   const all = [...network.stops].sort((a, b) => a.name.localeCompare(b.name, "es"));
 
@@ -23,7 +23,7 @@ export default function StopsPage() {
       </div>
       {q.trim() ? (
         <div className="mt-4">
-          {results.length ? <StopList stops={results} /> : <p className="text-[14px] text-ink-2">Ninguna parada se llama «{q}». Prueba con el número del poste de la parada.</p>}
+          <SearchResults q={q} max={40} />
         </div>
       ) : (
         <>

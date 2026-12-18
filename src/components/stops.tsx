@@ -3,41 +3,46 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { distanceM, requestLocation, useLocation } from "./location-store";
-import type { BusStop } from "@/lib/domain";
+import type { BusLine, BusStop } from "@/lib/domain";
 import { sheet } from "./sheet-store";
 import { useTransit } from "./transit-context";
 import { LineBadge } from "./ui";
 import { stopHref } from "@/lib/routes";
-
-const fold = (s: string) =>
-  s
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase();
-
-export function searchStops(stops: BusStop[], q: string, max = 12): BusStop[] {
-  const query = fold(q.trim());
-  if (!query) return [];
-  if (/^\d+$/.test(query)) {
-    const exact = stops.filter((s) => s.id === String(Number(query)));
-    const partial = stops.filter((s) => s.id.startsWith(query) && !exact.includes(s));
-    return [...exact, ...partial].slice(0, max);
-  }
-  const words = query.split(/\s+/);
-  return stops
-    .filter((s) => words.every((w) => fold(s.name).includes(w)))
-    .sort((a, b) => Number(!fold(b.name).startsWith(words[0])) - Number(!fold(a.name).startsWith(words[0])))
-    .slice(0, max);
-}
+import { destinations, repeatedNames } from "@/lib/stop-search";
 
 export { distanceM } from "./location-store";
 
-export function StopRow({ stop, detail }: { stop: BusStop; detail?: string }) {
+const byDayThenCode = (a: BusLine, b: BusLine) =>
+  Number(a.isNight) - Number(b.isNight) || a.code.localeCompare(b.code, "es", { numeric: true });
+
+/** The lines of a stop, each with where it goes: what tells apart two stops with the same name. */
+export function StopDestinations({ stop }: { stop: BusStop }) {
+  const { network } = useTransit();
+  return (
+    <span className="mt-1 block space-y-[3px]">
+      {destinations(stop, network?.lines ?? []).map((d) => (
+        <span key={d.headsign ?? String(d.ends)} className="flex items-center gap-1">
+          {[...d.lines].sort(byDayThenCode).map((l) => (
+            <LineBadge key={l.id} line={l} size={11} />
+          ))}
+          {(d.headsign || d.ends) && (
+            <span className="ml-0.5 min-w-0 truncate text-[13px] text-ink-2">
+              {d.headsign && <span className="sr-only">hacia </span>}
+              {d.headsign ?? "Final de línea"}
+            </span>
+          )}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+export function StopRow({ stop, detail, withDestinations }: { stop: BusStop; detail?: string; withDestinations?: boolean }) {
   const { lineById } = useTransit();
   const lines = stop.lineIds
     .map((id) => lineById.get(id))
     .filter((l) => l !== undefined)
-    .sort((a, b) => Number(a.isNight) - Number(b.isNight) || a.code.localeCompare(b.code, "es", { numeric: true }));
+    .sort(byDayThenCode);
   return (
     <Link
       href={stopHref(stop.id)}
@@ -48,23 +53,43 @@ export function StopRow({ stop, detail }: { stop: BusStop; detail?: string }) {
       <span className="tnum w-9 shrink-0 text-right text-[12px] text-ink-3">{stop.id}</span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[14px] font-medium">{stop.name}</span>
-        <span className="mt-1 flex flex-wrap gap-1">
-          {lines.map((l) => (
-            <LineBadge key={l.id} line={l} size={11} />
-          ))}
-        </span>
+        {withDestinations ? (
+          <StopDestinations stop={stop} />
+        ) : (
+          <span className="mt-1 flex flex-wrap gap-1">
+            {lines.map((l) => (
+              <LineBadge key={l.id} line={l} size={11} />
+            ))}
+          </span>
+        )}
       </span>
       {detail && <span className="tnum shrink-0 text-[12px] text-ink-2">{detail}</span>}
     </Link>
   );
 }
 
-export function StopList({ stops, detail }: { stops: BusStop[]; detail?: (s: BusStop) => string }) {
+/** Names more than one stop has, anywhere in the network. */
+export function useRepeatedNames(): Set<string> {
+  const { network } = useTransit();
+  return useMemo(() => repeatedNames(network?.stops ?? []), [network]);
+}
+
+export function StopList({
+  stops,
+  detail,
+  tellApart = false,
+}: {
+  stops: BusStop[];
+  detail?: (s: BusStop) => string;
+  /** Show where the buses go on stops that share their name with another. */
+  tellApart?: boolean;
+}) {
+  const repeated = useRepeatedNames();
   return (
     <ul className="list-card">
       {stops.map((s) => (
         <li key={s.id}>
-          <StopRow stop={s} detail={detail?.(s)} />
+          <StopRow stop={s} detail={detail?.(s)} withDestinations={tellApart && repeated.has(s.name)} />
         </li>
       ))}
     </ul>

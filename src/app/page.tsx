@@ -4,11 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrivalsBoard } from "@/components/arrivals";
+import { SearchResults } from "@/components/search-results";
 import {
   NearbyStops,
   SearchField,
   StopList,
-  searchStops,
 } from "@/components/stops";
 import { useTransit } from "@/components/transit-context";
 import { ErrorNote, LineBadge, SectionTitle, Skeleton } from "@/components/ui";
@@ -388,7 +388,6 @@ export default function HomePage() {
   }
   if (!network) return <Skeleton rows={6} />;
 
-  const results = searchStops(network.stops, q);
   let favStops = favourites.stops
     .map((id) => stopById.get(id))
     .filter((s) => s !== undefined);
@@ -455,22 +454,7 @@ export default function HomePage() {
               <span className="text-[14px] font-medium">{l.name}</span>
             </Link>
           ))}
-          {results.length > 0 ? (
-            <StopList stops={results} />
-          ) : (
-            lineHits.length === 0 && (
-              <div className="text-[14px] leading-relaxed text-ink-2">
-                <p className="font-medium text-ink">Ninguna parada se llama «{q}».</p>
-                <p className="mt-1">
-                  Prueba con el número que aparece en el poste de la parada (por ejemplo, 105) o con el número de una
-                  línea.
-                </p>
-                <Link href="/paradas" className="mt-1 inline-flex min-h-[44px] items-center font-medium text-accent">
-                  Ver las paradas cerca de mí
-                </Link>
-              </div>
-            )
-          )}
+          <SearchResults q={q} empty={lineHits.length === 0} />
         </div>
       ) : (
         <>

@@ -119,6 +119,8 @@ src/
     routes.ts              enlaces a fichas (?id=) y ruta base de GitLab Pages
     colour.ts              colores oficiales + variante accesible para texto
     service.ts             estado de la línea (en servicio, terminado…)
+    places.ts              sitios conocidos y sus paradas, revisados a mano
+    stop-search.ts         búsqueda por nombre, número y sitio; destinos de cada parada
   app/
     page.tsx               mapa: búsqueda, favoritas, cerca de ti, leyenda
     lineas/, paradas/      listados y detalle
@@ -224,19 +226,19 @@ Del [informe de usabilidad](../USABILITY.md) (los arreglos rápidos, U1, U3, U4,
 | 43 | Llegadas anunciadas al lector de pantalla | Análisis F8 | ✅ |
 | 44 | «A qué hora llego»: trayectos directos guardados, llegada estimada, vuelta por las paradas de enfrente (`src/lib/journey.ts`, `/trayecto/`) | Petición | ✅ |
 | 45 | «Escuchar»: llegadas en voz alta con Web Speech API, solo al tocar (`src/components/speak.tsx`) | Petición | ✅ |
-| 46 | Buscar por lugares y ordenar las coincidencias por relevancia. Espera a la revisión de paradas (54) | [U18](../USABILITY.md#u18) | ⬜ |
-| 47 | Distinguir el sentido de las paradas con nombre repetido | [U19](../USABILITY.md#u19) | ⬜ |
+| 46 | Buscar por lugares y ordenar las coincidencias por relevancia. Aplicado con 34 sitios claros (`places.ts`); los dudosos esperan a la revisión (54) y falta validarlo con personas | [U18](../USABILITY.md#u18) | ⏳ |
+| 47 | Distinguir el sentido de las paradas con nombre repetido: cada línea con su destino. Aplicado; falta validarlo con personas | [U19](../USABILITY.md#u19) | ⏳ |
 | 48 | Mejorar la lectura de datos secundarios sobre el mapa | [U20](../USABILITY.md#u20) | ⬜ |
-| 49 | Corregir la errata «Pradoviejoo» de los datos del servicio | [U21](../USABILITY.md#u21) | ⬜ |
+| 49 | Corregir la errata «Pradoviejoo» de los datos del servicio | [U21](../USABILITY.md#u21) | ✅ |
 | 50 | Que un fallo del mapa no tumbe la app: sin WebGL2 se veía el error del navegador en todas las pantallas. Comprobación de WebGL2 y barrera de errores alrededor del mapa (`app-shell.tsx`) | Revisión externa 16 dic | ✅ |
 | 51 | Aclarar el orden, la unidad y el origen de las llegadas: «luego 20 min» debajo de la primera y reloj en las horas. Aplicado; falta validarlo con personas | [U22](../USABILITY.md#u22) | ⏳ |
 | 52 | Guardar una favorita en un toque y separar la personalización | [U23](../USABILITY.md#u23) | ⬜ |
 | 53 | Acortar la primera visita y contextualizar la ayuda | [U24](../USABILITY.md#u24) | ⬜ |
-| 54 | [Fase de revisión de sitios y paradas](#fase-de-revisión-sitios-y-paradas): resolver las dudas antes de programar la búsqueda por sitios (46) | [U18](../USABILITY.md#u18) | ⬜ |
+| 54 | [Fase de revisión de sitios y paradas](#fase-de-revisión-sitios-y-paradas): resolver las dudas antes de añadir los sitios dudosos a la búsqueda (46) | [U18](../USABILITY.md#u18) | ⬜ |
 
 ### Fase de revisión: sitios y paradas
 
-Antes de programar la 46 hay que cerrar qué paradas corresponden a cada sitio. El borrador cruza sitios de OpenStreetMap con las 254 paradas del servicio (18 dic 2026), con distancias en línea recta. La fase termina cuando todas las dudas tienen respuesta y Carlos da por buena la lista.
+La 46 ya funciona con 34 sitios (`src/lib/places.ts`). Antes de añadir los dudosos hay que cerrar qué paradas les corresponden. Universidad (R7) y Villamediana (R10) están aplicadas con la propuesta provisional. El borrador cruza sitios de OpenStreetMap con las 254 paradas del servicio (18 dic 2026), con distancias en línea recta. La fase termina cuando todas las dudas tienen respuesta y Carlos da por buena la lista.
 
 | # | Duda | Propuesta mientras tanto | Estado |
 | --- | --- | --- | --- |
@@ -249,7 +251,7 @@ Antes de programar la 46 hay que cerrar qué paradas corresponden a cada sitio. 
 | R7 | Universidad: siete paradas en tres zonas. ¿Cuáles van primero? | Rectorado (91, 92) y después Magisterio (90, 55) | ⬜ |
 | R8 | Riojaforum: ¿la parada más cercana, con una línea, o la que tiene más líneas, a unos 400 m? | Paseo del Prior (97, 57) y después Palacio de Congresos (212, 58) | ⬜ |
 | R9 | Calle Laurel, mercado y catedral: Plaza de Abastos (809) es la más cercana, pero solo para la 10 y en un sentido. ¿Va primero? | Primero la 809 y después las de Gran Vía o Portales | ⬜ |
-| R10 | Villamediana: hoy sale solo la 86, en el centro de Logroño. ¿Se quita de esa búsqueda o se deja al final? | Doña Ermesinda (597) y Centro de Salud (858) primero; la 86 al final | ⬜ |
+| R10 | Villamediana: la parada 86, del mismo nombre, está en el centro de Logroño. ¿Se quita de esa búsqueda o se deja al final? | Doña Ermesinda (597) y Centro de Salud (858) primero; la 86 al final | ⬜ |
 | R11 | Vara de Rey: la calle tiene muchas paradas y hoy salen dos. ¿Cuáles se enseñan? | Banco España, Monumento al labrador, Pérez Galdós, Huesca y Vara de Rey | ⬜ |
 | R12 | Sitios lejanos: Los Manzanos (410 m) y Las Cañas (780 m de Candado, 799). ¿Se incluyen, diciendo la distancia? | Los Manzanos sí, Las Cañas no | ⬜ |
 | R13 | ¿Qué sitios nombra la usuaria de referencia que no están en la lista, y con qué palabras? | Preguntárselo sin enseñarle la lista | ⬜ |
@@ -265,7 +267,7 @@ Más adelante:
 <a id="revision-movil"></a>
 ### Revisión móvil del 18 de diciembre de 2026
 
-Prueba de la app publicada en navegador a 390 × 844 px. Los tiempos son ejemplos de esa sesión. Quedan por validar el uso en un teléfono físico y la ubicación real en Logroño. Las propuestas son hipótesis de diseño. La 51 está aplicada, a falta de validarla con personas; las otras cinco siguen pendientes.
+Prueba de la app publicada en navegador a 390 × 844 px. Los tiempos son ejemplos de esa sesión. Quedan por validar el uso en un teléfono físico y la ubicación real en Logroño. Las propuestas son hipótesis de diseño. Las tareas 46, 47 y 51 están aplicadas, a falta de validarlas con personas; las otras tres siguen pendientes.
 
 El orden siguiente indica la prioridad de esta revisión. Los números de la tabla son identificadores estables. El esfuerzo es una estimación inicial. Mantener el mapa, las cuatro pestañas, los colores de línea, el estado de la red, «¿Me da tiempo?», «Escuchar» y la recuperación de búsquedas al volver.
 

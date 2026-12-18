@@ -143,7 +143,8 @@ export function normaliseNetwork(linesPayload: unknown, stopsPayload: unknown): 
   const lines: BusLine[] = [];
   for (const raw of result(linesPayload, "lines")) {
     if (!isObj(raw)) continue;
-    const full = str(raw.name);
+    // Known misspelling in the operator's line names.
+    const full = str(raw.name).replace(/PRADOVIEJOO/i, "PRADOVIEJO");
     const dash = full.indexOf("-");
     const code = dash > 0 ? full.slice(0, dash) : id(raw.id);
     const termini = (dash > 0 ? full.slice(dash + 1) : full).split("-").map((t) => titleCase(t.trim()));
