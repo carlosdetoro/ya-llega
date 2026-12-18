@@ -74,6 +74,26 @@ export function DemoBanner({ referenceTime }: { referenceTime: string | null }) 
   );
 }
 
+/** Timetable times carry a clock: told apart from a located bus without relying on colour or the legend. */
+export function ClockMark({ size }: { size: number }) {
+  return (
+    <svg
+      aria-hidden
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      className="mr-[3px] inline shrink-0 align-[-1.5px]"
+    >
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </svg>
+  );
+}
+
 export function Updated({ iso, now }: { iso: string | null; now: number }) {
   if (!iso) return null;
   return <span className="tnum text-[12px] text-ink-3">Actualizado {ago(iso, now)}</span>;

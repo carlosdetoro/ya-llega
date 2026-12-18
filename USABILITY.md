@@ -57,7 +57,7 @@ Gravedad: **Alta** impide o confunde una tarea principal · **Media** la entorpe
 | <a id="u19"></a>U19 | Alta | Buscar | 86 de los 147 nombres de parada se repiten («Ayuntamiento» ×4, «Club Deportivo» ×5) y los resultados no dicen hacia dónde van los autobuses de cada una | Mostrar línea y destino solo en resultados homónimos | [Hoja de ruta 47](docs/NOTAS-TECNICAS.md#hoja-de-ruta) |
 | <a id="u20"></a>U20 | Media | Lectura | Textos por debajo de 13 px en elementos que se leen siempre: pestañas (11 px), insignias de línea en listas (11–12 px), «min» (12 px); 25 textos de menos de 13 px en la ficha de parada | Ajustar de forma selectiva números de parada, segundas llegadas, leyenda, actualización y opacidad del panel | [Hoja de ruta 48](docs/NOTAS-TECNICAS.md#hoja-de-ruta) |
 | <a id="u21"></a>U21 | Baja | Datos | Errata del servicio a la vista: «Palacio de Congresos – Pradoviejoo» | Corregir erratas conocidas al leer los datos | [Hoja de ruta 49](docs/NOTAS-TECNICAS.md#hoja-de-ruta) |
-| <a id="u22"></a>U22 | Alta | Llegadas | Segundas llegadas sin unidad y horas junto a «ya» | Aclarar el orden, la unidad y el origen de las llegadas | [Hoja de ruta 51](docs/NOTAS-TECNICAS.md#revision-movil) |
+| <a id="u22"></a>U22 | Alta | Llegadas | Segundas llegadas sin unidad y horas junto a «ya» | «luego 20 min» debajo de la primera llegada, «min» siempre y reloj en las horas según horario. Aplicado, falta validarlo con personas | [Hoja de ruta 51](docs/NOTAS-TECNICAS.md#revision-movil) |
 | <a id="u23"></a>U23 | Alta | Favoritas | «Cancelar» deja guardada la parada | Guardar una favorita en un toque y separar la personalización | [Hoja de ruta 52](docs/NOTAS-TECNICAS.md#revision-movil) |
 | <a id="u24"></a>U24 | Media | Introducción | La bienvenida ocupa casi toda la pantalla | Acortar la primera visita y contextualizar la ayuda | [Hoja de ruta 53](docs/NOTAS-TECNICAS.md#revision-movil) |
 
@@ -92,3 +92,4 @@ El mapa no es navegable con lector de pantalla, pero todo lo que muestra está t
 | 12 nov 2026 | Arreglado U6: fuera la flecha «‹»; se sale con la X. |
 | 13 nov 2026 | Arreglado U11: insignias con contraste 4,5:1. Cabecera de parada ordenada, créditos del mapa junto al botón de ubicación y botones de la introducción siempre visibles. |
 | 18 dic 2026 | Revisión móvil en navegador. Ampliados U18–U20 y añadidos U22–U24. Pendientes de implementación y validación. |
+| 18 dic 2026 | U22 aplicado: segunda llegada debajo («luego 20 min») y reloj en las horas según horario. Comprobado en Chrome con tamaño de móvil (390 y 320 px), no en un teléfono. Pendiente de validar con personas. |

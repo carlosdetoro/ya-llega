@@ -7,6 +7,7 @@ import { requestLocation, useLocation } from "./location-store";
 import { settings } from "./settings-store";
 import { ShareIcon, useInstall } from "./install-hint";
 import { Texture } from "./textures";
+import { ClockMark } from "./ui";
 
 /**
  * First visit: short steps inside the sheet, skippable, shown once. The location step is where the
@@ -79,7 +80,10 @@ export function Onboarding() {
               <span className="text-[14px] text-ink-2">Minutos: autobús localizado ahora mismo</span>
             </div>
             <div className="flex items-center gap-3">
-              <span className="tnum w-[58px] text-center text-[16px] font-medium text-ink-2">22:41</span>
+              <span className="tnum min-w-[58px] whitespace-nowrap text-center text-[16px] font-medium text-ink-2">
+                <ClockMark size={14} />
+                22:41
+              </span>
               <span className="text-[14px] text-ink-2">Hora: según el horario, sin autobús localizado</span>
             </div>
           </div>

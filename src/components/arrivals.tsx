@@ -19,7 +19,7 @@ import { minutesToClock } from "@/lib/service";
 import { formatClock, minutesUntil } from "@/lib/time";
 import { useTransit } from "./transit-context";
 import { useApi } from "./use-api";
-import { Empty, ErrorNote, LineBadge, Skeleton, Updated } from "./ui";
+import { ClockMark, Empty, ErrorNote, LineBadge, Skeleton, Updated } from "./ui";
 import { lineHref } from "@/lib/routes";
 import {
   type Catch,
@@ -173,64 +173,51 @@ export function useArrivals(stopId: string | null) {
   );
 }
 
-/** The first arrival of a line reads big; the ones after it stay quiet beside it. */
-function Minutes({
-  a,
-  now,
-  lead,
-}: {
-  a: StopArrival;
-  now: number;
-  lead: boolean;
-}) {
-  if (a.cancelled) {
-    return (
-      <span className="text-[14px] font-medium text-amber line-through">
-        {formatClock(a.scheduledAt)}
-      </span>
-    );
-  }
+/**
+ * The first arrival of a line reads big; the one after it goes underneath as "luego 20 min".
+ * Minutes always carry their unit and timetable times their clock. Screen readers get whole words.
+ * The API flags every live estimate as "inaccurate" (42 of 42 in a sample, 12 Nov 2026), so the
+ * flag says nothing and is not shown.
+ */
+function ArrivalTime({ a, now, lead }: { a: StopArrival; now: number; lead: boolean }) {
   const m = minutesUntil(a.expectedAt, now);
   const live = a.kind === "live";
-  const label = live
-    ? `${m === 0 ? "llegando" : `${m} minutos`}, estimado en directo`
-    : `a las ${formatClock(a.scheduledAt)}, según horario`;
-  if (!live) {
-    return (
-      <span
-        aria-label={label}
-        className={`tnum font-medium text-ink-2 ${lead ? "text-[16px]" : "text-[14px]"}`}
-      >
-        {formatClock(a.scheduledAt)}
+  const clock = formatClock(a.scheduledAt);
+  const said = a.cancelled
+    ? `el de las ${clock}, cancelado`
+    : live
+      ? `${m === 0 ? "llegando" : `${m} ${m === 1 ? "minuto" : "minutos"}`}, estimado en directo`
+      : `a las ${clock}, según horario`;
+  let shown: React.ReactNode;
+  if (a.cancelled) {
+    shown = <span className={`font-medium text-amber line-through ${lead ? "text-[14px]" : ""}`}>{clock}</span>;
+  } else if (!live) {
+    shown = (
+      <span className={`font-medium ${lead ? "text-[16px]" : ""}`}>
+        <ClockMark size={lead ? 14 : 12} />
+        {clock}
       </span>
     );
-  }
-  // The API flags every live estimate as "inaccurate" (42 of 42 in a sample, 12 Nov 2026), so the
-  // flag says nothing and is not shown. Measured error with a located bus: about ±30 s.
-  const approx = null;
-  if (!lead) {
-    return (
-      <span aria-label={label} className="tnum text-[15px] text-ink-2">
-        {approx}
-        {m === 0 ? "Ya" : m}
+  } else if (lead) {
+    shown = (
+      <span className="live-chip">
+        <span className="brand-title text-[20px] leading-none">{m === 0 ? "ya" : m}</span>
+        {m > 0 && <span className="text-[12px] font-medium">min</span>}
       </span>
     );
+  } else {
+    shown = m === 0 ? "ya" : `${m} min`;
   }
   return (
-    <span aria-label={label} className="tnum inline-flex items-baseline">
-      {m === 0 ? (
-        <span className="live-chip brand-title text-[20px] leading-none">
-          ya
-        </span>
-      ) : (
-        <span className="live-chip">
-          <span className="brand-title text-[20px] leading-none">
-            {approx}
-            {m}
-          </span>
-          <span className="text-[12px] font-medium">min</span>
-        </span>
-      )}
+    <span className={`tnum whitespace-nowrap text-ink-2 ${lead ? "" : "text-[13px]"}`}>
+      <span className="sr-only">
+        {lead ? "Próximo: " : "Después: "}
+        {said}.
+      </span>
+      <span aria-hidden>
+        {!lead && "luego "}
+        {shown}
+      </span>
     </span>
   );
 }
@@ -449,7 +436,7 @@ function RowBody({
       type="button"
       onClick={onToggle}
       aria-expanded={expanded}
-      className="-my-2.5 flex min-h-[56px] min-w-0 flex-1 items-center gap-3 py-2.5 text-left"
+      className="-my-1 flex min-h-[56px] min-w-0 flex-1 items-center gap-3 py-1 text-left"
     >
       {children}
     </button>
@@ -792,7 +779,7 @@ export function ArrivalsBoard({
           if (advice) parts.push(advice);
           return (
             <li key={g.key}>
-            <div className="flex min-h-[56px] items-center gap-3 px-3.5 py-2.5">
+            <div className="flex min-h-[56px] items-center gap-3 px-3.5 py-1">
               {line ? (
                 <Link
                   href={lineHref(line.id)}
@@ -816,14 +803,9 @@ export function ArrivalsBoard({
                   </span>
                   <Subline parts={parts} />
                 </span>
-                <span className="flex shrink-0 items-baseline gap-3.5">
+                <span className="flex shrink-0 flex-col items-end gap-[2px] leading-tight">
                   {g.items.slice(0, 2).map((a, i) => (
-                    <span
-                      key={`${a.expectedAt}-${i}`}
-                      className={i === 1 ? "min-w-[26px] text-right" : ""}
-                    >
-                      <Minutes a={a} now={now} lead={i === 0} />
-                    </span>
+                    <ArrivalTime key={`${a.expectedAt}-${i}`} a={a} now={now} lead={i === 0} />
                   ))}
                 </span>
               </RowBody>
@@ -837,8 +819,11 @@ export function ArrivalsBoard({
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 text-[12px] text-ink-2">
         {legend && (
           <span>
-            Minutos: autobús localizado{rate !== null ? ` (suele fallar ±${rate} min)` : ""}. Hora: según
-            horario.
+            Minutos: autobús localizado{rate !== null ? ` (suele fallar ±${rate} min)` : ""}.{" "}
+            <span className="whitespace-nowrap">
+              <ClockMark size={12} />
+              Hora: según horario.
+            </span>
           </span>
         )}
         <Updated iso={res.data?.fetchedAt ?? null} now={now} />

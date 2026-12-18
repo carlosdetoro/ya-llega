@@ -5,7 +5,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { AppIcon, TRAZO, TrazoLoader, TrazoMark, Wordmark } from "@/components/brand";
 import { useTransit } from "@/components/transit-context";
 import { Texture, TEXTURES } from "@/components/textures";
-import { LineBadge, StatusPill } from "@/components/ui";
+import { ClockMark, LineBadge, StatusPill } from "@/components/ui";
 
 /**
  * The design system, drawn with the app's own tokens and components: it cannot drift from the
@@ -279,7 +279,10 @@ export default function DesignSystemPage() {
                         <span className="text-[12px] font-medium">min</span>
                       </span>
                     ) : (
-                      <span className="tnum text-[16px] font-medium text-ink-2">22:41</span>
+                      <span className="tnum text-[16px] font-medium text-ink-2">
+                        <ClockMark size={14} />
+                        22:41
+                      </span>
                     )}
                   </li>
                 ))}

@@ -229,7 +229,7 @@ Del [informe de usabilidad](../USABILITY.md) (los arreglos rápidos, U1, U3, U4,
 | 48 | Mejorar la lectura de datos secundarios sobre el mapa | [U20](../USABILITY.md#u20) | ⬜ |
 | 49 | Corregir la errata «Pradoviejoo» de los datos del servicio | [U21](../USABILITY.md#u21) | ⬜ |
 | 50 | Que un fallo del mapa no tumbe la app: sin WebGL2 se veía el error del navegador en todas las pantallas. Comprobación de WebGL2 y barrera de errores alrededor del mapa (`app-shell.tsx`) | Revisión externa 16 dic | ✅ |
-| 51 | Aclarar el orden, la unidad y el origen de las llegadas | [U22](../USABILITY.md#u22) | ⬜ |
+| 51 | Aclarar el orden, la unidad y el origen de las llegadas: «luego 20 min» debajo de la primera y reloj en las horas. Aplicado; falta validarlo con personas | [U22](../USABILITY.md#u22) | ⏳ |
 | 52 | Guardar una favorita en un toque y separar la personalización | [U23](../USABILITY.md#u23) | ⬜ |
 | 53 | Acortar la primera visita y contextualizar la ayuda | [U24](../USABILITY.md#u24) | ⬜ |
 | 54 | [Fase de revisión de sitios y paradas](#fase-de-revisión-sitios-y-paradas): resolver las dudas antes de programar la búsqueda por sitios (46) | [U18](../USABILITY.md#u18) | ⬜ |
@@ -265,7 +265,7 @@ Más adelante:
 <a id="revision-movil"></a>
 ### Revisión móvil del 18 de diciembre de 2026
 
-Prueba de la app publicada en navegador a 390 × 844 px. Los tiempos son ejemplos de esa sesión. Quedan por validar el uso en un teléfono físico y la ubicación real en Logroño. Las propuestas son hipótesis de diseño. Las seis tareas siguen pendientes.
+Prueba de la app publicada en navegador a 390 × 844 px. Los tiempos son ejemplos de esa sesión. Quedan por validar el uso en un teléfono físico y la ubicación real en Logroño. Las propuestas son hipótesis de diseño. La 51 está aplicada, a falta de validarla con personas; las otras cinco siguen pendientes.
 
 El orden siguiente indica la prioridad de esta revisión. Los números de la tabla son identificadores estables. El esfuerzo es una estimación inicial. Mantener el mapa, las cuatro pestañas, los colores de línea, el estado de la red, «¿Me da tiempo?», «Escuchar» y la recuperación de búsquedas al volver.
 

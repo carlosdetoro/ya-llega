@@ -128,7 +128,7 @@ El mapa base se calma para que las líneas manden (`refineBaseMap` en `map-view.
 | Estado en directo | `app-shell.tsx` · `LiveChip` | Punto lima con borde; late una vez por actualización |
 | Hoja | `bottom-sheet.tsx` | 3 alturas: 148 px, media, completa. Con `onClose`: X y cerrar deslizando |
 | Pestañas | `app-shell.tsx` · `TabBar` | Una sola cápsula: Mapa, Líneas, Paradas, Favoritas, alineada con los bordes de la hoja (10 px). Activa: blanco y azul ruta; la estrella se rellena |
-| Llegadas | `arrivals.tsx` | Primera de cada línea grande: directo en chip lima (`live-chip`), horario en gris. Destino hasta en dos líneas. Sin «≈» (la API lo marca en todo); leyenda solo en la ficha de parada. Con ubicación: tiempo andando arriba y consejo por línea («Sal ya» en azul, «Vas justo» en ámbar). Último autobús en ámbar seminegrita («Último: 22:53»), antes que el consejo; «Ya no pasan hoy» con insignias debajo |
+| Llegadas | `arrivals.tsx` | Primera de cada línea grande: directo en chip lima (`live-chip`), horario en gris con un reloj delante. La segunda, debajo, en 13 px: «luego 20 min» o «luego» con reloj y hora. Los minutos llevan siempre «min». Destino hasta en dos líneas. Sin «≈» (la API lo marca en todo); leyenda solo en la ficha de parada. Con ubicación: tiempo andando arriba y consejo por línea («Sal ya» en azul, «Vas justo» en ámbar). Último autobús en ámbar seminegrita («Último: 22:53»), antes que el consejo; «Ya no pasan hoy» con insignias debajo |
 | Insignia de línea | `ui.tsx` · `LineBadge` | Radio 0,5 em; búho en cápsula con anillo |
 | Estados | `ui.tsx` · `StatusPill` | Directo, programado, sin actualizar, no disponible |
 | Autobús | `vehicle-panel.tsx` | Panel con tinte azul; próxima parada con minutos en Geist; «Ver línea» en azul ruta |
@@ -173,6 +173,7 @@ Objetivos táctiles de 44 px o más. Márgenes seguros con `env(safe-area-inset-
 
 | Fecha | Cambio |
 | --- | --- |
+| 18 dic 2026 | Llegadas: la segunda pasa de la derecha a debajo de la primera («luego 20 min», 13 px, alineada a la derecha); reloj de trazo delante de las horas según horario y de su leyenda, también en la introducción y en `/sistema/`; margen vertical de la fila de 10 a 4 px para que la lista no crezca. Texto completo para lector de pantalla («Después: 20 minutos, estimado en directo»). |
 | 30 nov 2026 | Texto de la sección Texturas del sistema actualizado: decía «todavía sin uso en la app» y ya se usan en la portada de la introducción, la imagen para compartir y la portada del sistema. |
 | 10 dic 2026 | Tarjeta de trayecto: misma tarjeta de lista que las paradas; antetítulo «Trayecto» (o «Trayecto · vuelta»), nombre en titular; primera fila con «Llegas hacia las 20:00» en 19 px seminegra y la salida en cápsula lima; dos filas secundarias en 14 px; flechas de vuelta en azul ruta arriba a la derecha (44 px). Botón «Escuchar» en cápsula azul suave con icono de altavoz; mientras habla, azul lleno con «Parar». Página «Nuevo trayecto» con campos «Desde» y «Hasta» en tarjeta, sugerencias (favoritas y cercanas) antes de escribir, y las líneas directas como insignias. |
 | 30 nov 2026 | Logotipo revisado a tres tamaños con cuatro ajustes de peso y espaciado; se confirma Geist 600 a −0,055 em, sin abrir la doble «l». |
