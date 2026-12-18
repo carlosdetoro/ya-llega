@@ -16,6 +16,8 @@ No hay pruebas con usuarios reales todavía: es lo siguiente que conviene hacer 
 
 ## Resumen
 
+Las cifras siguientes corresponden al 12 de noviembre. La [revisión móvil del 18 de diciembre](docs/NOTAS-TECNICAS.md#revision-movil) recoge las prioridades y pruebas actualizadas.
+
 La app es **honesta y rápida**: distingue bien lo que va en directo de lo que es horario, abre al instante con la red guardada y no inventa datos. Los problemas están en **lo que se toca** (paradas y autobuses pequeños en el mapa), en **una pestaña que lleva a una función que no existe** (Ruta) y en **detalles de lectura** (destinos cortados, «≈» en casi todo).
 
 | Gravedad | Hallazgos | Arreglados hoy | En hoja de ruta |
@@ -52,9 +54,12 @@ Gravedad: **Alta** impide o confunde una tarea principal · **Media** la entorpe
 | <a id="u16"></a>U16 | Baja | Favoritas | La estrella solo está arriba en las fichas; guardar no se descubre fácil | Favoritas con nombre y sentido (hecho); queda un aviso tras consultar la misma parada varias veces | Parcial: hoja de ruta 4 ✅ |
 | <a id="u17"></a>U17 | Baja | Proceso | Sin pruebas con personas | 5 personas de Logroño, 3 tareas: «¿cuándo llega tu autobús?», «guarda tu parada», «¿te da tiempo?» | [Hoja de ruta 12](docs/NOTAS-TECNICAS.md#hoja-de-ruta) |
 | <a id="u18"></a>U18 | Alta | Buscar | Los sitios conocidos no se encuentran: «Gran Vía», «Universidad» o «Espolón» dan «Ninguna parada se llama…»; las paradas tienen nombres de calles o personas | Sinónimos de los sitios más conocidos apuntando a sus paradas; «Ver en el mapa» cuando no hay resultado | [Hoja de ruta 46](docs/NOTAS-TECNICAS.md#hoja-de-ruta) |
-| <a id="u19"></a>U19 | Alta | Buscar | 86 de los 147 nombres de parada se repiten («Ayuntamiento» ×4, «Club Deportivo» ×5) y los resultados no dicen hacia dónde van los autobuses de cada una | En cada resultado con nombre repetido, el sentido de sus líneas («hacia Varea») | [Hoja de ruta 47](docs/NOTAS-TECNICAS.md#hoja-de-ruta) |
-| <a id="u20"></a>U20 | Media | Lectura | Textos por debajo de 13 px en elementos que se leen siempre: pestañas (11 px), insignias de línea en listas (11–12 px), «min» (12 px); 25 textos de menos de 13 px en la ficha de parada | Mínimo 13 px en esos elementos, sin cambiar la composición | [Hoja de ruta 48](docs/NOTAS-TECNICAS.md#hoja-de-ruta) |
+| <a id="u19"></a>U19 | Alta | Buscar | 86 de los 147 nombres de parada se repiten («Ayuntamiento» ×4, «Club Deportivo» ×5) y los resultados no dicen hacia dónde van los autobuses de cada una | Mostrar línea y destino solo en resultados homónimos | [Hoja de ruta 47](docs/NOTAS-TECNICAS.md#hoja-de-ruta) |
+| <a id="u20"></a>U20 | Media | Lectura | Textos por debajo de 13 px en elementos que se leen siempre: pestañas (11 px), insignias de línea en listas (11–12 px), «min» (12 px); 25 textos de menos de 13 px en la ficha de parada | Ajustar de forma selectiva números de parada, segundas llegadas, leyenda, actualización y opacidad del panel | [Hoja de ruta 48](docs/NOTAS-TECNICAS.md#hoja-de-ruta) |
 | <a id="u21"></a>U21 | Baja | Datos | Errata del servicio a la vista: «Palacio de Congresos – Pradoviejoo» | Corregir erratas conocidas al leer los datos | [Hoja de ruta 49](docs/NOTAS-TECNICAS.md#hoja-de-ruta) |
+| <a id="u22"></a>U22 | Alta | Llegadas | Segundas llegadas sin unidad y horas junto a «ya» | Aclarar el orden, la unidad y el origen de las llegadas | [Hoja de ruta 51](docs/NOTAS-TECNICAS.md#revision-movil) |
+| <a id="u23"></a>U23 | Alta | Favoritas | «Cancelar» deja guardada la parada | Guardar una favorita en un toque y separar la personalización | [Hoja de ruta 52](docs/NOTAS-TECNICAS.md#revision-movil) |
+| <a id="u24"></a>U24 | Media | Introducción | La bienvenida ocupa casi toda la pantalla | Acortar la primera visita y contextualizar la ayuda | [Hoja de ruta 53](docs/NOTAS-TECNICAS.md#revision-movil) |
 
 ![Pestaña Ruta sin función (U2) y destino cortado en las llegadas (U9)](docs/usability/ruta-y-parada.jpg)
 
@@ -86,3 +91,4 @@ El mapa no es navegable con lector de pantalla, pero todo lo que muestra está t
 | 12 nov 2026 | Arreglados U9, U13 y U14. U6 en parte: todas las hojas se pueden cerrar. |
 | 12 nov 2026 | Arreglado U6: fuera la flecha «‹»; se sale con la X. |
 | 13 nov 2026 | Arreglado U11: insignias con contraste 4,5:1. Cabecera de parada ordenada, créditos del mapa junto al botón de ubicación y botones de la introducción siempre visibles. |
+| 18 dic 2026 | Revisión móvil en navegador. Ampliados U18–U20 y añadidos U22–U24. Pendientes de implementación y validación. |

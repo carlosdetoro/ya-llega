@@ -163,7 +163,7 @@ Tipografía: San Francisco en dispositivos Apple (solo puede usarse como fuente 
 
 ## Hoja de ruta
 
-**Prioridad actual: la versión móvil.** Las funcionalidades se hacen una a una, en este orden. Estado: ⏳ en curso · ⬜ pendiente · ✅ hecha.
+**Prioridad actual: la versión móvil.** [Orden y pruebas de las seis mejoras de usabilidad](#revision-movil). Las funcionalidades se hacen una a una, según la prioridad indicada en cada bloque. Estado: ⏳ en curso · ⬜ pendiente · ✅ hecha.
 
 Cuando una línea ya no pasa, la parada dice a qué hora pasa (aprox.) el primero del día siguiente: horario de ese día (`productionTimetable/byLine/{id}?date=AAAA-MM-DD`, comprobado que cambia en sábado) más el tiempo hasta la parada estimado por distancia. En Líneas, «Terminado por hoy · mañana desde las 06:50» (salida de cabecera, exacta).
 
@@ -224,11 +224,14 @@ Del [informe de usabilidad](../USABILITY.md) (los arreglos rápidos, U1, U3, U4,
 | 43 | Llegadas anunciadas al lector de pantalla | Análisis F8 | ✅ |
 | 44 | «A qué hora llego»: trayectos directos guardados, llegada estimada, vuelta por las paradas de enfrente (`src/lib/journey.ts`, `/trayecto/`) | Petición | ✅ |
 | 45 | «Escuchar»: llegadas en voz alta con Web Speech API, solo al tocar (`src/components/speak.tsx`) | Petición | ✅ |
-| 46 | Buscar por sitios conocidos (Espolón, Gran Vía, Universidad…) además de por nombre y número de parada | [U18](../USABILITY.md#u18) | ⬜ |
-| 47 | Distinguir paradas con el mismo nombre: sentido de sus líneas en los resultados | [U19](../USABILITY.md#u19) | ⬜ |
-| 48 | Texto mínimo de 13 px en pestañas, insignias y «min» | [U20](../USABILITY.md#u20) | ⬜ |
+| 46 | Buscar por lugares y ordenar las coincidencias por relevancia | [U18](../USABILITY.md#u18) | ⬜ |
+| 47 | Distinguir el sentido de las paradas con nombre repetido | [U19](../USABILITY.md#u19) | ⬜ |
+| 48 | Mejorar la lectura de datos secundarios sobre el mapa | [U20](../USABILITY.md#u20) | ⬜ |
 | 49 | Corregir la errata «Pradoviejoo» de los datos del servicio | [U21](../USABILITY.md#u21) | ⬜ |
 | 50 | Que un fallo del mapa no tumbe la app: sin WebGL2 se veía el error del navegador en todas las pantallas. Comprobación de WebGL2 y barrera de errores alrededor del mapa (`app-shell.tsx`) | Revisión externa 16 dic | ✅ |
+| 51 | Aclarar el orden, la unidad y el origen de las llegadas | [U22](../USABILITY.md#u22) | ⬜ |
+| 52 | Guardar una favorita en un toque y separar la personalización | [U23](../USABILITY.md#u23) | ⬜ |
+| 53 | Acortar la primera visita y contextualizar la ayuda | [U24](../USABILITY.md#u24) | ⬜ |
 
 Más adelante:
 
@@ -236,3 +239,73 @@ Más adelante:
 - **Notificaciones con la app cerrada** («avísame cuando falten 5 minutos»): necesitan un pequeño servidor aparte; GitLab Pages no puede enviarlas.
 - **Avisos del servicio**: no hay fuente legible; la página lo dice en vez de inventar.
 - Inglés.
+
+
+<a id="revision-movil"></a>
+### Revisión móvil del 18 de diciembre de 2026
+
+Prueba de la app publicada en navegador a 390 × 844 px. Los tiempos son ejemplos de esa sesión. Quedan por validar el uso en un teléfono físico y la ubicación real en Logroño. Las propuestas son hipótesis de diseño. Las seis tareas siguen pendientes.
+
+El orden siguiente indica la prioridad de esta revisión. Los números de la tabla son identificadores estables. El esfuerzo es una estimación inicial. Mantener el mapa, las cuatro pestañas, los colores de línea, el estado de la red, «¿Me da tiempo?», «Escuchar» y la recuperación de búsquedas al volver.
+
+#### 1. Buscar por lugares y ordenar las coincidencias por relevancia
+
+Tarea 46 · [U18](../USABILITY.md#u18) · Impacto muy alto · Esfuerzo medio
+
+**Observación.** «Espolón», «Gran Vía» y «Universidad» no devolvieron paradas. «Hospital» dio nueve resultados, con dos de Puente Madre-Hospital en cabeza. Quien conoce el destino puede desconocer el nombre del poste.
+
+**Propuesta.** Preparar un listado local de lugares, variantes y paradas verificadas. Distinguir las coincidencias por lugar de los nombres oficiales. Priorizar el nombre exacto y el comienzo del nombre frente a coincidencias interiores.
+
+**Prueba de aceptación.** Probar los tres lugares con y sin tilde. Cada uno debe devolver paradas pertinentes y explicar su relación con el lugar. Con «Hospital», mostrar los hospitales antes de Puente Madre-Hospital. Comprobar también el número 133, la línea 10 y una búsqueda inexistente con salida al mapa o a paradas cercanas.
+
+#### 2. Distinguir el sentido de las paradas con nombre repetido
+
+Tarea 47 · [U19](../USABILITY.md#u19) · Impacto muy alto · Esfuerzo bajo
+
+**Observación.** Hospital San Pedro 133 y 35 muestran las líneas 3 y 10. Para saber en qué acera esperar hubo que abrir ambas fichas.
+
+**Propuesta.** Mostrar solo en los resultados homónimos una referencia breve por línea y destino. Probar también referencias físicas si están verificadas. Evitar repetir «Hacia» en todas las filas.
+
+**Prueba de aceptación.** Desde «Hospital», elegir sin abrir fichas la 133 para ir en la 10 a Manuel de Falla y la 35 para ir a Artesanos. Contrastar la 3 con Casa de las Ciencias y Centro de Salud respectivamente. Leer el sentido con lector de pantalla y conservar la consulta al volver atrás.
+
+#### 3. Aclarar el orden, la unidad y el origen de las llegadas
+
+Tarea 51 · [U22](../USABILITY.md#u22) · Impacto alto · Esfuerzo bajo
+
+**Observación.** En la parada 35 se veían «9 min» y «20», o «10 min» y «28». En la 133 aparecían «ya» y «10:05». La leyenda puede quedar fuera del panel a media altura.
+
+**Propuesta.** Probar «Próximo» y «Después» como cabeceras compartidas. Repetir «min» en las duraciones y distinguir las horas programadas con una indicación accesible independiente del color. Mantener el verde para las estimaciones en directo.
+
+**Prueba de aceptación.** Con datos de prueba, distinguir dos duraciones, una llegada inmediata seguida de una hora programada y una única salida por horario. Comprobar que se entiende cuál llega primero y cuál está localizado sin ampliar el panel. Si falta el segundo dato, evitar que parezca un cero.
+
+#### 4. Guardar una favorita en un toque y separar la personalización
+
+Tarea 52 · [U23](../USABILITY.md#u23) · Impacto alto · Esfuerzo bajo
+
+**Observación.** Al guardar la 133 apareció «Guardada» junto a un formulario con «Guardar» y «Cancelar». Al cancelar, la parada seguía en Favoritas.
+
+**Propuesta.** Confirmar el guardado con «Parada guardada» y ofrecer «Personalizar» y «Deshacer». Mantener accesibles el nombre, las líneas y la apertura al iniciar desde la edición.
+
+**Prueba de aceptación.** Guardar sin abrir un formulario y comprobar que la parada persiste al recargar. Deshacer una nueva alta y comprobar que desaparece. Cancelar una edición debe conservar la favorita y sus ajustes previos. Verificar que la confirmación se anuncia con lector de pantalla.
+
+#### 5. Acortar la primera visita y contextualizar la ayuda
+
+Tarea 53 · [U24](../USABILITY.md#u24) · Impacto medio · Esfuerzo bajo
+
+**Observación.** El primer paso de tres ocupaba casi toda la pantalla y dejaba poco mapa visible antes de consultar una parada.
+
+**Propuesta.** Probar una bienvenida breve con «Buscar una parada» y «Ver paradas cercanas». Explicar minutos y horas al consultar las primeras llegadas. Conservar una forma de omitir y recuperar la ayuda.
+
+**Prueba de aceptación.** En una primera visita, poder empezar a buscar o pedir paradas cercanas sin recorrer el tutorial ni desplazarse. Si se rechaza la ubicación, mantener disponible la búsqueda manual. Al volver, respetar la ayuda omitida.
+
+#### 6. Mejorar la lectura de datos secundarios sobre el mapa
+
+Tarea 48 · [U20](../USABILITY.md#u20) · Impacto medio · Esfuerzo bajo
+
+**Observación.** Los números de parada, las segundas llegadas, la leyenda de fiabilidad y la actualización tienen poco peso visual. En la búsqueda se transparentan los trazados de colores.
+
+**Propuesta.** Ajustar tamaño, peso y contraste por elemento. Probar un fondo más opaco en los resultados. El mínimo general de 13 px se revirtió el 18 de diciembre.
+
+**Prueba de aceptación.** Comparar las mismas vistas sobre zonas con muchas y pocas líneas. Revisar contraste de texto pequeño (objetivo 4,5:1), ampliación de texto al 200 %, destinos largos y ausencia de solapamientos. Mantener visibles las cuatro pestañas a tamaño normal.
+
+Antes de cerrar cada tarea, registrar el dispositivo, el resultado y el enlace al cambio en el [registro de usabilidad](../USABILITY.md#registro). Como prueba conjunta, medir si una persona puede identificar en diez segundos la parada, el sentido y cuánto falta en una consulta habitual. Es un objetivo por validar.
