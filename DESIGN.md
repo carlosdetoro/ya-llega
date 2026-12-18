@@ -132,7 +132,8 @@ El mapa base se calma para que las líneas manden (`refineBaseMap` en `map-view.
 | Insignia de línea | `ui.tsx` · `LineBadge` | Radio 0,5 em; búho en cápsula con anillo |
 | Estados | `ui.tsx` · `StatusPill` | Directo, programado, sin actualizar, no disponible |
 | Autobús | `vehicle-panel.tsx` | Panel con tinte azul; próxima parada con minutos en Geist; «Ver línea» en azul ruta |
-| Editor de favorita | `favourite-editor.tsx` | Se abre al tocar la estrella. Nombre con sugerencias (Casa, Trabajo…) y líneas y sentidos como filas marcables de 44 px; elegidas en bruma con borde azul ruta |
+| Franja de favorita | `favourite-notice.tsx` | Bajo la cabecera de la parada, al guardar («Parada guardada», con «Personalizar» y «Deshacer») o al quitar («Parada quitada», con «Deshacer»). Fondo bruma, texto de 14 px, acciones de 44 px de alto; a 320 px las acciones bajan a una segunda línea. En la pestaña Favoritas ocupa el hueco de la parada quitada y dice su nombre («Has quitado Casa»). Sin límite de tiempo: se va al salir de la pantalla |
+| Editor de favorita | `favourite-editor.tsx` | Se abre con «Personalizar» (recién guardada) o «Editar». Nombre con sugerencias (Casa, Trabajo…) y líneas y sentidos como filas marcables de 44 px; elegidas en bruma con borde azul ruta |
 | Carga | `brand.tsx` · `TrazoLoader` | El trazo se dibuja; estático con movimiento reducido |
 | Marcador | `globals.css` · `.bus-marker` | Cápsula del color de la línea; seleccionado con anillo azul; zona táctil de 44 px |
 
@@ -173,6 +174,7 @@ Objetivos táctiles de 44 px o más. Márgenes seguros con `env(safe-area-inset-
 
 | Fecha | Cambio |
 | --- | --- |
+| 18 dic 2026 | Favoritas: guardar una parada ya no abre el editor ni sube el panel; sale una franja de una línea con «Personalizar» y «Deshacer». La misma franja, al quitarla en su ficha o en Favoritas, permite recuperarla con su nombre y sus líneas. El resultado se anuncia al lector de pantalla y el foco vuelve a la estrella al deshacer. |
 | 18 dic 2026 | Búsqueda: encabezado de 14 px sobre las paradas de cada sitio («Cerca del Espolón»), con la distancia a la derecha. Paradas de nombre repetido: una fila por destino con sus insignias (11 px) y el destino en 13 px; las demás siguen con las insignias seguidas. Sin resultados: «Ver el mapa» y «Ver las paradas cerca de mí». Igual en Inicio, Paradas y Nuevo trayecto. |
 | 18 dic 2026 | Llegadas: la segunda pasa de la derecha a debajo de la primera («luego 20 min», 13 px, alineada a la derecha); reloj de trazo delante de las horas según horario y de su leyenda, también en la introducción y en `/sistema/`; margen vertical de la fila de 10 a 4 px para que la lista no crezca. Texto completo para lector de pantalla («Después: 20 minutos, estimado en directo»). |
 | 30 nov 2026 | Texto de la sección Texturas del sistema actualizado: decía «todavía sin uso en la app» y ya se usan en la portada de la introducción, la imagen para compartir y la portada del sistema. |

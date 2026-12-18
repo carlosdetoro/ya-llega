@@ -1,11 +1,10 @@
 "use client";
 
 import { NoticeBanner } from "@/components/notices";
-import { sheet } from "@/components/sheet-store";
 import { ShareButton } from "@/components/share-button";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { rememberStop } from "@/components/recents-store";
 import { ArrivalsBoard, useArrivals } from "@/components/arrivals";
 import { SpeakButton, stopSpeech } from "@/components/speak";
@@ -13,15 +12,26 @@ import { useTransit } from "@/components/transit-context";
 import { BackLink, Empty, ErrorNote, FavouriteButton, LineBadge, Skeleton } from "@/components/ui";
 import { lineHref } from "@/lib/routes";
 import { FavouriteEditor } from "@/components/favourite-editor";
+import { FavouriteNotice } from "@/components/favourite-notice";
+import type { Favourites } from "@/lib/domain";
 import { editFavourite, useEditingFavourite } from "@/components/ui-store";
 
 type Tab = "next" | "lines";
 
 function StopPage() {
   const id = useSearchParams().get("id") ?? "";
-  const { network, networkError, stopById, lineById, favourites, toggleFavouriteStop, now } = useTransit();
+  const { network, networkError, stopById, lineById, favourites, toggleFavouriteStop, replaceFavourites, now } = useTransit();
   const [tab, setTab] = useState<Tab>("next");
   const editing = useEditingFavourite();
+  // What the star just did here. `before` is kept when removing, to bring back name and lines too.
+  const [notice, setNotice] = useState<{ before: Favourites | null } | null>(null);
+  const [said, setSaid] = useState("");
+  const star = useRef<HTMLButtonElement>(null);
+  const editor = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    setNotice(null);
+    setSaid("");
+  }, [id]);
   const known = stopById.has(id);
   // Same cached request as the board below: for "Escuchar".
   const feed = useArrivals(known ? id : null);
@@ -46,6 +56,24 @@ function StopPage() {
     .filter((l) => l !== undefined)
     .sort((a, b) => Number(a.isNight) - Number(b.isNight) || a.code.localeCompare(b.code, "es", { numeric: true }));
 
+  const saved = favourites.stops.includes(stop.id);
+  const toggleSaved = () => {
+    toggleFavouriteStop(stop.id);
+    editFavourite(null);
+    setSaid(saved ? "Parada quitada de Favoritas" : "Parada guardada en Favoritas");
+  };
+  const undo = () => {
+    if (notice?.before) {
+      // Only what removing it changed: its place in the list, its name and lines, and opening here.
+      const { stops, labels, startStop } = notice.before;
+      replaceFavourites({ ...favourites, stops, labels, startStop });
+      setSaid("Parada guardada en Favoritas");
+    } else toggleSaved();
+    setNotice(null);
+    // The button just pressed is gone: keep the focus next to it.
+    star.current?.focus({ preventScroll: true });
+  };
+
   return (
     <div>
       {/* On phones, leaving is the sheet's X; the favourite sits by the name. */}
@@ -69,20 +97,40 @@ function StopPage() {
         <div className="flex shrink-0 items-center gap-2">
           <ShareButton stop={stop} />
         <FavouriteButton
-          active={favourites.stops.includes(stop.id)}
+          ref={star}
+          active={saved}
           onClick={() => {
-            const adding = !favourites.stops.includes(stop.id);
-            toggleFavouriteStop(stop.id);
-            // Just saved: offer a name and the buses that matter here.
-            editFavourite(adding ? stop.id : null);
-            if (adding) sheet.request("full");
+            // One tap saves; the name and the buses that matter are offered, not asked for.
+            setNotice({ before: saved ? favourites : null });
+            toggleSaved();
           }}
           label={`la parada ${stop.name}`}
         />
         </div>
       </div>
 
-      {favourites.stops.includes(stop.id) && editing !== stop.id && (
+      <p role="status" className="sr-only">
+        {said}
+      </p>
+      {notice && (
+        <FavouriteNotice
+          key={notice.before ? "removed" : "saved"}
+          onEdit={
+            notice.before
+              ? undefined
+              : () => {
+                  setNotice(null);
+                  editFavourite(stop.id);
+                  requestAnimationFrame(() => editor.current?.focus({ preventScroll: true }));
+                }
+          }
+          onUndo={undo}
+        >
+          {notice.before ? "Parada quitada" : "Parada guardada"}
+        </FavouriteNotice>
+      )}
+
+      {saved && !notice && editing !== stop.id && (
         <div className="mt-2.5 px-1">
           <button type="button" onClick={() => editFavourite(stop.id)} className="-my-1.5 inline-flex min-h-[44px] items-center">
             <span className="inline-flex h-8 items-center gap-1 rounded-full bg-accent-soft px-2.5 text-[13px] font-semibold text-accent">
@@ -96,8 +144,8 @@ function StopPage() {
         </div>
       )}
 
-      {editing === stop.id && favourites.stops.includes(stop.id) && (
-        <div className="mt-4">
+      {editing === stop.id && saved && (
+        <div ref={editor} tabIndex={-1} className="mt-4 outline-none">
           <FavouriteEditor stop={stop} onDone={() => editFavourite(null)} />
         </div>
       )}

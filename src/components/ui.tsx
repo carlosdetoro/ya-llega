@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type ReactNode, useEffect } from "react";
+import { type ReactNode, type Ref, useEffect } from "react";
 import { setSheetBack } from "./ui-store";
 import { Texture, type TextureId } from "./textures";
 import type { BusLine, DataState } from "@/lib/domain";
@@ -154,9 +154,20 @@ export function Skeleton({ rows = 4 }: { rows?: number }) {
   );
 }
 
-export function FavouriteButton({ active, onClick, label }: { active: boolean; onClick: () => void; label: string }) {
+export function FavouriteButton({
+  active,
+  onClick,
+  label,
+  ref,
+}: {
+  active: boolean;
+  onClick: () => void;
+  label: string;
+  ref?: Ref<HTMLButtonElement>;
+}) {
   return (
     <button
+      ref={ref}
       onClick={onClick}
       aria-pressed={active}
       aria-label={active ? `Quitar ${label} de Favoritas` : `Guardar ${label} en Favoritas`}

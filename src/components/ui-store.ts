@@ -51,7 +51,7 @@ export function useSearching(): boolean {
   );
 }
 
-/** The stop whose favourite details are being edited (opened right after tapping the star). */
+/** The stop whose favourite details are being edited (opened with "Personalizar" or "Editar"). */
 let editing: string | null = null;
 const editListeners = new Set<() => void>();
 
