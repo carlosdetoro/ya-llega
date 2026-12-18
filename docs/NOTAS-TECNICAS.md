@@ -224,11 +224,32 @@ Del [informe de usabilidad](../USABILITY.md) (los arreglos rápidos, U1, U3, U4,
 | 43 | Llegadas anunciadas al lector de pantalla | Análisis F8 | ✅ |
 | 44 | «A qué hora llego»: trayectos directos guardados, llegada estimada, vuelta por las paradas de enfrente (`src/lib/journey.ts`, `/trayecto/`) | Petición | ✅ |
 | 45 | «Escuchar»: llegadas en voz alta con Web Speech API, solo al tocar (`src/components/speak.tsx`) | Petición | ✅ |
-| 46 | Buscar por sitios conocidos (Espolón, Gran Vía, Universidad…) además de por nombre y número de parada | [U18](../USABILITY.md#u18) | ⬜ |
+| 46 | Buscar por sitios conocidos (Espolón, Gran Vía, Universidad…) además de por nombre y número de parada. Espera a la revisión (51) | [U18](../USABILITY.md#u18) | ⬜ |
 | 47 | Distinguir paradas con el mismo nombre: sentido de sus líneas en los resultados | [U19](../USABILITY.md#u19) | ⬜ |
 | 48 | Texto mínimo de 13 px en pestañas, insignias y «min» | [U20](../USABILITY.md#u20) | ⬜ |
 | 49 | Corregir la errata «Pradoviejoo» de los datos del servicio | [U21](../USABILITY.md#u21) | ⬜ |
 | 50 | Que un fallo del mapa no tumbe la app: sin WebGL2 se veía el error del navegador en todas las pantallas. Comprobación de WebGL2 y barrera de errores alrededor del mapa (`app-shell.tsx`) | Revisión externa 16 dic | ✅ |
+| 51 | [Fase de revisión de sitios y paradas](#fase-de-revisión-sitios-y-paradas): resolver las dudas antes de programar la búsqueda por sitios (46) | [U18](../USABILITY.md#u18) | ⬜ |
+
+### Fase de revisión: sitios y paradas
+
+Antes de programar la 46 hay que cerrar qué paradas corresponden a cada sitio. El borrador cruza sitios de OpenStreetMap con las 254 paradas del servicio (18 dic 2026), con distancias en línea recta. La fase termina cuando todas las dudas tienen respuesta y Carlos da por buena la lista.
+
+| # | Duda | Propuesta mientras tanto | Estado |
+| --- | --- | --- | --- |
+| R1 | Valvanera: las paradas Clínica Valvanera (14, 109) no están junto al hospital Viamed Valvanera, que el mapa sitúa en Puente Madre. ¿Se trasladó o existen los dos? | Puente Madre-Hospital (161, 497) | ⬜ |
+| R2 | Hospital San Millán (34, 128): ¿sigue habiendo un hospital o solo queda el nombre? | Dejarlas como están | ⬜ |
+| R3 | Correos: el mapa solo da dos oficinas. ¿Cuál es la principal y falta alguna? | Hospital San Millán (34, 128) y Pepe Blanco (64, 160) | ⬜ |
+| R4 | El Arco, Madre de Dios y La Estrella dan nombre a líneas, pero no a paradas. ¿Cuáles usa la gente? | Sin propuesta | ⬜ |
+| R5 | Lobete: ¿el barrio o el centro deportivo y cívico? Están en sitios distintos | Barrio: Eliseo Pinedo (599, 189). Centro: Rectorado (156, 159) | ⬜ |
+| R6 | Las Gaunas: ¿el estadio, el polideportivo o el barrio? | Estadio: Las Gaunas (218, 222). Polideportivo: Cosme García (221) y Club Deportivo (227) | ⬜ |
+| R7 | Universidad: siete paradas en tres zonas. ¿Cuáles van primero? | Rectorado (91, 92) y después Magisterio (90, 55) | ⬜ |
+| R8 | Riojaforum: ¿la parada más cercana, con una línea, o la que tiene más líneas, a unos 400 m? | Paseo del Prior (97, 57) y después Palacio de Congresos (212, 58) | ⬜ |
+| R9 | Calle Laurel, mercado y catedral: Plaza de Abastos (809) es la más cercana, pero solo para la 10 y en un sentido. ¿Va primero? | Primero la 809 y después las de Gran Vía o Portales | ⬜ |
+| R10 | Villamediana: hoy sale solo la 86, en el centro de Logroño. ¿Se quita de esa búsqueda o se deja al final? | Doña Ermesinda (597) y Centro de Salud (858) primero; la 86 al final | ⬜ |
+| R11 | Vara de Rey: la calle tiene muchas paradas y hoy salen dos. ¿Cuáles se enseñan? | Banco España, Monumento al labrador, Pérez Galdós, Huesca y Vara de Rey | ⬜ |
+| R12 | Sitios lejanos: Los Manzanos (410 m) y Las Cañas (780 m de Candado, 799). ¿Se incluyen, diciendo la distancia? | Los Manzanos sí, Las Cañas no | ⬜ |
+| R13 | ¿Qué sitios nombra la usuaria de referencia que no están en la lista, y con qué palabras? | Preguntárselo sin enseñarle la lista | ⬜ |
 
 Más adelante:
 
