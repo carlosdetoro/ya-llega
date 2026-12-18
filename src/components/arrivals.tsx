@@ -153,53 +153,13 @@ function catchFor(
 function Subline({ parts }: { parts: { text: string; tone: string }[] }) {
   if (parts.length === 0) return null;
   return (
-    <span className="block truncate text-[13px] leading-tight">
+    <span className="block truncate text-[12.5px] leading-tight">
       {parts.map((p, i) => (
         <span key={i} className={p.tone}>
           {i > 0 && <span className="text-ink-3"> · </span>}
           {p.text}
         </span>
       ))}
-    </span>
-  );
-}
-
-/**
- * Says in words what each time is, on every row: no legend to learn. A located bus is a minute
- * estimate; otherwise it is the timetable. The next bus of the same line reads as "luego".
- */
-function RowStatus({ items, now }: { items: StopArrival[]; now: number }) {
-  const first = items[0];
-  if (!first || first.cancelled) return null;
-  const live = first.kind === "live";
-  const next = items[1];
-  const after = next
-    ? next.kind === "live"
-      ? `luego ${minutesUntil(next.expectedAt, now)} min`
-      : `luego a las ${formatClock(next.scheduledAt)}`
-    : null;
-  return (
-    <span className="mt-0.5 block text-[14px] leading-snug text-ink-2">
-      {live ? (
-        <span aria-hidden className="mr-1.5 inline-block h-2 w-2 rounded-full bg-located align-[1px]" />
-      ) : (
-        <svg
-          aria-hidden
-          width="13"
-          height="13"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          className="mr-1 inline align-[-1px]"
-        >
-          <circle cx="12" cy="12" r="9" />
-          <path d="M12 7v5l3 2" />
-        </svg>
-      )}
-      {live ? "Autobús localizado" : "Según horario"}
-      {after && ` · ${after}`}
     </span>
   );
 }
@@ -213,8 +173,16 @@ export function useArrivals(stopId: string | null) {
   );
 }
 
-/** The first arrival of a line reads big; the next one is said in words below the destination. */
-function Minutes({ a, now }: { a: StopArrival; now: number }) {
+/** The first arrival of a line reads big; the ones after it stay quiet beside it. */
+function Minutes({
+  a,
+  now,
+  lead,
+}: {
+  a: StopArrival;
+  now: number;
+  lead: boolean;
+}) {
   if (a.cancelled) {
     return (
       <span className="text-[14px] font-medium text-amber line-through">
@@ -231,7 +199,7 @@ function Minutes({ a, now }: { a: StopArrival; now: number }) {
     return (
       <span
         aria-label={label}
-        className="tnum text-[16px] font-medium text-ink-2"
+        className={`tnum font-medium text-ink-2 ${lead ? "text-[16px]" : "text-[14px]"}`}
       >
         {formatClock(a.scheduledAt)}
       </span>
@@ -239,6 +207,15 @@ function Minutes({ a, now }: { a: StopArrival; now: number }) {
   }
   // The API flags every live estimate as "inaccurate" (42 of 42 in a sample, 12 Nov 2026), so the
   // flag says nothing and is not shown. Measured error with a located bus: about ±30 s.
+  const approx = null;
+  if (!lead) {
+    return (
+      <span aria-label={label} className="tnum text-[15px] text-ink-2">
+        {approx}
+        {m === 0 ? "Ya" : m}
+      </span>
+    );
+  }
   return (
     <span aria-label={label} className="tnum inline-flex items-baseline">
       {m === 0 ? (
@@ -248,9 +225,10 @@ function Minutes({ a, now }: { a: StopArrival; now: number }) {
       ) : (
         <span className="live-chip">
           <span className="brand-title text-[20px] leading-none">
+            {approx}
             {m}
           </span>
-          <span className="text-[13px] font-medium">min</span>
+          <span className="text-[12px] font-medium">min</span>
         </span>
       )}
     </span>
@@ -561,7 +539,7 @@ function WaitPicker({ stopId, g, now }: { stopId: string; g: Group; now: number 
         </div>
       )}
       {any && options.some((o) => o.bus && o.bus !== g.items[0]) && (
-        <p className="mt-1.5 text-[13px] text-ink-3">Si el primero llega antes, te aviso del siguiente.</p>
+        <p className="mt-1.5 text-[12px] text-ink-3">Si el primero llega antes, te aviso del siguiente.</p>
       )}
     </div>
   );
@@ -692,7 +670,7 @@ export function ArrivalsBoard({
           .sort((a, b) => firstNext.get(a.id)! - firstNext.get(b.id)!)
           .map((l) => (
             <span key={l.id} className="inline-flex items-center gap-1">
-              <LineBadge line={l} size={13} />
+              <LineBadge line={l} size={11} />
               <span className="tnum font-medium text-ink">
                 {displayClock(minutesToClock(firstNext.get(l.id)!))}
               </span>
@@ -702,12 +680,12 @@ export function ArrivalsBoard({
     ) : null;
   const finishedNote =
     finished.length > 0 || noService.length > 0 ? (
-      <div className="mt-2 space-y-1 px-1 text-[13px] text-ink-2">
+      <div className="mt-2 space-y-1 px-1 text-[12.5px] text-ink-2">
         {finished.length > 0 && (
           <p className="flex flex-wrap items-center gap-1.5">
             Ya no pasan hoy:
             {finished.map((l) => (
-              <LineBadge key={l.id} line={l} size={13} />
+              <LineBadge key={l.id} line={l} size={11} />
             ))}
           </p>
         )}
@@ -716,7 +694,7 @@ export function ArrivalsBoard({
           <p className="flex flex-wrap items-center gap-1.5">
             {noService.every((l) => l.isNight) ? "Hoy no circulan los búhos:" : "Hoy no circulan:"}
             {noService.map((l) => (
-              <LineBadge key={l.id} line={l} size={13} />
+              <LineBadge key={l.id} line={l} size={11} />
             ))}
           </p>
         )}
@@ -754,7 +732,7 @@ export function ArrivalsBoard({
         {/* Everything has finished: the title says so; only the next day's first buses remain. */}
         {allDone
           ? firstRow && (
-              <div className="mt-2 px-1 text-[13px] text-ink-2">
+              <div className="mt-2 px-1 text-[12.5px] text-ink-2">
                 {firstRow}
               </div>
             )
@@ -836,11 +814,17 @@ export function ArrivalsBoard({
                     {waiting && <BellMark />}
                     {g.headsign ? g.headsign : "Sentido desconocido"}
                   </span>
-                  <RowStatus items={g.items} now={now} />
                   <Subline parts={parts} />
                 </span>
-                <span className="shrink-0">
-                  {g.items[0] && <Minutes a={g.items[0]} now={now} />}
+                <span className="flex shrink-0 items-baseline gap-3.5">
+                  {g.items.slice(0, 2).map((a, i) => (
+                    <span
+                      key={`${a.expectedAt}-${i}`}
+                      className={i === 1 ? "min-w-[26px] text-right" : ""}
+                    >
+                      <Minutes a={a} now={now} lead={i === 0} />
+                    </span>
+                  ))}
                 </span>
               </RowBody>
             </div>
@@ -850,12 +834,17 @@ export function ArrivalsBoard({
         })}
       </ul>
       {finishedNote}
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 text-[13px] text-ink-2">
-        {legend && rate !== null && <span>Los minutos son una estimación: suelen fallar ±{rate} min.</span>}
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 text-[12px] text-ink-2">
+        {legend && (
+          <span>
+            Minutos: autobús localizado{rate !== null ? ` (suele fallar ±${rate} min)` : ""}. Hora: según
+            horario.
+          </span>
+        )}
         <Updated iso={res.data?.fetchedAt ?? null} now={now} />
       </div>
       {res.stale && (
-        <p className="mt-2 text-[13px] text-amber">
+        <p className="mt-2 text-[12px] text-amber">
           El servicio municipal no responde; se muestran los últimos datos.
         </p>
       )}

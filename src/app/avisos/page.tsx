@@ -14,7 +14,7 @@ function Notice({ n }: { n: ServiceNotice }) {
   const when = rangeCopy(n);
   return (
     <article id={`aviso-${n.id}`} className="list-card scroll-mt-4 px-4 py-3.5">
-      <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-3">
+      <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-3">
         {n.kind === "aviso" ? "Aviso" : "Información"}
         {when ? ` · ${when}` : ""}
       </p>
@@ -22,7 +22,7 @@ function Notice({ n }: { n: ServiceNotice }) {
       {lines.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-1.5">
           {lines.map((l) => (
-            <LineBadge key={l!.id} line={l!} size={13} />
+            <LineBadge key={l!.id} line={l!} size={12} />
           ))}
         </div>
       )}
@@ -42,7 +42,7 @@ function Notice({ n }: { n: ServiceNotice }) {
           </div>
         </details>
       )}
-      <p className="mt-2 text-[13px] text-ink-3">Publicado el {published.format(new Date(n.publishedAt))}</p>
+      <p className="mt-2 text-[12px] text-ink-3">Publicado el {published.format(new Date(n.publishedAt))}</p>
     </article>
   );
 }

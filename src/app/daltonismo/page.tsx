@@ -38,10 +38,10 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function Strip({ colours, label }: { colours: string[]; label: string }) {
   return (
     <div>
-      <p className="mb-1 text-[13px] text-ink-3">{label}</p>
+      <p className="mb-1 text-[12px] text-ink-3">{label}</p>
       <div className="flex gap-1">
         {colours.map((c, i) => (
-          <span key={i} className="tnum flex h-8 flex-1 items-center justify-center rounded-[6px] text-[13px] font-semibold text-[#1c2023]/70 ring-1 ring-inset ring-black/10" style={{ background: c }}>
+          <span key={i} className="tnum flex h-8 flex-1 items-center justify-center rounded-[6px] text-[11px] font-semibold text-[#1c2023]/70 ring-1 ring-inset ring-black/10" style={{ background: c }}>
             {CODES[i]}
           </span>
         ))}

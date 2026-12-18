@@ -225,12 +225,10 @@ Del [informe de usabilidad](../USABILITY.md) (los arreglos rápidos, U1, U3, U4,
 | 44 | «A qué hora llego»: trayectos directos guardados, llegada estimada, vuelta por las paradas de enfrente (`src/lib/journey.ts`, `/trayecto/`) | Petición | ✅ |
 | 45 | «Escuchar»: llegadas en voz alta con Web Speech API, solo al tocar (`src/components/speak.tsx`) | Petición | ✅ |
 | 46 | Buscar por sitios conocidos (Espolón, Gran Vía, Universidad…) además de por nombre y número de parada | [U18](../USABILITY.md#u18) | ⬜ |
-| 47 | Distinguir paradas con el mismo nombre: sentido de sus líneas en los resultados | [U19](../USABILITY.md#u19) | ✅ |
-| 48 | Texto mínimo de 13 px en pestañas, insignias y «min» | [U20](../USABILITY.md#u20) | ✅ |
+| 47 | Distinguir paradas con el mismo nombre: sentido de sus líneas en los resultados | [U19](../USABILITY.md#u19) | ⬜ |
+| 48 | Texto mínimo de 13 px en pestañas, insignias y «min» | [U20](../USABILITY.md#u20) | ⬜ |
 | 49 | Corregir la errata «Pradoviejoo» de los datos del servicio | [U21](../USABILITY.md#u21) | ⬜ |
 | 50 | Que un fallo del mapa no tumbe la app: sin WebGL2 se veía el error del navegador en todas las pantallas. Comprobación de WebGL2 y barrera de errores alrededor del mapa (`app-shell.tsx`) | Revisión externa 16 dic | ✅ |
-| 51 | Llegadas sin leyenda: «Autobús localizado» / «Según horario» en cada fila y el siguiente como «luego…» (`RowStatus` en `arrivals.tsx`) | Revisión externa 16 dic | ✅ |
-| 52 | Ajustes como quinta pestaña con nombre en el móvil, en lugar del botón del logo | [U22](../USABILITY.md#u22) | ✅ |
 
 Más adelante:
 

@@ -25,9 +25,9 @@ function NextStopEta({ iso, now, rough }: { iso: string; now: number; rough: boo
     <span className="shrink-0 text-right" aria-label={label}>
       <span className="tnum brand-title block text-[24px] leading-none">
         {m === 0 ? "Ya" : `${rough ? "≈" : ""}${m}`}
-        {m > 0 && <span className="ml-0.5 text-[13px] font-normal text-ink-2">min</span>}
+        {m > 0 && <span className="ml-0.5 text-[12px] font-normal text-ink-2">min</span>}
       </span>
-      <span className="tnum mt-1 block text-[13px] text-ink-3">{formatClock(iso)}</span>
+      <span className="tnum mt-1 block text-[12px] text-ink-3">{formatClock(iso)}</span>
     </span>
   );
 }
@@ -60,7 +60,7 @@ function UpcomingStops({ v }: { v: BusVehicle }) {
   const mine = trip && trip.vehicleId === v.id ? trip.stopId : null;
   return (
     <div className="mt-3">
-      <p className="px-1 text-[13px] text-ink-3">
+      <p className="px-1 text-[12px] text-ink-3">
         Siguientes paradas · toca <span aria-hidden>la campana</span> para que te avise al llegar
       </p>
       <ul className="list-card mt-1.5">
@@ -70,7 +70,7 @@ function UpcomingStops({ v }: { v: BusVehicle }) {
             <li key={u.stop.id} className="flex items-center gap-2 pl-3.5">
               <Link href={stopHref(u.stop.id)} className="min-w-0 flex-1 py-2.5">
                 <span className="block truncate text-[15px]">{u.stop.name}</span>
-                {on && <span className="block text-[13px] font-medium text-accent">Te aviso antes de llegar</span>}
+                {on && <span className="block text-[12px] font-medium text-accent">Te aviso antes de llegar</span>}
               </Link>
               <span className="tnum shrink-0 text-[13px] text-ink-2" aria-label={`hacia las ${formatClock(new Date(u.at).toISOString())}`}>
                 hacia {formatClock(new Date(u.at).toISOString())}
@@ -145,7 +145,7 @@ export function VehiclePanel() {
           className="list-card mt-4 flex items-center gap-3 px-3.5 py-3 hover:bg-white/70"
         >
           <span className="min-w-0 flex-1">
-            <span className="block text-[13px] text-ink-3">Próxima parada</span>
+            <span className="block text-[12px] text-ink-3">Próxima parada</span>
             <span className="block truncate text-[15px] font-semibold">{next.name}</span>
           </span>
           {v.nextStopExpectedAt && <NextStopEta iso={v.nextStopExpectedAt} now={now} rough={false} />}

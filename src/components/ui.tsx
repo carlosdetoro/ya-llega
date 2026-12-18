@@ -41,7 +41,7 @@ export function StatusPill({ state, tick }: { state: DataState; tick?: number })
     unavailable: "bg-paper text-ink-3 ring-1 ring-rule",
   }[state];
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[13px] font-medium ${tone}`}>
+    <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[12px] font-medium ${tone}`}>
       {state === "live" && <span key={tick} className="live-dot" data-tick={tick ? "true" : "false"} aria-hidden />}
       {state === "scheduled" && <span className="h-2 w-2 rounded-full ring-[1.5px] ring-current" aria-hidden />}
       {state === "stale" && <span className="h-[2px] w-2.5 bg-current" aria-hidden />}
@@ -52,7 +52,7 @@ export function StatusPill({ state, tick }: { state: DataState; tick?: number })
 
 export function DemoTag() {
   return (
-    <span className="rounded bg-amber px-1.5 py-px text-[13px] font-bold tracking-wide text-on-amber">DEMO</span>
+    <span className="rounded bg-amber px-1.5 py-px text-[11px] font-bold tracking-wide text-on-amber">DEMO</span>
   );
 }
 
@@ -68,7 +68,7 @@ export function DemoBanner({ referenceTime }: { referenceTime: string | null }) 
     : "";
   return (
     <div role="status" className="flex items-center gap-2 bg-amber-soft px-4 py-2 text-[13px] text-amber">
-      <strong className="rounded bg-amber px-1.5 py-px text-[13px] font-bold tracking-wide text-on-amber">DEMO</strong>
+      <strong className="rounded bg-amber px-1.5 py-px text-[11px] font-bold tracking-wide text-on-amber">DEMO</strong>
       <span>Datos reales grabados el {when}. Nada se mueve ni es en directo.</span>
     </div>
   );
@@ -76,7 +76,7 @@ export function DemoBanner({ referenceTime }: { referenceTime: string | null }) 
 
 export function Updated({ iso, now }: { iso: string | null; now: number }) {
   if (!iso) return null;
-  return <span className="tnum text-[13px] text-ink-3">Actualizado {ago(iso, now)}</span>;
+  return <span className="tnum text-[12px] text-ink-3">Actualizado {ago(iso, now)}</span>;
 }
 
 export function SectionTitle({ children, aside }: { children: ReactNode; aside?: ReactNode }) {

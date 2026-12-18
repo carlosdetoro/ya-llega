@@ -89,7 +89,7 @@ function LineRow({ line, buses }: { line: BusLine; buses: PlacedVehicle[] }) {
             </span>
           )}
         </span>
-        <span className="tnum shrink-0 text-right text-[13px] leading-snug text-ink-3">
+        <span className="tnum shrink-0 text-right text-[12px] leading-snug text-ink-3">
           {live.length > 0 ? (
             <>
               <span className="block text-[15px] font-semibold text-accent">{live.length}</span>

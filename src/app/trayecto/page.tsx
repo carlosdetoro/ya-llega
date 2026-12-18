@@ -38,7 +38,7 @@ function Pick({
     return (
       <div className="list-card flex items-center gap-3 px-4 py-3">
         <span className="min-w-0 flex-1">
-          <span className="block text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-3">{title}</span>
+          <span className="block text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-3">{title}</span>
           <span className="block truncate text-[17px] font-semibold">{label(chosen.id)}</span>
           {label(chosen.id) !== chosen.name && <span className="block truncate text-[13px] text-ink-2">{chosen.name}</span>}
         </span>
@@ -51,7 +51,7 @@ function Pick({
   const results = searchStops(candidates, q, 8);
   return (
     <div>
-      <p className="mb-1.5 px-1 text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-3">{title}</p>
+      <p className="mb-1.5 px-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-3">{title}</p>
       <SearchField value={q} onChange={setQ} placeholder={placeholder} />
       <ul className="list-card mt-2">
         {(q.trim() ? results.map((s) => ({ stop: s, why: "" })) : suggestions).map(({ stop, why }) => (
@@ -61,10 +61,10 @@ function Pick({
               onClick={() => onPick(stop)}
               className="flex min-h-[52px] w-full items-center gap-3 px-4 py-2 text-left"
             >
-              <span className="tnum w-9 shrink-0 text-right text-[13px] text-ink-3">{stop.id}</span>
+              <span className="tnum w-9 shrink-0 text-right text-[12px] text-ink-3">{stop.id}</span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[15px] font-medium">{label(stop.id)}</span>
-                {why && <span className="block truncate text-[13px] text-ink-3">{why}</span>}
+                {why && <span className="block truncate text-[12px] text-ink-3">{why}</span>}
               </span>
             </button>
           </li>
@@ -168,7 +168,7 @@ function NewJourney() {
             })}
           </div>
           <label className="mt-4 block">
-            <span className="mb-1.5 block px-1 text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-3">Nombre</span>
+            <span className="mb-1.5 block px-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-3">Nombre</span>
             <input
               value={name ?? defaultName}
               onChange={(e) => setName(e.target.value)}
@@ -187,7 +187,7 @@ function NewJourney() {
           >
             Guardar trayecto
           </button>
-          <p className="mt-2 px-1 text-[13px] text-ink-3">Aparecerá arriba en Inicio. Con las flechas ves la vuelta.</p>
+          <p className="mt-2 px-1 text-[12px] text-ink-3">Aparecerá arriba en Inicio. Con las flechas ves la vuelta.</p>
         </div>
       )}
     </div>

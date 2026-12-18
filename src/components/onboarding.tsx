@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { sheet } from "./sheet-store";
+import { TrazoMark } from "./brand";
 import { requestLocation, useLocation } from "./location-store";
 import { settings } from "./settings-store";
 import { ShareIcon, useInstall } from "./install-hint";
@@ -73,7 +74,7 @@ export function Onboarding() {
             <div className="flex items-center gap-3">
               <span className="live-chip">
                 <span className="brand-title text-[18px] leading-none">3</span>
-                <span className="text-[13px] font-medium">min</span>
+                <span className="text-[12px] font-medium">min</span>
               </span>
               <span className="text-[14px] text-ink-2">Minutos: autobús localizado ahora mismo</span>
             </div>
@@ -118,19 +119,11 @@ export function Onboarding() {
           </p>
           <div className="mt-4 flex items-center gap-3 rounded-[var(--radius-m)] bg-ink/[0.04] px-3 py-2.5">
             <span className="glass flex h-10 w-10 shrink-0 items-center justify-center rounded-full">
-              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden>
-                <path
-                  d="M4 7h9.8M18.2 7H20M4 17h3.8M12.2 17H20M18.2 7a2.2 2.2 0 1 1-4.4 0a2.2 2.2 0 1 1 4.4 0M12.2 17a2.2 2.2 0 1 1-4.4 0a2.2 2.2 0 1 1 4.4 0"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                />
-              </svg>
+              <TrazoMark size={24} />
             </span>
             <span className="text-[14px] leading-snug text-ink-2">
-              En <span className="font-medium text-ink">Ajustes</span> tienes el modo claro u oscuro, los modos para daltónicos y
-              esta introducción.
+              El botón del logo, arriba a la izquierda, son los <span className="font-medium text-ink">ajustes</span>: modo claro u
+              oscuro, modos para daltónicos y esta introducción.
             </span>
           </div>
         </div>

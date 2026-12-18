@@ -35,7 +35,7 @@ export default function StopsPage() {
           )}
           <SectionTitle>Cerca de ti</SectionTitle>
           <NearbyStops />
-          <SectionTitle aside={<span className="tnum text-[13px] text-ink-3">{all.length}</span>}>Todas las paradas</SectionTitle>
+          <SectionTitle aside={<span className="tnum text-[12px] text-ink-3">{all.length}</span>}>Todas las paradas</SectionTitle>
           <StopList stops={all} />
         </>
       )}

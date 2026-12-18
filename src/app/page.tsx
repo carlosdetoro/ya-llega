@@ -130,7 +130,7 @@ function NearestStop({
   return (
     <section className="mb-6">
       <div className="mb-2.5 px-1">
-        <p className="mb-0.5 text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-3">Cerca de ti</p>
+        <p className="mb-0.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-3">Cerca de ti</p>
         <h2 className="min-w-0 truncate text-[22px] brand-title">
           <Link href={stopHref(stop.id)} className="tap">{stop.name}</Link>
         </h2>
@@ -138,7 +138,7 @@ function NearestStop({
       <ArrivalsBoard stopId={stop.id} limit={4} />
       {also.length > 0 && (
         <div className="mt-2.5 px-1">
-          <p className="mb-1 text-[13px] text-ink-3">También cerca</p>
+          <p className="mb-1 text-[12px] text-ink-3">También cerca</p>
           <ul className="flex flex-col gap-1">
             {also.map(({ s, d }) => (
               <li key={s.id}>
@@ -153,18 +153,18 @@ function NearestStop({
                     {s.lineIds.map((id) => {
                       const l = lineById.get(id);
                       return l ? (
-                        <LineBadge key={id} line={l} size={13} />
+                        <LineBadge key={id} line={l} size={10} />
                       ) : null;
                     })}
                     {/* Twin stops on each side of the street: say which way this one goes. */}
                     {s.lineIds.length === 1 &&
                       headsignAt(s.lineIds[0], s.id) && (
-                        <span className="truncate text-[13px] text-ink-2">
+                        <span className="truncate text-[12px] text-ink-2">
                           hacia {headsignAt(s.lineIds[0], s.id)}
                         </span>
                       )}
                   </span>
-                  <span className="ml-auto shrink-0 text-[13px] text-ink-3">
+                  <span className="ml-auto shrink-0 text-[12px] text-ink-3">
                     {formatDistance(d)}
                   </span>
                 </Link>
@@ -192,7 +192,7 @@ function LineLegend() {
           hiddenLines.size > 0 && (
             <button
               onClick={showAllLines}
-              className="text-[13px] font-medium text-ink-2 underline underline-offset-2"
+              className="text-[12px] font-medium text-ink-2 underline underline-offset-2"
             >
               Mostrar todas
             </button>
@@ -251,7 +251,7 @@ function LineLegend() {
                   {l.name}
                 </span>
                 <span
-                  className="tnum shrink-0 text-[13px] text-ink-3"
+                  className="tnum shrink-0 text-[12px] text-ink-3"
                   title="Autobuses con posición en directo"
                 >
                   {n > 0 ? `${n} en ruta` : "—"}
@@ -261,7 +261,7 @@ function LineLegend() {
           );
         })}
       </ul>
-      <p className="mt-2 text-[13px] text-ink-3">
+      <p className="mt-2 text-[12px] text-ink-3">
         El ojo muestra u oculta cada línea en el mapa. Las búho tienen la
         insignia redonda y el trazado discontinuo.
       </p>
@@ -496,7 +496,7 @@ export default function HomePage() {
               <section key={s.id} className={i > 0 ? "mt-6" : ""}>
                 <div className="mb-2.5 px-1">
                   {/* What this stop is to you, as a small line above its name (it floated loose on the right). */}
-                  <p className="tnum mb-0.5 text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-3">
+                  <p className="tnum mb-0.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-3">
                     {geo.status === "ok"
                       ? `${i === 0 && !nearest ? "Favorita, la más cercana" : "Favorita"} · ${formatDistance(distanceM(geo, s))}`
                       : "Favorita"}
@@ -521,7 +521,7 @@ export default function HomePage() {
               </section>
             ))
           ) : nearest ? (
-            <p className="-mt-3 mb-6 px-1 text-[13px] text-ink-3">
+            <p className="-mt-3 mb-6 px-1 text-[12px] text-ink-3">
               Guarda una parada con la estrella y verás aquí sus próximos
               autobuses.
             </p>
@@ -560,7 +560,7 @@ export default function HomePage() {
                   )}
                 </div>
               )}
-              <p className="mt-2 text-[13px] text-ink-3">
+              <p className="mt-2 text-[12px] text-ink-3">
                 Guarda una parada con la estrella y verás aquí sus próximos
                 autobuses.
               </p>

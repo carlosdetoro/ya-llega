@@ -103,7 +103,7 @@ export function FavouriteEditor({ stop, onDone }: { stop: BusStop; onDone: () =>
                   }`}
                 >
                   <input type="checkbox" checked={on} onChange={() => toggle(s.key)} className="sr-only" />
-                  {line && <LineBadge line={line} size={13} />}
+                  {line && <LineBadge line={line} size={12} />}
                   <span className="min-w-0 flex-1 truncate">hacia {s.headsign}</span>
                   <span
                     aria-hidden
@@ -125,7 +125,7 @@ export function FavouriteEditor({ stop, onDone }: { stop: BusStop; onDone: () =>
       <label className="flex min-h-[44px] cursor-pointer items-center gap-3">
         <span className="min-w-0 flex-1">
           <span className="block text-[14.5px] font-medium">Abrir la app en esta parada</span>
-          <span className="block text-[13px] leading-snug text-ink-2">
+          <span className="block text-[12.5px] leading-snug text-ink-2">
             Con la app en la pantalla de inicio, al abrirla irás directo aquí.
           </span>
         </span>
