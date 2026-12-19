@@ -34,7 +34,7 @@ Se lee también dentro de la app, en `/caso/` (fuera de buscadores).
 
 Ya llega (antes «Logroño Bus») es una app web móvil, instalable y sin servidor, para saber dónde están los autobuses urbanos de Logroño y cuándo llegan a cada parada. Su rasgo distintivo es la honestidad con los datos: separa con claridad lo que se ve en directo de lo que viene del horario, descarta datos falsos que envía el servicio municipal, completa lo que este omite y corrige los tiempos con lo que se ha medido sobre el terreno.
 
-Proyecto personal de Carlos de Toro (diseño de producto, marca, UX, investigación con datos y desarrollo), noviembre de 2026.
+Proyecto personal de Carlos de Toro (diseño de producto, marca, UX, investigación con datos y desarrollo), desde noviembre de 2026. Última revisión del caso: 19 de diciembre de 2026.
 
 ![Mapa en directo](public/caso/mapa.jpg)
 
@@ -112,14 +112,14 @@ La API JSON que usa la web oficial `transporteurbano.logrono.es/api/` (del Ayunt
 | Función | Qué hace | Por qué |
 | --- | --- | --- |
 | Mapa en directo | Cada autobús con su línea y sentido, avanzando entre lecturas | Es la pregunta principal: ¿dónde está? |
-| Llegadas por parada | Minutos (en directo) u hora (horario), agrupadas por línea | Directo y horario no deben confundirse |
+| Llegadas por parada | Minutos (en directo) u hora con un reloj (horario), agrupadas por línea; la siguiente va debajo: «luego 20 min» | Directo y horario no deben confundirse, y tiene que quedar claro cuál llega primero |
 | Parada más cercana al abrir | Con ubicación, la app abre en la parada más cercana | Ahorra el paso de buscar |
 | ¿Me da tiempo? | Resta el paseo hasta la parada (1,3 × línea recta a 4,5 km/h, 1 min de margen): «sal en 3 min», «sal ya», «no llegas» | Responde a la decisión real en la calle |
 | Último autobús y primero de mañana | Aprende el tiempo de viaje hasta tu parada con las llegadas del día; avisa antes del último; si no hay más, dice la hora del primero | El horario municipal solo da salidas de cabecera |
 | Alternativas | Sin autobuses: taxis de Logroño y enlace a Google Maps | No dejar a nadie sin salida |
-| Favoritas | Paradas con nombre propio («Casa») y filtro de líneas y sentido; líneas favoritas | Lo que de verdad se consulta cada día |
+| Favoritas | Se guardan en un toque; después, si se quiere, nombre propio («Casa») y filtro de líneas y sentido. Guardar o quitar una parada se puede deshacer. También líneas favoritas | Lo que de verdad se consulta cada día, sin miedo a tocar donde no es |
 | Atajos del icono | Mantener pulsado el icono: favorita o parada más cercana; parada de inicio | Llegar en un toque |
-| Buscador | Paradas por nombre o número, líneas por código | Acceso directo |
+| Buscador | Paradas por nombre o número, líneas por código y 34 sitios conocidos («Espolón», «Gran Vía», «Renfe») que llevan a sus paradas. Si el nombre de la parada se repite, cada línea lleva su destino | Quien sabe adónde va no suele saber cómo se llama la parada, ni cuál de las dos aceras es la suya |
 | Sin conexión | Red, horarios y mapa guardados; aviso claro si no hay red | No mostrar datos viejos como actuales |
 | Modo oscuro | Tema completo, mapa incluido; automático, claro u oscuro en Ajustes | Uso nocturno y preferencia |
 | Avisos del servicio | Los avisos oficiales (desvíos, cambios, información); banda en la línea y sus paradas mientras están vigentes | Que un desvío no te pille en la parada |
@@ -183,8 +183,21 @@ La API JSON que usa la web oficial `transporteurbano.logrono.es/api/` (del Ayunt
 Evaluación del 12 nov 2026 (informe completo en `USABILITY.md`):
 
 - **Métodos:** revisión heurística con tareas de transporte; auditoría automática WCAG 2.1 AA (axe-core) en 7 pantallas; auditoría de objetivos táctiles (44 × 44 px) a 390 × 844; prueba de toque en paradas (9 toques a 6, 14 y 20 px de la parada a tres niveles de zoom).
-- **Hallazgos:** 17 (3 altos, 9 medios, 5 bajos). **Resueltos: 12.** Descartados a conciencia: 2 (agrupar autobuses solapados; buscar calles y lugares). Pendientes: prueba del cristal al sol (U12) y pruebas con personas (U17).
+- **Hallazgos:** 17 (3 altos, 9 medios, 5 bajos). **Resueltos: 12.** Descartados a conciencia: 2 (agrupar autobuses solapados; buscar calles y lugares, que volvió en parte en diciembre). Pendientes: prueba del cristal al sol (U12) y pruebas con personas (U17).
 - **Ejemplos:** paradas imposibles de acertar (resuelto con radio de toque: 9 de 9 toques fallidos por hasta 20 px abren la parada); pestaña «Ruta» sin función (pasa a Favoritas); dos salidas distintas en las fichas (una sola, la X); símbolo «≈» en el 100 % de los tiempos (quitado); contraste del rojo de la 4 y la B1 (insignia un punto más oscura, 4,5:1).
+
+### Segunda vuelta, diciembre de 2026
+
+Después de la evaluación de noviembre se añadieron siete hallazgos (U18 a U24) entre la evaluación del 10 de diciembre y la revisión móvil del 18. Cinco están aplicados; quedan dos: los textos pequeños (U20) y acortar la primera visita (U24).
+
+- **Una decisión corregida.** En noviembre se descartó buscar por calles y lugares. En diciembre se vio el coste: las paradas llevan nombres de calles y personas, así que «Espolón» no daba ningún resultado, y 86 de los 147 nombres de parada se repiten. Vuelve en pequeño: 34 sitios elegidos a mano, dentro de la app, y el destino de cada línea en las paradas con el mismo nombre. Los sitios dudosos esperan a revisarse; mandar a alguien a la parada equivocada es peor que no dar resultado.
+- **Cuatro cambios probados y deshechos (16 dic).** Etiquetas en cada llegada, «Hacia» bajo las paradas, texto mínimo de 13 px y Ajustes como quinta pestaña. Resolvían problemas reales, pero hacían las filas más altas y dejaban menos llegadas por pantalla. Se deshicieron y los problemas se abordaron de otra forma, uno a uno.
+- **Comparar antes de aplicar.** Las llegadas, las paradas con el mismo nombre y guardar una favorita se decidieron con tres opciones cada una, montadas en la app real con los mismos datos. Se eligió la que no alargaba la lista (llegadas), la que se leía sin dudas aunque ocupara más (paradas) y la que no tapaba los autobuses (favoritas).
+- **Un «Cancelar» que no cancelaba.** Al guardar una parada se abría un formulario, y cancelarlo la dejaba guardada. Ahora un toque guarda, y «Deshacer» queda a la vista hasta salir de la parada.
+
+**Lo que falta por saber:** nada de esto se ha probado todavía con personas. La primera prueba será con mi madre.
+
+![Buscar por un sitio](public/caso/sitios.jpg) ![Paradas con el mismo nombre](public/caso/mismo-nombre.jpg) ![Guardar una parada en un toque](public/caso/guardar.jpg)
 
 ## 12. Accesibilidad y daltonismo
 
@@ -216,7 +229,7 @@ Evaluación del 12 nov 2026 (informe completo en `USABILITY.md`):
 
 - **Hallazgo:** los autobuses llegan más tarde de lo anunciado, y más cuanto más lejos están.
 - **Decisión:** corregir los minutos en directo solo donde la corrección mejora el acierto al menos 5 puntos, con 30 muestras o más y sesgo de 30 s o más. Hoy: a partir de 5 minutos vista. La leyenda de la parada dice «suele fallar ±1 min». El dato de «cobertura» se retiró de la página porque con autobuses sin emparejar no era fiable.
-- **Mediciones programadas:** el despliegue de GitLab mide 30 minutos en cada ejecución programada (8:00, 14:00 y 19:00, de lunes a sábado), suma el resultado a las anteriores y deja de medir a las 8 tandas. Se descartó medir para siempre (no tiene sentido y gasta minutos de CI).
+- **Mediciones programadas:** el despliegue de GitLab mide 30 minutos en cada ejecución programada (8:00, 14:00 y 19:00, de lunes a sábado), suma el resultado a las anteriores y deja de medir a las 8 tandas. Se descartó medir para siempre (no tiene sentido y gasta minutos de CI). **Estado a 19 dic 2026:** todavía no se ha sumado ninguna tanda; la app publicada usa solo la medición del 13 de noviembre. Falta crear el horario en GitLab.
 - **Webcams (descartado):** se planteó verificar con webcams públicas; hay pocas, casi ninguna enfoca calles con autobuses, se actualizan cada varios minutos y su licencia es dudosa. El GPS propio del autobús es mejor verdad.
 
 ## 14. Privacidad y ética de datos
@@ -234,7 +247,7 @@ Evaluación del 12 nov 2026 (informe completo en `USABILITY.md`):
 | «Cuánto se retrasa» (puntualidad por línea y hora) | Se diseñó y se programó (10 dic 2026), pero para que la cifra siga siendo cierta habría que volver a medir cada pocos meses, cuando cambian horarios u obras. Carlos no quiere mediciones continuas: si hay que medir a menudo, la función no compensa. |
 | Colores de línea en pastel | Se planteó y no se hizo: se perdería el vínculo con los colores reales de los autobuses; la accesibilidad se resolvió con los modos daltónicos. |
 | Agrupar autobuses solapados en el mapa | Descartado por decisión de producto. |
-| Buscar calles y lugares | Descartado por decisión de producto. |
+| Buscar cualquier calle o dirección | Descartado por decisión de producto en noviembre. En diciembre volvió una versión acotada: 34 sitios conocidos, elegidos a mano (sección 11). |
 | Parada agrupada por línea (exploración visual) | Explorada y descartada. |
 | Suavizar colores chillones del mapa | Descartado. |
 | Webcams para verificar | Ver sección 13. |
@@ -249,7 +262,8 @@ Evaluación del 12 nov 2026 (informe completo en `USABILITY.md`):
 **Resultados**
 
 - 13 líneas con su recorrido real; unos 44 autobuses en directo en hora punta.
-- 12 de 17 problemas de usabilidad resueltos (2 descartados a conciencia).
+- 12 de los 17 problemas de usabilidad de noviembre resueltos (2 descartados a conciencia) y 5 de los 7 añadidos en diciembre aplicados, a falta de validarlos con personas.
+- 34 sitios conocidos en el buscador, y los 86 nombres de parada que se repiten se distinguen por el destino de sus líneas.
 - 961 predicciones comprobadas contra el paso real; corrección activa donde mejora el acierto hasta 16 puntos.
 - Separación mínima entre líneas para daltónicos: de ΔE 4 a 22,5 (modo 1).
 - Cero servidores, cuentas o analítica.
@@ -260,13 +274,18 @@ Evaluación del 12 nov 2026 (informe completo en `USABILITY.md`):
 - Medir cambia lo que se muestra: el «≈» se quitó porque estaba en el 100 % de los casos; los minutos se corrigen porque se comprobó que llegaban tarde.
 - La accesibilidad necesita evidencia: la simulación cambió un modo único por tres.
 - La marca en su sitio: las texturas funcionan en la portada y en lo que se comparte; en listas y mapa estorbaban.
+- Descartar también se revisa: buscar por sitios se descartó en noviembre y volvió en diciembre, más pequeño, cuando se vio lo que costaba no tenerlo.
+- Una buena crítica no trae siempre la solución: cuatro cambios con motivos ciertos empeoraban la pantalla. Comparar opciones en la app real antes de aplicarlas evitó repetirlo.
 - Probar en el dispositivo real: compartir fallaba en Safari porque el menú solo se abre dentro del toque; se arregló preparando la imagen antes.
 
 **Próximos pasos**
 
+- Probar con mi madre los cambios de diciembre: buscar un sitio, leer las dos llegadas, guardar una parada y quitarla.
+- Con lo que se vea, acortar la primera visita (53) y ajustar los textos pequeños (48).
+- Resolver las dudas sobre qué paradas corresponden a los sitios que faltan (54).
 - Pruebas con 5 personas de Logroño (tres tareas: cuándo llega tu autobús, guardar tu parada, si te da tiempo).
 - Probar el cristal al sol en exterior.
-- Repasar las mediciones programadas cuando terminen (8 tandas) y ajustar la corrección.
+- Crear en GitLab el horario de las mediciones, repasarlas cuando terminen (8 tandas) y ajustar la corrección.
 - Pedir permiso al Ayuntamiento antes de difundirla.
 
 ## 17. Registro de decisiones
@@ -275,6 +294,7 @@ Formato: fecha · decisión · motivo (y alternativas si las hubo). Lo más reci
 
 | Fecha | Decisión | Motivo / alternativas |
 | --- | --- | --- |
+| 19 dic 2026 | El caso recoge la segunda vuelta de diciembre (sección 11): la búsqueda por sitios que vuelve, los cambios deshechos y las mejoras aplicadas sin validar. Se corrige el estado de las mediciones: solo hay una, la del 13 de noviembre. Captura de la parada renovada y tres capturas nuevas de diciembre, con datos en directo | El caso decía que buscar lugares estaba descartado y daba a entender que las mediciones programadas ya habían corrido. Un caso sobre no inventar datos tiene que contar también lo que falta |
 | 18 dic 2026 | Quitar una parada desde la pestaña Favoritas también se puede deshacer (52): en su hueco queda «Has quitado Casa» con «Deshacer», que la devuelve a su sitio con su nombre, sus líneas y la apertura al iniciar. Solo se recupera la última que se ha quitado, y hasta salir de Favoritas | Al tocar la estrella la parada desaparecía y la siguiente ocupaba su sitio: era fácil no saber qué se había borrado. Aquí la franja dice el nombre porque hay varias paradas en la lista. A cambio, mientras está, la siguiente baja unos 70 px. Las líneas favoritas se siguen quitando sin aviso: no llevan nombre ni ajustes, basta con volver a guardarlas |
 | 18 dic 2026 | Guardar una favorita en un toque (52): la parada se guarda sin abrir el formulario ni mover el panel, y debajo del botón sale una franja «Parada guardada» con «Personalizar» y «Deshacer». Al quitarla desde su ficha, la misma franja dice «Parada quitada» y «Deshacer» recupera su nombre, sus líneas, su puesto en la lista y la apertura al iniciar. La franja no tiene límite de tiempo: se va al salir de la parada | El formulario tapaba las llegadas y su «Cancelar» dejaba la parada guardada. Quitarla borraba sin avisar el nombre y las líneas elegidas. Comparadas tres opciones en la app real: (A) la elegida, una línea justo debajo de lo que se acaba de tocar; (B) aviso flotante sobre las pestañas, tapa el primer autobús; (C) tarjeta con botones grandes, empuja todas las llegadas fuera del panel a media altura. A cambio, el texto es de 14 px: si en la prueba con personas no se lee bien, los botones pasan a una segunda línea más grande |
 | 18 dic 2026 | Búsqueda por sitios (46): 34 sitios conocidos que llevan a sus paradas («Espolón», «Gran Vía», «Renfe»…), con encabezado propio y la distancia en línea recta. Los dudosos esperan a la revisión (54); Universidad y Villamediana entran con la propuesta provisional de R7 y R10. La lista va dentro de la app: lo que se escribe no sale del teléfono | Quien sabe adónde va no suele saber cómo se llama el poste: «Espolón» no daba nada y «Villamediana» llevaba a una parada del centro de Logroño. Ahora van primero las paradas del pueblo y después la del mismo nombre. Se parte de los claros para no mandar a nadie a una parada equivocada |

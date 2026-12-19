@@ -19,6 +19,7 @@ Vivo en Londres, así que la hice a distancia, primero para ella, y la pruebo en
 ## Qué hace
 
 - **Llegadas en las que puedes confiar.** Un autobús localizado aparece en minutos, en lima. Una hora sacada del horario aparece como hora, en gris. Nunca se parecen.
+- **Busca por sitios.** Escribe «Espolón» o «Gran Vía» y te lleva a sus paradas. Si dos se llaman igual, ves hacia dónde va cada línea.
 - **Se abre en tu parada.** La que tengas guardada o la más cercana, al instante. Sin cuentas.
 - **¿Me da tiempo?** Resta lo que tardas andando y te dice que salgas ya, en 3 minutos, o que no llegas.
 - **Avísame cuando falten 5 minutos.** Sigue a ese autobús y te avisa con vibración y sonido.

@@ -19,6 +19,7 @@ I live in London, so I built it remotely for her first, and I test it on these b
 ## What it does
 
 - **Arrivals you can trust.** A bus that is actually located shows in minutes, on lime. A time copied from the timetable shows as a clock time, in grey. The two never look alike.
+- **Search by place.** Type "Espolón" or "Gran Vía" and it takes you to the right stops. When stops share a name, you see where each line is heading.
 - **Opens on your stop.** Your saved stop, or the nearest one, straight away. No account.
 - **Will I make it?** Subtracts your walk and tells you to leave now, in 3 minutes, or that you won't make it.
 - **Tell me when it's 5 minutes away.** Follows that bus and warns you with vibration and sound.
