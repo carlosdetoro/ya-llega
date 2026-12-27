@@ -8,6 +8,10 @@
 
 **[Open the app](https://logrobus-627fc3.gitlab.io)** · works on any phone, installable from the browser · Spanish interface · [case study on my portfolio](https://carlosdetoro.com)
 
+[![Ya llega film: inside the map, a line 1 bus crosses the 10 by the City Hall](docs/images/video.jpg)](docs/video/ya-llega.mp4)
+
+**[Watch the film](docs/video/ya-llega.mp4)** · 18 seconds, no sound · [vertical version](docs/video/ya-llega-vertical.mp4) · the movement of the buses is recreated on the real lines
+
 ![Ya llega on a phone: the live map with the nearest stop, a stop's arrivals and a bus with its next stops](docs/images/hero.jpg)
 
 ## Why it exists

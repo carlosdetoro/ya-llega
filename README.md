@@ -8,6 +8,10 @@
 
 **[Abrir la app](https://logrobus-627fc3.gitlab.io)** · funciona en cualquier móvil y se instala desde el navegador · [caso de estudio en mi portfolio](https://carlosdetoro.com) (en inglés)
 
+[![Vídeo de Ya llega: dentro del mapa, un autobús de la línea 1 se cruza con el 10 junto al Ayuntamiento](docs/images/video.jpg)](docs/video/ya-llega.mp4)
+
+**[Ver el vídeo](docs/video/ya-llega.mp4)** · 18 segundos, sin sonido · [versión vertical](docs/video/ya-llega-vertical.mp4) · el movimiento de los autobuses está recreado sobre las líneas reales
+
 ![Ya llega en el móvil: el mapa en directo con la parada más cercana, las llegadas de una parada y un autobús con sus siguientes paradas](docs/images/hero.jpg)
 
 ## Por qué existe
