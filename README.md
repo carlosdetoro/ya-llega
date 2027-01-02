@@ -107,4 +107,6 @@ Enlaces:
 
 Diseñada y desarrollada por [Carlos de Toro](https://carlosdetoro.com). El caso de estudio resumido, en inglés, está en [mi portfolio](https://carlosdetoro.com). No oficial: sin relación con el Ayuntamiento de Logroño. Datos del servicio de autobuses urbanos; mapa © colaboradores de OpenStreetMap.
 
+Puedes leer el código, pero no reutilizarlo sin mi permiso.
+
 El repositorio principal está en [GitLab](https://gitlab.com/carlosdetoro/logrobus); [GitHub](https://github.com/carlosdetoro/ya-llega) es un espejo.

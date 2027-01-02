@@ -109,4 +109,6 @@ Links:
 
 Designed and built by [Carlos de Toro](https://carlosdetoro.com). The case study is on [my portfolio](https://carlosdetoro.com). Unofficial: not affiliated with the Ayuntamiento de Logroño. Data from the city's urban bus service; map © OpenStreetMap contributors.
 
+You can read the code, but not reuse it without my permission.
+
 The main repository is on [GitLab](https://gitlab.com/carlosdetoro/logrobus); [GitHub](https://github.com/carlosdetoro/ya-llega) is a mirror.
