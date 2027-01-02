@@ -296,6 +296,9 @@ body {
 /* ---------- Brand in the interface ---------- */
 
 /* Titles and big numbers speak in the brand face: Geist, tight, lowercase-friendly. Body stays SF/Roboto. */
+/* Low screens: a folded phone, an iPhone inside Safari, an unfolded one lying flat. */
+@custom-variant short (@media (max-height: 700px));
+
 @utility brand-title {
   font-family: var(--font-brand);
   font-weight: 650;

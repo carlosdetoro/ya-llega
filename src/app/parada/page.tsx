@@ -74,6 +74,20 @@ function StopPage() {
     star.current?.focus({ preventScroll: true });
   };
 
+  // What you called it, and the way to change it. On a low screen it goes beside the buttons, so a
+  // saved stop shows its first bus too.
+  const label = saved && !notice && editing !== stop.id && (
+    <button type="button" onClick={() => editFavourite(stop.id)} className="-my-1.5 inline-flex min-h-[44px] max-w-full items-center">
+      <span className="inline-flex h-8 min-w-0 items-center gap-1 rounded-full bg-accent-soft px-2.5 text-[13px] font-semibold text-accent">
+        <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden className="shrink-0">
+          <path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="currentColor" />
+        </svg>
+        <span className="truncate">{favourites.labels?.[stop.id]?.name ?? "Favorita"}</span>
+        <span className="shrink-0 font-normal">· Editar</span>
+      </span>
+    </button>
+  );
+
   return (
     <div>
       {/* On phones, leaving is the sheet's X; the favourite sits by the name. */}
@@ -81,14 +95,28 @@ function StopPage() {
         <BackLink href="/paradas">Paradas</BackLink>
       </div>
       <div className="flex items-start gap-3 px-1 pr-10 md:pr-1">
-        <h1 className="min-w-0 flex-1 text-[30px] brand-title leading-[1.05]">{stop.name}</h1>
+        <h1 className="min-w-0 flex-1 text-[30px] brand-title leading-[1.05] short:text-[26px]">{stop.name}</h1>
       </div>
       {/* Name on its own line; number, lines and Guardar underneath, Guardar to the right. */}
       {/* Number above, its lines below, the two buttons to the right of both: nothing wraps loose. */}
-      <div className="mt-2 flex items-center justify-between gap-3 px-1">
-        <div className="min-w-0">
-          <p className="tnum text-[14px] text-ink-2">Parada {stop.id}</p>
-          <div className="mt-1 flex flex-wrap gap-1.5">
+      <div className="mt-2 flex items-center justify-between gap-3 px-1 short:mt-1 short:flex-wrap short:gap-y-1.5">
+        <div className="min-w-0 short:contents">
+          {label && (
+            <>
+              <div className="hidden min-w-0 flex-1 short:block">{label}</div>
+              {/* Line break: number and lines go under the label and the buttons. */}
+              <span aria-hidden className="order-1 -mb-1.5 hidden basis-full short:block" />
+            </>
+          )}
+          <p className={`tnum text-[14px] text-ink-2 ${label ? "short:order-2" : notice ? "short:mr-auto" : ""}`}>
+            Parada {stop.id}
+          </p>
+          <div
+            className={`mt-1 flex flex-wrap gap-1.5 short:order-last short:mt-0 ${
+              // Just saved or removed: the notice takes this row's place (they are also under "Líneas").
+              label ? "short:flex-1" : notice ? "short:hidden" : "short:basis-full"
+            }`}
+          >
             {lines.map((l) => (
               <LineBadge key={l.id} line={l} size={12} />
             ))}
@@ -130,19 +158,7 @@ function StopPage() {
         </FavouriteNotice>
       )}
 
-      {saved && !notice && editing !== stop.id && (
-        <div className="mt-2.5 px-1">
-          <button type="button" onClick={() => editFavourite(stop.id)} className="-my-1.5 inline-flex min-h-[44px] items-center">
-            <span className="inline-flex h-8 items-center gap-1 rounded-full bg-accent-soft px-2.5 text-[13px] font-semibold text-accent">
-              <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden>
-                <path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="currentColor" />
-              </svg>
-              {favourites.labels?.[stop.id]?.name ?? "Favorita"}
-              <span className="font-normal">· Editar</span>
-            </span>
-          </button>
-        </div>
-      )}
+      {label && <div className="mt-2.5 px-1 short:hidden">{label}</div>}
 
       {editing === stop.id && saved && (
         <div ref={editor} tabIndex={-1} className="mt-4 outline-none">
@@ -152,7 +168,7 @@ function StopPage() {
 
       <NoticeBanner lineIds={stop.lineIds} />
 
-      <div role="tablist" aria-label="Vista de la parada" className="mt-4 grid h-[50px] grid-cols-2 rounded-full bg-ink/[0.07] p-[3px]">
+      <div role="tablist" aria-label="Vista de la parada" className="mt-4 grid h-[50px] short:mt-2.5 grid-cols-2 rounded-full bg-ink/[0.07] p-[3px]">
         {(
           [
             ["next", "Próximos"],
@@ -174,7 +190,7 @@ function StopPage() {
         ))}
       </div>
 
-      <div className="mt-3" role="tabpanel">
+      <div className="mt-3 short:mt-1" role="tabpanel">
         {tab === "next" ? (
           <>
             <ArrivalsBoard stopId={stop.id} legend alerts />

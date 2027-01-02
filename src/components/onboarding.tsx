@@ -16,7 +16,7 @@ import { ClockMark } from "./ui";
  */
 function Dots({ step, total }: { step: number; total: number }) {
   return (
-    <span className="flex gap-1.5" aria-label={`Paso ${step + 1} de ${total}`}>
+    <span role="img" className="flex gap-1.5" aria-label={`Paso ${step + 1} de ${total}`}>
       {Array.from({ length: total }, (_, i) => (
         <span key={i} className={`h-1.5 rounded-full transition-all ${i === step ? "w-5 bg-accent" : "w-1.5 bg-ink/20"}`} />
       ))}
@@ -37,8 +37,10 @@ export function Onboarding() {
     return () => window.clearTimeout(t);
   }, []);
   useEffect(() => {
-    // Block body: newer browsers return a Promise from scrollIntoView, which an effect must not.
-    box.current?.scrollIntoView({ block: "start" });
+    // Only the panel's own content goes back to the top. scrollIntoView also moved the panel itself,
+    // which hid its handle and cut the close button in half.
+    const content = box.current?.closest(".overflow-y-auto");
+    if (content) content.scrollTop = 0;
   }, [step]);
   const done = () => {
     settings.finishOnboarding();
@@ -52,9 +54,9 @@ export function Onboarding() {
   const secondary = "inline-flex min-h-[48px] items-center justify-center rounded-full px-4 text-[15px] font-medium text-ink-2";
 
   return (
-    <section ref={box} aria-label="Introducción" className="list-card mb-6 scroll-mt-3 !overflow-visible px-5 pb-5 pt-0">
+    <section ref={box} aria-label="Introducción" className="list-card mb-6 !overflow-visible px-5 pb-5 pt-0">
       {/* Cover: the Trazo texture, a moment of brand before the explanations. */}
-      <div className="-mx-5 mb-3 h-[60px] overflow-hidden rounded-t-[inherit]">
+      <div className="-mx-5 mb-3 h-[60px] overflow-hidden short:mb-1 short:h-[26px] rounded-t-[inherit]">
         <Texture id="trazo" />
       </div>
       <div className="flex items-center justify-between">
@@ -68,7 +70,7 @@ export function Onboarding() {
         <div className="mt-1">
           {/* The texture cover already carries the brand: no mark here, so the button stays in view. */}
           <h2 className="brand-title text-[24px] leading-tight">Tu autobús, en directo</h2>
-          <p className="mt-2 text-[15px] leading-relaxed text-ink-2">
+          <p className="mt-2 text-[15px] leading-relaxed text-ink-2 short:mt-1 short:leading-snug">
             Cada autobús en el mapa y, en cada parada, cuándo llega. Los tiempos se leen así:
           </p>
           <div className="mt-3 space-y-2">
@@ -92,13 +94,13 @@ export function Onboarding() {
 
       {step === 1 && (
         <div className="mt-2">
-          <svg width="44" height="44" viewBox="0 0 24 24" aria-hidden className="text-accent">
+          <svg width="44" height="44" viewBox="0 0 24 24" aria-hidden className="text-accent short:hidden">
             <circle cx="12" cy="12" r="3.6" fill="var(--live)" stroke="var(--ink)" strokeWidth="1.2" />
             <circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
             <path d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
           </svg>
-          <h2 className="brand-title mt-3 text-[24px] leading-tight">¿Te da tiempo?</h2>
-          <p className="mt-2 text-[15px] leading-relaxed text-ink-2">
+          <h2 className="brand-title mt-3 text-[24px] short:mt-0 leading-tight">¿Te da tiempo?</h2>
+          <p className="mt-2 text-[15px] leading-relaxed text-ink-2 short:mt-1 short:leading-snug">
             Con tu ubicación, la app abre en la parada que tienes al lado y te dice si llegas andando: «Sal ya», «Vas
             justo»… Solo se usa en tu móvil, mientras la app está abierta.
           </p>
@@ -107,7 +109,7 @@ export function Onboarding() {
 
       {step === 2 && (
         <div className="mt-2">
-          <svg width="44" height="44" viewBox="0 0 24 24" aria-hidden className="text-accent">
+          <svg width="44" height="44" viewBox="0 0 24 24" aria-hidden className="text-accent short:hidden">
             <path
               d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"
               fill="var(--accent-soft)"
@@ -116,8 +118,8 @@ export function Onboarding() {
               strokeLinejoin="round"
             />
           </svg>
-          <h2 className="brand-title mt-3 text-[24px] leading-tight">Guarda tus paradas</h2>
-          <p className="mt-2 text-[15px] leading-relaxed text-ink-2">
+          <h2 className="brand-title mt-3 text-[24px] short:mt-0 leading-tight">Guarda tus paradas</h2>
+          <p className="mt-2 text-[15px] leading-relaxed text-ink-2 short:mt-1 short:leading-snug">
             Toca la estrella en una parada. Puedes llamarla «Casa» o «Trabajo» y quedarte solo con los autobuses que te
             interesan. Las tendrás en Favoritas y al abrir la app.
           </p>
@@ -135,12 +137,12 @@ export function Onboarding() {
 
       {step === 3 && kind && (
         <div className="mt-2">
-          <svg width="44" height="44" viewBox="0 0 24 24" aria-hidden className="text-accent">
+          <svg width="44" height="44" viewBox="0 0 24 24" aria-hidden className="text-accent short:hidden">
             <rect x="6" y="2.5" width="12" height="19" rx="3" fill="var(--accent-soft)" stroke="currentColor" strokeWidth="1.6" />
             <path d="M12 8v6M9 11h6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
           </svg>
-          <h2 className="brand-title mt-3 text-[24px] leading-tight">Tenla en tu pantalla de inicio</h2>
-          <p className="mt-2 text-[15px] leading-relaxed text-ink-2">
+          <h2 className="brand-title mt-3 text-[24px] short:mt-0 leading-tight">Tenla en tu pantalla de inicio</h2>
+          <p className="mt-2 text-[15px] leading-relaxed text-ink-2 short:mt-1 short:leading-snug">
             Así se abre como una app: a pantalla completa, con un toque y con atajos a tu favorita y a la parada más cercana.
           </p>
           {kind === "ios" && (
@@ -169,7 +171,7 @@ export function Onboarding() {
       )}
 
       {/* Buttons stick to the bottom of the panel: on small phones the text scrolls, the next step never hides. */}
-      <div className="sticky bottom-0 z-[1] -mx-5 -mb-5 mt-5 flex flex-wrap items-center justify-end gap-2 rounded-b-[inherit] bg-paper-raised/90 px-5 pb-4 pt-3 backdrop-blur-md">
+      <div className="sticky bottom-0 short:-bottom-5 short:md:-bottom-6 z-[1] -mx-5 -mb-5 mt-5 flex flex-wrap short:mt-3 items-center justify-end gap-2 rounded-b-[inherit] bg-paper-raised/90 px-5 pb-4 pt-3 backdrop-blur-md short:bg-paper-raised short:pb-3 short:pt-2">
         {step === 3 && kind === "prompt" ? (
           <>
             <button type="button" onClick={done} className={secondary}>

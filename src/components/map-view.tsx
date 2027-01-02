@@ -202,6 +202,8 @@ export function MapView() {
   const motion = useRef<MotionModel | null>(null);
   const frame = useRef<number | null>(null);
   const [ready, setReady] = useState(false);
+  // Goes up when the layout switches (unfolding, turning): the open stop or line is framed again.
+  const [layout, setLayout] = useState(0);
   const router = useRouter();
   const {
     network,
@@ -252,8 +254,9 @@ export function MapView() {
       touchPitch: false,
     });
     map.touchZoomRotate.disableRotation();
-    // On phones people pinch to zoom; the +/- buttons only cost space.
-    if (!isMobile()) map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+    // On phones people pinch to zoom: globals.css hides the +/- buttons there. Always added, so they
+    // are ready when a folding phone opens into the wide layout.
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
     const geolocate = new maplibregl.GeolocateControl({
       positionOptions: { enableHighAccuracy: true },
       trackUserLocation: true,
@@ -265,11 +268,36 @@ export function MapView() {
       // The same tap also turns on "¿Me da tiempo?" and the nearest stop.
       requestLocation();
     };
-    map.addControl(new maplibregl.AttributionControl({ compact: true }), isMobile() ? "top-right" : "bottom-right");
+    const credit = new maplibregl.AttributionControl({ compact: true });
+    const foldCredit = () =>
+      container.current?.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
+    map.addControl(credit, isMobile() ? "top-right" : "bottom-right");
+    // Unfolding or turning the phone switches layout without a reload: the credit moves with it.
+    const wide = window.matchMedia("(min-width: 768px)");
+    let reframe = 0;
+    let settling = 0;
+    // Once the sheet has its new height: the map is framed above it.
+    const reframeSoon = () => {
+      window.clearTimeout(reframe);
+      reframe = window.setTimeout(() => setLayout((n) => n + 1), 350);
+    };
+    const onLayout = () => {
+      map.removeControl(credit);
+      map.addControl(credit, isMobile() ? "top-right" : "bottom-right");
+      foldCredit();
+      settling = Date.now() + 4000;
+      reframeSoon();
+    };
+    // Safari's bars keep moving for a moment after folding: frame again with the final size.
+    const onResize = () => {
+      if (Date.now() < settling) reframeSoon();
+    };
+    wide.addEventListener("change", onLayout);
+    map.on("resize", onResize);
     map.on("load", () => {
       refineBaseMap(map, prefersDark());
       // The compact credit starts unfolded; on a phone that covers the top of the map.
-      container.current?.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
+      foldCredit();
       setReady(true);
     });
     mapRef.current = map;
@@ -277,6 +305,8 @@ export function MapView() {
     if (process.env.NEXT_PUBLIC_EXPOSE_MAP) (window as unknown as { __map: maplibregl.Map }).__map = map;
     return () => {
       mapActions.locate = () => {};
+      wide.removeEventListener("change", onLayout);
+      window.clearTimeout(reframe);
       map.remove();
       mapRef.current = null;
       markers.current.clear();
@@ -512,7 +542,7 @@ export function MapView() {
     );
     map.setLayoutProperty("route-labels", "visibility", colourBlind ? "visible" : "none");
     map.setFilter("route-labels", selectedLineId ? ["==", ["get", "lineId"], selectedLineId] : visible);
-  }, [ready, selectedLineId, selectedStopId, lineDirection, hiddenLines, lineById, stopById, colourBlind]);
+  }, [ready, selectedLineId, selectedStopId, lineDirection, hiddenLines, lineById, stopById, colourBlind, layout]);
 
   // Between fixes, live buses advance along their route (see lib/motion.ts for the field test).
   // Not in demo mode (a recording does not move) nor with reduced motion.

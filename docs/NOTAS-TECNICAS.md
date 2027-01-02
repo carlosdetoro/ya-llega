@@ -235,6 +235,7 @@ Del [informe de usabilidad](../USABILITY.md) (los arreglos rápidos, U1, U3, U4,
 | 52 | Guardar una favorita en un toque y separar la personalización: franja con «Personalizar» y «Deshacer», también al quitarla en su ficha o en Favoritas. Aplicado; falta validarlo con personas | [U23](../USABILITY.md#u23) | ⏳ |
 | 53 | Acortar la primera visita y contextualizar la ayuda | [U24](../USABILITY.md#u24) | ⬜ |
 | 54 | [Fase de revisión de sitios y paradas](#fase-de-revisión-sitios-y-paradas): resolver las dudas antes de añadir los sitios dudosos a la búsqueda (46) | [U18](../USABILITY.md#u18) | ⬜ |
+| 55 | Pantallas bajas y móviles plegables: la primera llegada a la vista con 700 px de alto o menos (a 320 px de ancho se tapa mientras dura el aviso de parada guardada), y cambio de disposición sin recargar al abrir o cerrar. Aplicado; falta probarlo en un teléfono real y con personas | Simulador de iPhone Duo, 28 dic | ⏳ |
 
 ### Fase de revisión: sitios y paradas
 

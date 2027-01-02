@@ -22,9 +22,10 @@ export function FavouriteNotice({
   }, []);
   const action = "min-h-[44px] shrink-0 rounded-full px-1.5 text-[14px] font-semibold text-accent";
   return (
-    <div ref={ref} className="mt-2.5 flex scroll-mb-4 flex-wrap items-center rounded-[22px] bg-accent-soft pl-2.5 pr-1">
+    <div ref={ref} className="mt-2.5 flex scroll-mb-4 short:mt-1.5 flex-wrap items-center rounded-[22px] bg-accent-soft pl-2.5 pr-1">
       <span className="flex min-h-[44px] max-w-full flex-1 items-center gap-1.5 whitespace-nowrap text-[14px] font-semibold text-ink">
-        <span aria-hidden className="grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full bg-accent text-on-accent">
+        {/* Narrow and low: without the tick it all fits on one line, and the first bus stays in view. */}
+        <span aria-hidden className="short:max-[389px]:hidden grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full bg-accent text-on-accent">
           <svg width="11" height="11" viewBox="0 0 24 24">
             <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
           </svg>

@@ -13,9 +13,11 @@ const ABOVE_TABS = 14;
 const SHEET_BOTTOM = `calc(var(--tab-total) + ${ABOVE_TABS}px)`;
 const PEEK = 148;
 
-function heights(viewport: number, nav: number, safeTop: number) {
+function heights(viewport: number, nav: number, safeTop: number, low: boolean) {
   const full = Math.max(PEEK + 120, viewport - nav - TOP_RESERVE - safeTop);
-  const half = Math.min(full, Math.max(PEEK + 80, Math.round(viewport * 0.46)));
+  // On a low screen 46 % is all heading: a little more, so the first bus is always in view.
+  const share = low ? 0.58 : 0.46;
+  const half = Math.min(full, Math.max(PEEK + 80, Math.round(viewport * share)));
   return { hidden: 0, peek: PEEK, half, full } as Record<Snap, number>;
 }
 
@@ -56,16 +58,30 @@ export function BottomSheet({
 
   const measure = useCallback(() => {
     // Everything from the top of the floating tab bar down belongs to it.
-    const top = navRef.current?.getBoundingClientRect().top;
-    navH.current = top !== undefined ? Math.round(window.innerHeight - top + ABOVE_TABS) : 104;
-    setSizes(heights(window.innerHeight, navH.current, safeTopPx()));
+    const nav = navRef.current;
+    // Wide layout: there is no sheet and the bar is not drawn. Measured again when it comes back.
+    if (nav && nav.getClientRects().length === 0) return;
+    const area = nav?.parentElement?.getBoundingClientRect();
+    const top = nav?.getBoundingClientRect().top;
+    const bottom = area?.bottom ?? window.innerHeight;
+    navH.current = top !== undefined ? Math.round(bottom - top + ABOVE_TABS) : 104;
+    // Same limit as the "short" variant in globals.css.
+    const low = window.matchMedia("(max-height: 700px)").matches;
+    setSizes(heights(area?.height ?? window.innerHeight, navH.current, safeTopPx(), low));
   }, [navRef]);
 
   useLayoutEffect(() => {
     measure();
     window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, [measure]);
+    // The area can settle without a window resize (Safari's bars while a tab opens, folding).
+    const area = navRef.current?.parentElement;
+    const seen = new ResizeObserver(measure);
+    if (area) seen.observe(area);
+    return () => {
+      window.removeEventListener("resize", measure);
+      seen.disconnect();
+    };
+  }, [measure, navRef]);
 
   useEffect(() => sheet.subscribe(setSnap), []);
 
@@ -193,7 +209,7 @@ export function BottomSheet({
           </span>
         </button>
       }
-      <div className="scroll-thin min-h-0 flex-1 overflow-y-auto overscroll-contain px-[18px] pb-5 pt-3">{children}</div>
+      <div className="scroll-thin min-h-0 flex-1 overflow-y-auto overscroll-contain px-[18px] pb-5 pt-3 short:pt-1">{children}</div>
     </section>
     </>
   );

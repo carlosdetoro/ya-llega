@@ -558,19 +558,15 @@ function Shell({ children }: { children: ReactNode }) {
               })}
             </ul>
           </nav>
-          <div className="scroll-thin min-h-0 flex-1 overflow-y-auto px-5 pb-6 pt-5">
+          <div className="scroll-thin min-h-0 flex-1 overflow-y-auto px-5 pb-6 pt-5 short:pt-3">
             {children}
+            {/* Low screen: the links go after the content, not over the first bus. */}
+            <footer className="mt-6 hidden gap-4 border-t border-rule px-1 pt-3 text-[12px] text-ink-3 short:flex">
+              <PanelLinks />
+            </footer>
           </div>
-          <footer className="flex gap-4 border-t border-rule px-5 py-3 text-[12px] text-ink-3">
-            <Link href="/avisos" className="hover:text-ink">
-              Avisos del servicio
-            </Link>
-            <Link href="/ajustes" className="hover:text-ink">
-              Ajustes
-            </Link>
-            <Link href="/acerca" className="hover:text-ink">
-              Sobre la app
-            </Link>
+          <footer className="flex gap-4 border-t border-rule px-5 py-3 text-[12px] text-ink-3 short:hidden">
+            <PanelLinks />
           </footer>
         </aside>
 
@@ -612,6 +608,22 @@ function Shell({ children }: { children: ReactNode }) {
         <TabBar innerRef={navRef} />
       </div>
     </div>
+  );
+}
+
+function PanelLinks() {
+  return (
+    <>
+      <Link href="/avisos" className="hover:text-ink">
+        Avisos del servicio
+      </Link>
+      <Link href="/ajustes" className="hover:text-ink">
+        Ajustes
+      </Link>
+      <Link href="/acerca" className="hover:text-ink">
+        Sobre la app
+      </Link>
+    </>
   );
 }
 
